@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAP 연습장</title>
+<style>
+:root {
+  --navy: #14305c; --blue: #1f4e9c; --light: #eef3fb; --line: #d5dce8; --bg: #f5f7fb; --card: #ffffff;
+  --orange: #d98a1e; --green: #2f7d46; --red: #b03a3a; --ink: #1c2430; --mute: #5b6778;
+  --mono: 'D2Coding', 'JetBrains Mono', 'Consolas', 'DejaVu Sans Mono', monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.55; }
+header { background: var(--navy); color: #fff; padding: 10px 18px; display: flex; align-items: center; gap: 14px; }
+header h1 { font-size: 17px; margin: 0; font-weight: 700; }
+header .sub { font-size: 12px; opacity: .75; }
+header .sp { flex: 1; }
+header button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+header button:hover { background: rgba(255,255,255,.22); }
+.app { display: grid; grid-template-columns: 250px 1fr; height: calc(100vh - 49px); }
+nav { background: #fff; border-right: 1px solid var(--line); overflow-y: auto; padding: 10px 0 24px; }
+nav .grp { font-size: 11px; color: var(--mute); letter-spacing: .04em; padding: 12px 16px 4px; text-transform: none; font-weight: 700; }
+nav a { display: block; padding: 7px 16px; color: var(--ink); text-decoration: none; cursor: pointer; border-left: 3px solid transparent; font-size: 13px; }
+nav a:hover { background: var(--light); }
+nav a.on { background: var(--light); border-left-color: var(--blue); color: var(--navy); font-weight: 700; }
+main { overflow-y: auto; padding: 16px 20px 40px; }
+.head h2 { margin: 0 0 4px; font-size: 19px; color: var(--navy); }
+.head p { margin: 0 0 12px; color: var(--mute); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } .app { grid-template-columns: 200px 1fr; } }
+@media (max-width: 760px) { .app { grid-template-columns: 1fr; height: auto; } nav { max-height: 180px; border-right: 0; border-bottom: 1px solid var(--line); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+.card > h3 { margin: 0; padding: 8px 14px; font-size: 13px; background: var(--light); color: var(--navy); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.card > h3 .sp { flex: 1; }
+.card > h3 small { font-weight: 400; color: var(--mute); }
+.bar { display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #fafbfe; align-items: center; flex-wrap: wrap; }
+button.btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; font-size: 13px; color: var(--ink); font-family: inherit; }
+button.btn:hover { background: var(--light); }
+button.run { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 700; }
+button.run:hover { background: var(--navy); }
+.hint { color: var(--mute); font-size: 12px; }
+.ed { display: flex; height: 380px; background: #fff; }
+.gut { width: 42px; background: #f1f4fa; border-right: 1px solid var(--line); overflow: hidden; font-family: var(--mono); font-size: 13px; line-height: 20px; color: #8a96aa; text-align: right; padding: 8px 6px 8px 0; user-select: none; }
+.gut div.err { background: #fbdcdc; color: var(--red); font-weight: 700; }
+textarea.code { flex: 1; border: 0; outline: 0; resize: none; padding: 8px 10px; font-family: var(--mono); font-size: 13px; line-height: 20px; tab-size: 2; white-space: pre; overflow: auto; background: #fff; color: #11203b; }
+.params { padding: 8px 12px; border-bottom: 1px solid var(--line); background: #fffaf0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.params:empty { display: none; }
+.params label { font-size: 12px; color: var(--mute); display: flex; align-items: center; gap: 6px; }
+.params b { font-family: var(--mono); color: var(--navy); }
+.params input[type=text] { width: 90px; border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; font-family: var(--mono); font-size: 13px; }
+.params input.sm { width: 70px; }
+.params .tag { background: #f3e2c2; color: #7a4d00; border-radius: 4px; padding: 0 5px; font-size: 11px; }
+pre.out { margin: 0; padding: 10px 14px; background: #101826; color: #d7e3f8; font-family: var(--mono); font-size: 13px; line-height: 1.5; min-height: 120px; max-height: 360px; overflow: auto; white-space: pre; }
+pre.out:empty::before { content: '(출력 없음)'; color: #6b7a96; }
+.msgs { padding: 0; margin: 0; }
+.msg { padding: 6px 14px; font-size: 13px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+.msg i { font-style: normal; font-weight: 700; font-family: var(--mono); padding: 0 6px; border-radius: 4px; color: #fff; }
+.msg.S i { background: var(--green); } .msg.I i { background: var(--blue); } .msg.E i, .msg.A i, .msg.X i { background: var(--red); } .msg.W i { background: var(--orange); }
+.errbox { background: #fdecec; border-top: 1px solid #f1bcbc; color: #7a1f1f; padding: 8px 14px; font-size: 13px; }
+.errbox b { color: var(--red); }
+.endbox { background: #fff6e6; border-top: 1px solid #f0d9a8; color: #6b4a00; padding: 8px 14px; font-size: 13px; }
+table.v { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+table.v th, table.v td { border-bottom: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+table.v th { background: #fafbfe; color: var(--mute); font-weight: 600; }
+table.v td.n { font-family: var(--mono); color: var(--navy); }
+table.v td.t { font-family: var(--mono); color: var(--mute); white-space: nowrap; }
+table.v td.val { font-family: var(--mono); }
+table.g { border-collapse: collapse; font-family: var(--mono); font-size: 12px; margin: 4px 0; }
+table.g th, table.g td { border: 1px solid var(--line); padding: 2px 8px; white-space: nowrap; text-align: left; }
+table.g th { background: var(--light); }
+details summary { cursor: pointer; font-family: var(--mono); color: var(--navy); }
+.why .item { padding: 10px 14px; border-top: 1px solid var(--line); }
+.why .item:first-child { border-top: 0; }
+.why .q { font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+.why .q::before { content: 'Q'; display: inline-block; background: var(--orange); color: #fff; border-radius: 50%; width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 11px; margin-right: 7px; }
+.why .a { color: #2a3547; }
+code { font-family: var(--mono); background: #eef1f7; padding: 0 4px; border-radius: 3px; font-size: 12.5px; color: #12315f; }
+ul.tries { margin: 0; padding: 8px 14px 10px 30px; }
+ul.tries li { margin: 3px 0; }
+.dbwrap { padding: 4px 0 30px; }
+.dbwrap h3 { margin: 18px 0 6px; color: var(--navy); font-size: 15px; }
+.dbwrap .note { color: var(--mute); font-size: 12.5px; margin-bottom: 10px; }
+.dbscroll { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.dbscroll table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 12.5px; }
+.dbscroll th { background: var(--light); color: var(--navy); padding: 5px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.dbscroll td { padding: 4px 10px; border-bottom: 1px solid #edf0f6; white-space: nowrap; }
+.dbscroll th small { color: var(--mute); font-weight: 400; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ABAP 연습장</h1>
+  <span class="sub">코드를 쓰고 바로 실행해 보는 학습용 해석기 · SAP 실제 실행 결과와 다를 수 있음</span>
+  <span class="sp"></span>
+  <button id="btnPractice">연습</button>
+  <button id="btnDb">DB 테이블</button>
+</header>
+<div class="app">
+  <nav id="nav"></nav>
+  <main id="main">
+    <div id="viewPractice">
+      <div class="head"><h2 id="lsTitle"></h2><p id="lsGoal"></p></div>
+      <div class="cols">
+        <div>
+          <div class="card">
+            <h3>코드 <span class="sp"></span><small>Ctrl + Enter 로 실행</small></h3>
+            <div class="bar">
+              <button class="btn run" id="btnRun">실행</button>
+              <button class="btn" id="btnReset">예제로 되돌리기</button>
+              <button class="btn" id="btnClear">비우기</button>
+              <span class="hint" id="paramHint"></span>
+            </div>
+            <div class="params" id="params"></div>
+            <div class="ed"><div class="gut" id="gut"></div><textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+          </div>
+          <div class="card">
+            <h3>실행 결과 <span class="sp"></span><small id="runInfo"></small></h3>
+            <pre class="out" id="out"></pre>
+            <div id="endbox"></div>
+            <div id="errbox"></div>
+            <div class="msgs" id="msgs"></div>
+          </div>
+          <div class="card">
+            <h3>변수 값 (실행이 끝난 시점) <span class="sp"></span><small id="syInfo"></small></h3>
+            <div id="vars"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card why"><h3>왜 이렇게 쓰나</h3><div id="why"></div></div>
+          <div class="card"><h3>직접 해볼 것</h3><ul class="tries" id="tries"></ul></div>
+        </div>
+      </div>
+    </div>
+    <div id="viewDb" class="hidden"></div>
+  </main>
+</div>
+<script>
+const ABAP = {};
+(function (A) {
+class AbapError extends Error {
+  constructor(msg, line) { super(msg); this.abapLine = line || 0; }
+}
+A.AbapError = AbapError;
+const TWO = ['<>', '<=', '>=', '+=', '-=', '*=', '/=', '**', '&&', '=>'];
+const isIdStart = c => /[A-Za-z_]/.test(c);
+const isIdChar = c => /[A-Za-z0-9_]/.test(c);
+function lex(src) {
+  const t = [];
+  const n = src.length;
+  let i = 0, line = 1;
+  while (i < n) {
+    const c = src[i];
+    if (c === '\n') { line++; i++; continue; }
+    if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
+    if (c === '*' && (i === 0 || src[i - 1] === '\n')) { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '"') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === "'" || c === '`') {
+      let s = '';
+      i++;
+      for (;;) {
+        if (i >= n || src[i] === '\n') throw new AbapError('문자열 리터럴이 닫히지 않았다 (따옴표를 확인)', line);
+        if (src[i] === c) {
+          if (src[i + 1] === c) { s += c; i += 2; continue; }
+          i++;
+          break;
+        }
+        s += src[i++];
+      }
+      t.push({ t: 'str', v: s, line, string: c === '`' });
+      continue;
+    }
+    if (c === '|') {
+      let s = '';
+      i++;
+      while (i < n && src[i] !== '|') { if (src[i] === '\n') line++; s += src[i++]; }
+      if (i >= n) throw new AbapError('문자열 템플릿(| |)이 닫히지 않았다', line);
+      i++;
+      t.push({ t: 'tpl', v: s, line });
+      continue;
+    }
+    if (/[0-9]/.test(c)) {
+      let j = i;
+      while (j < n && /[0-9]/.test(src[j])) j++;
+      if (src[j] === '.' && /[0-9]/.test(src[j + 1] || '')) {
+        j++;
+        while (j < n && /[0-9]/.test(src[j])) j++;
+      }
+      t.push({ t: 'num', v: src.slice(i, j), line });
+      i = j;
+      continue;
+    }
+    if (isIdStart(c)) {
+      let j = i + 1;
+      for (;;) {
+        if (j < n && isIdChar(src[j])) { j++; continue; }
+        if (j < n && src[j] === '-' && j + 1 < n && isIdStart(src[j + 1])) { j++; continue; }
+        break;
+      }
+      t.push({ t: 'id', v: src.slice(i, j), line });
+      i = j;
+      continue;
+    }
+    const two = src.substr(i, 2);
+    if (TWO.includes(two)) { t.push({ t: 'op', v: two, line }); i += 2; continue; }
+    if ('=<>+-*/(),:.&~[]@!'.includes(c)) {
+      const tk = { t: 'op', v: c, line };
+      if (c === '(') tk.tight = i > 0 && (isIdChar(src[i - 1]) || src[i - 1] === ')');
+      t.push(tk);
+      i++;
+      continue;
+    }
+    throw new AbapError('알 수 없는 문자: ' + c, line);
+  }
+  return t;
+}
+function expandChain(s) {
+  let depth = 0, ci = -1;
+  for (let i = 0; i < s.length; i++) {
+    const tk = s[i];
+    if (tk.t === 'op') {
+      if (tk.v === '(') depth++;
+      else if (tk.v === ')') depth--;
+      else if (tk.v === ':' && depth === 0) { ci = i; break; }
+    }
+  }
+  if (ci < 0) return [s];
+  const prefix = s.slice(0, ci);
+  const parts = [];
+  let cur = [];
+  depth = 0;
+  for (const tk of s.slice(ci + 1)) {
+    if (tk.t === 'op' && tk.v === '(') depth++;
+    if (tk.t === 'op' && tk.v === ')') depth--;
+    if (tk.t === 'op' && tk.v === ',' && depth === 0) { parts.push(cur); cur = []; continue; }
+    cur.push(tk);
+  }
+  parts.push(cur);
+  return parts.filter(p => p.length).map(p => prefix.concat(p));
+}
+function splitStatements(toks) {
+  const stmts = [];
+  let cur = [];
+  for (const tk of toks) {
+    if (tk.t === 'op' && tk.v === '.') {
+      if (cur.length) stmts.push(cur);
+      cur = [];
+    } else cur.push(tk);
+  }
+  if (cur.length) throw new AbapError('마지막 문장 끝에 마침표(.)가 없다', cur[0].line);
+  const out = [];
+  for (const s of stmts) for (const x of expandChain(s)) out.push(x);
+  return out;
+}
+const up = tk => (tk && tk.t === 'id' ? tk.v.toUpperCase() : null);
+const EVENTS = ['INITIALIZATION', 'START-OF-SELECTION', 'END-OF-SELECTION', 'LOAD-OF-PROGRAM', 'TOP-OF-PAGE'];
+function splitTop(toks, word) {
+  const out = [];
+  let cur = [];
+  for (const tk of toks) {
+    if (up(tk) === word) { out.push(cur); cur = []; } else cur.push(tk);
+  }
+  out.push(cur);
+  return out;
+}
+function isSimpleSelect(s) {
+  return s.some(tk => ['SINGLE', 'TABLE', 'COUNT'].includes(up(tk)));
+}
+function parseProgram(stmts) {
+  const segments = [{ name: 'IMPLICIT', nodes: [] }];
+  const forms = {};
+  const frames = [{ type: 'root', body: segments[0].nodes }];
+  const top = () => frames[frames.length - 1];
+  const need = (type, kw, line) => {
+    if (frames.length < 2 || top().type !== type) throw new AbapError(kw + ' 앞에 짝이 맞는 블록이 없다', line);
+  };
+  for (const s of stmts) {
+    const kw = up(s[0]);
+    const line = s[0].line;
+    if (frames.length === 1 && (EVENTS.includes(kw) || (kw === 'AT' && up(s[1]) === 'SELECTION-SCREEN'))) {
+      let name = kw;
+      if (kw === 'AT') name = 'AT SELECTION-SCREEN' + (up(s[2]) === 'OUTPUT' ? ' OUTPUT' : '');
+      const seg = { name, nodes: [] };
+      segments.push(seg);
+      frames[0].body = seg.nodes;
+      continue;
+    }
+    const body = () => top().body;
+    if (kw === 'IF') {
+      const node = { k: 'if', branches: [{ cond: s.slice(1), body: [] }], line };
+      body().push(node);
+      frames.push({ type: 'if', node, body: node.branches[0].body });
+    } else if (kw === 'ELSEIF' || kw === 'ELSE') {
+      need('if', kw, line);
+      const f = top();
+      const br = { cond: kw === 'ELSE' ? null : s.slice(1), body: [] };
+      f.node.branches.push(br);
+      f.body = br.body;
+    } else if (kw === 'ENDIF') {
+      need('if', kw, line);
+      frames.pop();
+    } else if (kw === 'CASE') {
+      const node = { k: 'case', subj: s.slice(1), whens: [], line };
+      body().push(node);
+      frames.push({ type: 'case', node, body: [] });
+    } else if (kw === 'WHEN') {
+      need('case', kw, line);
+      const f = top();
+      const w = { others: false, vals: [], body: [] };
+      if (up(s[1]) === 'OTHERS') w.others = true;
+      else w.vals = splitTop(s.slice(1), 'OR');
+      f.node.whens.push(w);
+      f.body = w.body;
+    } else if (kw === 'ENDCASE') {
+      need('case', kw, line);
+      frames.pop();
+    } else if (kw === 'DO') {
+      const hasTimes = up(s[s.length - 1]) === 'TIMES';
+      const node = { k: 'do', times: hasTimes ? s.slice(1, -1) : null, body: [], line };
+      body().push(node);
+      frames.push({ type: 'do', node, body: node.body });
+    } else if (kw === 'ENDDO') {
+      need('do', kw, line);
+      frames.pop();
+    } else if (kw === 'WHILE') {
+      const node = { k: 'while', cond: s.slice(1), body: [], line };
+      body().push(node);
+      frames.push({ type: 'while', node, body: node.body });
+    } else if (kw === 'ENDWHILE') {
+      need('while', kw, line);
+      frames.pop();
+    } else if (kw === 'LOOP') {
+      if (up(s[1]) !== 'AT') throw new AbapError('LOOP AT itab INTO wa 형태만 지원한다', line);
+      const ii = s.findIndex(tk => up(tk) === 'INTO');
+      if (ii < 0) throw new AbapError('이 연습장의 LOOP는 INTO 작업영역 형태만 지원한다 (LOOP AT itab INTO wa)', line);
+      const wi = s.findIndex(tk => up(tk) === 'WHERE');
+      const node = { k: 'loop', itab: s[2], wa: s[ii + 1], cond: wi >= 0 ? s.slice(wi + 1) : null, body: [], line };
+      body().push(node);
+      frames.push({ type: 'loop', node, body: node.body });
+    } else if (kw === 'ENDLOOP') {
+      need('loop', kw, line);
+      frames.pop();
+    } else if (kw === 'SELECT' && !isSimpleSelect(s)) {
+      const node = { k: 'selectloop', toks: s, body: [], line };
+      body().push(node);
+      frames.push({ type: 'select', node, body: node.body });
+    } else if (kw === 'ENDSELECT') {
+      need('select', kw, line);
+      frames.pop();
+    } else if (kw === 'FORM') {
+      if (frames.length !== 1) throw new AbapError('FORM 안에서 FORM을 만들 수 없다', line);
+      const node = { k: 'form', name: s[1].v.toLowerCase(), toks: s, body: [], line };
+      forms[node.name] = node;
+      frames.push({ type: 'form', node, body: node.body });
+    } else if (kw === 'ENDFORM') {
+      need('form', kw, line);
+      frames.pop();
+    } else {
+      body().push({ k: 's', kw, toks: s, line });
+    }
+  }
+  if (frames.length > 1) {
+    const f = top();
+    const line = f.node && f.node.line;
+    const nm = { if: 'ENDIF', case: 'ENDCASE', do: 'ENDDO', while: 'ENDWHILE', loop: 'ENDLOOP', select: 'ENDSELECT', form: 'ENDFORM' }[f.type];
+    throw new AbapError(nm + ' 가 없다 (블록을 닫지 않았다)', line);
+  }
+  return { segments, forms };
+}
+class ExprParser {
+  constructor(toks) { this.t = toks; this.i = 0; }
+  peek() { return this.t[this.i]; }
+  next() { return this.t[this.i++]; }
+  isKw(...names) { const k = up(this.peek()); return !!k && names.includes(k); }
+  isOp(...ops) { const p = this.peek(); return !!p && p.t === 'op' && ops.includes(p.v); }
+  fail(msg) {
+    const p = this.peek() || this.t[this.t.length - 1];
+    throw new AbapError(msg, p ? p.line : 0);
+  }
+  parseAll() {
+    const e = this.parseOr();
+    if (this.i < this.t.length) this.fail('식 해석 중 예상하지 못한 단어: ' + this.peek().v);
+    return e;
+  }
+  parseOr() {
+    let l = this.parseAnd();
+    while (this.isKw('OR')) { this.next(); l = { n: 'logic', op: 'OR', l, r: this.parseAnd() }; }
+    return l;
+  }
+  parseAnd() {
+    let l = this.parseNot();
+    while (this.isKw('AND')) { this.next(); l = { n: 'logic', op: 'AND', l, r: this.parseNot() }; }
+    return l;
+  }
+  parseNot() {
+    if (this.isKw('NOT')) { this.next(); return { n: 'not', e: this.parseNot() }; }
+    return this.parseCmp();
+  }
+  parseCmp() {
+    const l = this.parseAdd();
+    const tk = this.peek();
+    if (!tk) return l;
+    const NAMES = { EQ: '=', NE: '<>', LT: '<', GT: '>', LE: '<=', GE: '>=' };
+    if (tk.t === 'op' && ['=', '<>', '<', '>', '<=', '>='].includes(tk.v)) {
+      this.next();
+      return { n: 'cmp', op: tk.v, l, r: this.parseAdd(), line: tk.line };
+    }
+    const k = up(tk);
+    if (k && NAMES[k]) { this.next(); return { n: 'cmp', op: NAMES[k], l, r: this.parseAdd(), line: tk.line }; }
+    if (k === 'IS') {
+      this.next();
+      let neg = false;
+      if (this.isKw('NOT')) { this.next(); neg = true; }
+      if (!this.isKw('INITIAL')) this.fail('IS 뒤에는 INITIAL 또는 NOT INITIAL만 지원한다');
+      this.next();
+      return { n: 'init', e: l, neg };
+    }
+    let neg = false;
+    if (k === 'NOT' && ['BETWEEN', 'LIKE', 'IN'].includes(up(this.t[this.i + 1]))) { this.next(); neg = true; }
+    const k2 = up(this.peek());
+    if (k2 === 'BETWEEN') {
+      this.next();
+      const a = this.parseAdd();
+      if (!this.isKw('AND')) this.fail('BETWEEN a AND b 형태가 아니다');
+      this.next();
+      return { n: 'between', e: l, a, b: this.parseAdd(), neg };
+    }
+    if (k2 === 'LIKE') { this.next(); return { n: 'like', e: l, p: this.parseAdd(), neg }; }
+    if (k2 === 'IN') {
+      this.next();
+      if (this.isOp('(')) {
+        this.next();
+        const list = [];
+        for (;;) {
+          list.push(this.parseAdd());
+          if (this.isOp(',')) { this.next(); continue; }
+          break;
+        }
+        if (!this.isOp(')')) this.fail('IN ( ... ) 의 괄호가 닫히지 않았다');
+        this.next();
+        return { n: 'inlist', e: l, list, neg };
+      }
+      const nm = this.next();
+      if (!nm || nm.t !== 'id') this.fail('IN 뒤에는 SELECT-OPTIONS 이름이나 ( 값, 값 ) 이 온다');
+      return { n: 'inrange', e: l, name: nm.v, neg };
+    }
+    return l;
+  }
+  parseAdd() {
+    let l = this.parseMul();
+    while (this.isOp('+', '-', '&&')) {
+      const o = this.next();
+      l = { n: 'bin', op: o.v, l, r: this.parseMul(), line: o.line };
+    }
+    return l;
+  }
+  parseMul() {
+    let l = this.parsePow();
+    for (;;) {
+      if (this.isOp('*', '/')) {
+        const o = this.next();
+        l = { n: 'bin', op: o.v, l, r: this.parsePow(), line: o.line };
+      } else if (this.isKw('DIV', 'MOD')) {
+        const o = this.next();
+        l = { n: 'bin', op: o.v.toUpperCase(), l, r: this.parsePow(), line: o.line };
+      } else break;
+    }
+    return l;
+  }
+  parsePow() {
+    const l = this.parseUn();
+    if (this.isOp('**')) { const o = this.next(); return { n: 'bin', op: '**', l, r: this.parsePow(), line: o.line }; }
+    return l;
+  }
+  parseUn() {
+    if (this.isOp('-')) { this.next(); return { n: 'neg', e: this.parseUn() }; }
+    if (this.isOp('+')) { this.next(); return this.parseUn(); }
+    return this.parsePrimary();
+  }
+  parsePrimary() {
+    const tk = this.next();
+    if (!tk) this.fail('식이 비어 있다');
+    if (tk.t === 'num') return { n: 'num', v: Number(tk.v), dec: tk.v.includes('.') ? tk.v.split('.')[1].length : 0 };
+    if (tk.t === 'str') return { n: 'str', v: tk.v, string: !!tk.string };
+    if (tk.t === 'tpl') return this.parseTpl(tk);
+    if (tk.t === 'op' && tk.v === '(') {
+      const e = this.parseOr();
+      if (!this.isOp(')')) this.fail('괄호가 닫히지 않았다');
+      this.next();
+      return e;
+    }
+    if (tk.t === 'id') {
+      const nx = this.peek();
+      if (nx && nx.t === 'op' && nx.v === '(' && nx.tight) {
+        this.next();
+        const args = [];
+        if (!this.isOp(')')) {
+          for (;;) {
+            args.push(this.parseOr());
+            if (this.isOp(',')) { this.next(); continue; }
+            break;
+          }
+        }
+        if (!this.isOp(')')) this.fail('함수 호출의 괄호가 닫히지 않았다');
+        this.next();
+        return { n: 'call', fn: tk.v.toLowerCase(), args, line: tk.line };
+      }
+      return { n: 'var', name: tk.v, line: tk.line };
+    }
+    this.fail('식에 올 수 없는 기호: ' + tk.v);
+  }
+  parseTpl(tk) {
+    const parts = [];
+    const s = tk.v;
+    let i = 0, buf = '';
+    while (i < s.length) {
+      if (s[i] === '{') {
+        let j = s.indexOf('}', i);
+        if (j < 0) throw new AbapError('템플릿의 { } 가 닫히지 않았다', tk.line);
+        if (buf) { parts.push({ n: 'str', v: buf, string: true }); buf = ''; }
+        const inner = lex(s.slice(i + 1, j));
+        parts.push(new ExprParser(inner).parseAll());
+        i = j + 1;
+      } else { buf += s[i++]; }
+    }
+    if (buf) parts.push({ n: 'str', v: buf, string: true });
+    return { n: 'tpl', parts };
+  }
+}
+const cache = new WeakMap();
+function parseExpr(toks) {
+  let e = cache.get(toks);
+  if (!e) { e = new ExprParser(toks).parseAll(); cache.set(toks, e); }
+  return e;
+}
+A.lex = lex;
+A.splitStatements = splitStatements;
+A.parseProgram = parseProgram;
+A.parseExpr = parseExpr;
+A.ExprParser = ExprParser;
+A.up = up;
+})(ABAP);
+
+(function (A) {
+const { AbapError, up } = A;
+const C = (len) => ({ k: 'c', len });
+const DB_DEF = {
+  scarr: [['carrid', C(3)], ['carrname', C(20)], ['currcode', C(5)], ['url', C(255)]],
+  spfli: [['carrid', C(3)], ['connid', { k: 'n', len: 4 }], ['countryfr', C(3)], ['cityfrom', C(20)], ['airpfrom', C(3)],
+    ['countryto', C(3)], ['cityto', C(20)], ['airpto', C(3)], ['fltime', { k: 'i' }], ['deptime', { k: 't' }],
+    ['arrtime', { k: 't' }], ['distance', { k: 'p', len: 5, dec: 0 }], ['distid', C(3)], ['fltype', C(1)]],
+  sflight: [['carrid', C(3)], ['connid', { k: 'n', len: 4 }], ['fldate', { k: 'd' }], ['price', { k: 'p', len: 8, dec: 2 }],
+    ['currency', C(5)], ['seatsmax', { k: 'i' }], ['seatsocc', { k: 'i' }]],
+};
+const DB_ROWS = {
+  scarr: [
+    ['AA', 'American Airlines', 'USD', 'http://www.aa.com'], ['AZ', 'Alitalia', 'EUR', 'http://www.alitalia.it'],
+    ['DL', 'Delta Airlines', 'USD', 'http://www.delta-air.com'], ['JL', 'Japan Airlines', 'JPY', 'http://www.jal.co.jp'],
+    ['LH', 'Lufthansa', 'EUR', 'http://www.lufthansa.com'], ['QF', 'Qantas Airways', 'AUD', 'http://www.qantas.com.au'],
+    ['SQ', 'Singapore Airlines', 'SGD', 'http://www.singaporeair.com'], ['UA', 'United Airlines', 'USD', 'http://www.ual.com'],
+  ],
+  spfli: [
+    ['AA', '0017', 'US', 'NEW YORK', 'JFK', 'US', 'SAN FRANCISCO', 'SFO', 361, '110000', '140100', 2572, 'MI', ''],
+    ['AA', '0064', 'US', 'SAN FRANCISCO', 'SFO', 'US', 'NEW YORK', 'JFK', 273, '090000', '171300', 2572, 'MI', ''],
+    ['AZ', '0555', 'IT', 'ROME', 'FCO', 'DE', 'FRANKFURT', 'FRA', 125, '190000', '210500', 845, 'MI', ''],
+    ['DL', '1699', 'US', 'NEW YORK', 'JFK', 'US', 'SAN FRANCISCO', 'SFO', 361, '084500', '114600', 2572, 'MI', ''],
+    ['JL', '0408', 'JP', 'TOKYO', 'NRT', 'DE', 'FRANKFURT', 'FRA', 695, '130500', '172000', 9147, 'KM', ''],
+    ['LH', '0400', 'DE', 'FRANKFURT', 'FRA', 'US', 'NEW YORK', 'JFK', 444, '101000', '123400', 6162, 'KM', ''],
+    ['LH', '0402', 'DE', 'FRANKFURT', 'FRA', 'US', 'NEW YORK', 'JFK', 444, '133000', '155400', 6162, 'KM', ''],
+    ['LH', '0454', 'DE', 'FRANKFURT', 'FRA', 'JP', 'TOKYO', 'NRT', 690, '110000', '060000', 9147, 'KM', ''],
+    ['LH', '2402', 'DE', 'FRANKFURT', 'FRA', 'DE', 'BERLIN', 'SXF', 65, '100000', '110500', 555, 'KM', ''],
+    ['LH', '2407', 'DE', 'BERLIN', 'SXF', 'DE', 'FRANKFURT', 'FRA', 65, '130000', '140500', 555, 'KM', ''],
+    ['SQ', '0002', 'SG', 'SINGAPORE', 'SIN', 'US', 'SAN FRANCISCO', 'SFO', 970, '230000', '210000', 13600, 'KM', ''],
+    ['UA', '0941', 'US', 'NEW YORK', 'JFK', 'DE', 'FRANKFURT', 'FRA', 440, '190000', '080000', 3851, 'MI', ''],
+  ],
+  sflight: [
+    ['LH', '0400', '20261210', 666, 'EUR', 220, 191], ['LH', '0400', '20261217', 666, 'EUR', 220, 215],
+    ['LH', '0400', '20261224', 666, 'EUR', 220, 220], ['LH', '2402', '20261210', 242, 'EUR', 345, 120],
+    ['AA', '0017', '20261210', 422.94, 'USD', 385, 369], ['AA', '0017', '20261217', 422.94, 'USD', 385, 301],
+    ['AA', '0064', '20261210', 422.94, 'USD', 385, 385],
+  ],
+};
+A.DB_DEF = DB_DEF;
+A.DB_ROWS = DB_ROWS;
+const DDIC = {
+  s_carr_id: C(3), s_conn_id: { k: 'n', len: 4 }, s_planetye: C(10), s_price: { k: 'p', len: 8, dec: 2 },
+  s_currcode: C(5), s_seatsmax: { k: 'i' }, s_seatsocc: { k: 'i' }, s_date: { k: 'd' }, s_distance: { k: 'p', len: 5, dec: 0 },
+  syst_datum: { k: 'd' }, syst_uzeit: { k: 't' }, sy_uname: C(12),
+};
+const S = { };
+A.S = S;
+function structOfTable(name) {
+  return { k: 'struct', name, fields: DB_DEF[name].map(([n, t]) => ({ name: n, type: t })) };
+}
+function initValue(t) {
+  switch (t.k) {
+    case 'c': case 'string': return '';
+    case 'i': case 'p': case 'f': return 0;
+    case 'n': return '0'.repeat(t.len || 1);
+    case 'd': return '00000000';
+    case 't': return '000000';
+    case 'struct': { const o = {}; for (const f of t.fields) o[f.name] = initValue(f.type); return o; }
+    case 'table': return [];
+  }
+  return '';
+}
+const clone = v => (v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v);
+const mk = (t, v, len, dec, type) => ({ t, v, len, dec, type });
+const fromRaw = (type, raw) => ({ t: type.k, v: raw, len: type.len, dec: type.dec, type });
+const rtrim = s => s.replace(/\s+$/, '');
+function numStr(x) {
+  if (Number.isInteger(x)) return String(x);
+  return String(Number(x.toPrecision(14)));
+}
+function toStr(tv) {
+  switch (tv.t) {
+    case 'c': return rtrim(String(tv.v));
+    case 'string': case 'n': case 'd': case 't': return String(tv.v);
+    case 'i': return String(tv.v);
+    case 'p': return tv.dec ? Number(tv.v).toFixed(tv.dec) : String(tv.v);
+    case 'f': return numStr(tv.v);
+    case 'b': return tv.v ? 'X' : '';
+  }
+  throw new AbapError('구조체/테이블은 문자로 바꿀 수 없다');
+}
+function toNum(tv) {
+  switch (tv.t) {
+    case 'i': case 'p': case 'f': return tv.v;
+    case 'b': return tv.v ? 1 : 0;
+    case 'c': case 'string': case 'n': case 'd': case 't': {
+      const s = String(tv.v).trim();
+      if (s === '') return 0;
+      const x = Number(s);
+      if (Number.isNaN(x)) throw new AbapError("'" + s + "' 는 숫자로 바꿀 수 없다 (CX_SY_CONVERSION_NO_NUMBER)");
+      return x;
+    }
+  }
+  throw new AbapError('구조체/테이블은 숫자로 바꿀 수 없다');
+}
+const roundHalfUp = (x, dec) => {
+  const f = Math.pow(10, dec || 0);
+  return Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9) / f;
+};
+function coerce(tv, type) {
+  switch (type.k) {
+    case 'c': {
+      let s = toStr(tv);
+      const len = type.len || 1;
+      if (s.length > len) s = s.slice(0, len);
+      return rtrim(s);
+    }
+    case 'string': return toStr(tv);
+    case 'i': return roundHalfUp(toNum(tv), 0);
+    case 'p': return roundHalfUp(toNum(tv), type.dec || 0);
+    case 'f': return toNum(tv);
+    case 'n': {
+      let s;
+      if (['i', 'p', 'f'].includes(tv.t)) s = String(Math.abs(Math.trunc(tv.v)));
+      else s = toStr(tv).replace(/[^0-9]/g, '');
+      const len = type.len || 1;
+      return s.slice(-len).padStart(len, '0');
+    }
+    case 'd': { const s = toStr(tv); return /^\d{8}$/.test(s) ? s : '00000000'; }
+    case 't': { const s = toStr(tv); return /^\d{6}$/.test(s) ? s : '000000'; }
+    case 'struct':
+      if (tv.t !== 'struct') throw new AbapError('구조체에 구조체가 아닌 값을 넣을 수 없다');
+      return clone(tv.v);
+    case 'table':
+      if (tv.t !== 'table') throw new AbapError('Internal Table에는 테이블만 대입할 수 있다');
+      return clone(tv.v);
+  }
+  throw new AbapError('알 수 없는 타입');
+}
+function typeLabel(t) {
+  switch (t.k) {
+    case 'c': return 'c(' + (t.len || 1) + ')';
+    case 'n': return 'n(' + (t.len || 1) + ')';
+    case 'p': return 'p(' + (t.len || 8) + ',' + (t.dec || 0) + ')';
+    case 'struct': return '구조체' + (t.name ? ' ' + t.name : '');
+    case 'table': return '테이블 of ' + (t.line.name || typeLabel(t.line));
+  }
+  return t.k;
+}
+function fmtNum(x, dec) {
+  const neg = x < 0;
+  const abs = Math.abs(x);
+  const fixed = abs.toFixed(dec);
+  const parts = fixed.split('.');
+  const ip = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return ip + (dec ? '.' + parts[1] : '') + (neg ? '-' : '');
+}
+function fmtOut(tv, w) {
+  let s, right = false, width = w;
+  switch (tv.t) {
+    case 'c': s = tv.v; if (!w) width = tv.len || s.length; break;
+    case 'string': s = tv.v; break;
+    case 'i': s = fmtNum(tv.v, 0); right = true; if (!w) width = 11; break;
+    case 'p': {
+      const dec = tv.dec || 0;
+      s = fmtNum(tv.v, dec);
+      right = true;
+      if (!w) {
+        const digits = 2 * (tv.len || 8) - 1;
+        width = Math.min(12, digits + (dec ? 1 : 0) + Math.floor((digits - dec - 1) / 3) + 1);
+      }
+      break;
+    }
+    case 'f': s = fmtNum(tv.v, Number.isInteger(tv.v) ? 0 : 6).replace(/0+$/, '').replace(/\.$/, ''); right = true; break;
+    case 'n': s = tv.v; if (!w) width = tv.len || s.length; break;
+    case 'd': { const v = tv.v; s = v.slice(6, 8) + '.' + v.slice(4, 6) + '.' + v.slice(0, 4); break; }
+    case 't': { const v = tv.v; s = v.slice(0, 2) + ':' + v.slice(2, 4) + ':' + v.slice(4, 6); break; }
+    default: throw new AbapError('구조체/테이블은 WRITE로 바로 출력할 수 없다 (필드별로 WRITE 한다)');
+  }
+  if (width) {
+    if (s.length > width) s = s.slice(0, width);
+    else s = right ? s.padStart(width) : s.padEnd(width);
+  }
+  return s;
+}
+const daysOf = d => Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 86400000;
+function dateAdd(d, n) {
+  const dt = new Date((daysOf(d) + n) * 86400000);
+  return String(dt.getUTCFullYear()).padStart(4, '0') + String(dt.getUTCMonth() + 1).padStart(2, '0') + String(dt.getUTCDate()).padStart(2, '0');
+}
+const secsOf = t => +t.slice(0, 2) * 3600 + +t.slice(2, 4) * 60 + +t.slice(4, 6);
+function secsToT(x) {
+  x = ((x % 86400) + 86400) % 86400;
+  const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), s = x % 60;
+  return String(h).padStart(2, '0') + String(m).padStart(2, '0') + String(s).padStart(2, '0');
+}
+function arith(op, a, b, line) {
+  if (op === '&&') return mk('string', toStr(a) + toStr(b));
+  if (a.t === 'd' && (op === '+' || op === '-')) {
+    if (b.t === 'd' && op === '-') return mk('i', daysOf(a.v) - daysOf(b.v));
+    return mk('d', dateAdd(a.v, op === '+' ? toNum(b) : -toNum(b)));
+  }
+  if (a.t === 't' && b.t === 't' && op === '-') return mk('i', secsOf(a.v) - secsOf(b.v));
+  if (a.t === 't' && (op === '+' || op === '-')) return mk('t', secsToT(secsOf(a.v) + (op === '+' ? 1 : -1) * toNum(b)));
+  const x = toNum(a), y = toNum(b);
+  let r;
+  switch (op) {
+    case '+': r = x + y; break;
+    case '-': r = x - y; break;
+    case '*': r = x * y; break;
+    case '/': if (y === 0) throw new AbapError('0으로 나눌 수 없다 (CX_SY_ZERODIVIDE)', line); r = x / y; break;
+    case 'DIV': if (y === 0) throw new AbapError('0으로 나눌 수 없다 (CX_SY_ZERODIVIDE)', line); r = Math.floor(x / y); break;
+    case 'MOD': if (y === 0) throw new AbapError('0으로 나눌 수 없다 (CX_SY_ZERODIVIDE)', line); r = x - y * Math.floor(x / y); break;
+    case '**': r = Math.pow(x, y); break;
+  }
+  const isInt = v => v.t === 'i' || v.t === 'n';
+  if (isInt(a) && isInt(b) && op !== '/' && op !== '**') return mk('i', r);
+  return mk('f', r);
+}
+function cmpVals(a, b) {
+  const num = v => ['i', 'p', 'f'].includes(v.t);
+  if (num(a) || num(b)) { const x = toNum(a), y = toNum(b); return x < y ? -1 : x > y ? 1 : 0; }
+  const dig = v => /^\s*\d+\s*$/.test(toStr(v));
+  if ((a.t === 'n' && (b.t === 'n' || (b.t !== 'd' && b.t !== 't' && dig(b)))) || (b.t === 'n' && a.t !== 'd' && a.t !== 't' && dig(a))) {
+    const x = Number(toStr(a)), y = Number(toStr(b));
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
+  const x = toStr(a), y = toStr(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+function isInitial(tv) {
+  switch (tv.t) {
+    case 'c': case 'string': return String(tv.v).trim() === '';
+    case 'i': case 'p': case 'f': return tv.v === 0;
+    case 'n': return /^0*$/.test(tv.v);
+    case 'd': return tv.v === '00000000';
+    case 't': return tv.v === '000000';
+    case 'table': return tv.v.length === 0;
+    case 'struct': return tv.type.fields.every(f => isInitial(fromRaw(f.type, tv.v[f.name])));
+  }
+  return false;
+}
+function lookupCell(name, scope) {
+  for (let s = scope; s; s = s.parent) {
+    const c = s.vars.get(name);
+    if (c) return c;
+  }
+  return null;
+}
+function refOf(name, env, line) {
+  const path = name.toLowerCase().split('-');
+  const rc = env.rctx;
+  if (rc && path.length === 1 && rc.fields[path[0]]) {
+    return { type: rc.fields[path[0]], holder: rc.row, key: path[0], isRow: true };
+  }
+  const cell = lookupCell(path[0], env.scope);
+  if (!cell) throw new AbapError("'" + path[0] + "' 변수가 선언되지 않았다 (DATA 선언이 없거나 철자가 다르다)", line);
+  let cur = { type: cell.type, holder: cell, key: 'v', cell };
+  for (let i = 1; i < path.length; i++) {
+    let ty = cur.type;
+    let holder = cur.holder[cur.key];
+    if (ty.k === 'table') {
+      if (!cell.hdr) throw new AbapError("'" + path[0] + "' 는 Internal Table이라 필드(" + path[i] + ")에 바로 접근할 수 없다. 작업영역(구조체)을 따로 선언하고 LOOP AT INTO / READ TABLE INTO를 쓴다", line);
+      ty = ty.line;
+      holder = cell.hdr;
+      cur = { type: ty, holder: { h: holder }, key: 'h', cell };
+    }
+    if (ty.k !== 'struct') throw new AbapError("'" + path.slice(0, i).join('-') + "' 는 구조체가 아니라서 -" + path[i] + ' 를 쓸 수 없다', line);
+    const f = ty.fields.find(x => x.name === path[i]);
+    if (!f) throw new AbapError("'" + path.slice(0, i).join('-') + "' 에 " + path[i] + ' 필드가 없다', line);
+    cur = { type: f.type, holder: cur.holder[cur.key], key: f.name, cell };
+  }
+  return cur;
+}
+function readRef(r) { return fromRaw(r.type, r.holder[r.key]); }
+function assignRef(r, tv) { r.holder[r.key] = coerce(tv, r.type); }
+const CONSTS = { abap_true: mk('c', 'X', 1), abap_false: mk('c', '', 1), space: mk('c', '', 1) };
+function rangeMatch(rows, val) {
+  if (!rows.length) return true;
+  let inc = false, hasInc = false;
+  for (const r of rows) {
+    const low = coerceLike(r.low, val), high = coerceLike(r.high, val);
+    let m;
+    switch (r.option) {
+      case 'EQ': m = cmpVals(val, low) === 0; break;
+      case 'NE': m = cmpVals(val, low) !== 0; break;
+      case 'BT': m = cmpVals(val, low) >= 0 && cmpVals(val, high) <= 0; break;
+      case 'NB': m = !(cmpVals(val, low) >= 0 && cmpVals(val, high) <= 0); break;
+      case 'GE': m = cmpVals(val, low) >= 0; break;
+      case 'GT': m = cmpVals(val, low) > 0; break;
+      case 'LE': m = cmpVals(val, low) <= 0; break;
+      case 'LT': m = cmpVals(val, low) < 0; break;
+      case 'CP': m = likeMatch(toStr(val), String(r.low).replace(/\*/g, '%').replace(/\+/g, '_')); break;
+      default: m = false;
+    }
+    if (r.sign === 'E') { if (m) return false; } else { hasInc = true; if (m) inc = true; }
+  }
+  return hasInc ? inc : true;
+}
+function coerceLike(raw, val) {
+  const tv = mk(typeof raw === 'number' ? 'i' : 'c', raw, String(raw).length);
+  if (val.type) return fromRaw(val.type, coerce(tv, val.type));
+  return tv;
+}
+function likeMatch(s, pat) {
+  const re = '^' + pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$';
+  return new RegExp(re, 'i').test(s);
+}
+function evalNode(n, env) {
+  switch (n.n) {
+    case 'num': return n.dec ? mk('p', n.v, 8, n.dec) : mk('i', n.v);
+    case 'str': return n.string ? mk('string', n.v) : mk('c', n.v, n.v.length);
+    case 'tpl': return mk('string', n.parts.map(p => toStr(evalNode(p, env))).join(''));
+    case 'var': {
+      const lc = n.name.toLowerCase();
+      if (CONSTS[lc] && !(env.rctx && env.rctx.fields[lc])) return CONSTS[lc];
+      return readRef(refOf(n.name, env, n.line));
+    }
+    case 'neg': { const v = evalNode(n.e, env); return mk('f', -toNum(v)); }
+    case 'bin': return arith(n.op, evalNode(n.l, env), evalNode(n.r, env), n.line);
+    case 'logic': {
+      const l = evalNode(n.l, env).v;
+      if (n.op === 'AND') return mk('b', l && evalNode(n.r, env).v);
+      return mk('b', l || evalNode(n.r, env).v);
+    }
+    case 'not': return mk('b', !evalNode(n.e, env).v);
+    case 'cmp': {
+      const c = cmpVals(evalNode(n.l, env), evalNode(n.r, env));
+      const o = n.op;
+      return mk('b', o === '=' ? c === 0 : o === '<>' ? c !== 0 : o === '<' ? c < 0 : o === '>' ? c > 0 : o === '<=' ? c <= 0 : c >= 0);
+    }
+    case 'init': { const r = isInitial(evalNode(n.e, env)); return mk('b', n.neg ? !r : r); }
+    case 'between': {
+      const v = evalNode(n.e, env);
+      const r = cmpVals(v, evalNode(n.a, env)) >= 0 && cmpVals(v, evalNode(n.b, env)) <= 0;
+      return mk('b', n.neg ? !r : r);
+    }
+    case 'like': {
+      const r = likeMatch(toStr(evalNode(n.e, env)), toStr(evalNode(n.p, env)));
+      return mk('b', n.neg ? !r : r);
+    }
+    case 'inlist': {
+      const v = evalNode(n.e, env);
+      const r = n.list.some(x => cmpVals(v, evalNode(x, env)) === 0);
+      return mk('b', n.neg ? !r : r);
+    }
+    case 'inrange': {
+      const v = evalNode(n.e, env);
+      const t = readRef(refOf(n.name, { scope: env.scope, rctx: null }, 0));
+      if (t.t !== 'table') throw new AbapError("IN 뒤의 '" + n.name + "' 는 SELECT-OPTIONS(Range 테이블)가 아니다");
+      const r = rangeMatch(t.v, v);
+      return mk('b', n.neg ? !r : r);
+    }
+    case 'call': return callFn(n, env);
+  }
+  throw new AbapError('알 수 없는 식');
+}
+function callFn(n, env) {
+  const a = n.args.map(x => evalNode(x, env));
+  const need = k => { if (a.length !== k) throw new AbapError(n.fn + '( ) 의 인수 개수가 맞지 않는다', n.line); };
+  switch (n.fn) {
+    case 'strlen': need(1); return mk('i', toStr(a[0]).length);
+    case 'lines': need(1); if (a[0].t !== 'table') throw new AbapError('lines( ) 에는 Internal Table을 넣는다', n.line); return mk('i', a[0].v.length);
+    case 'abs': need(1); return mk('f', Math.abs(toNum(a[0])));
+    case 'sqrt': need(1); return mk('f', Math.sqrt(toNum(a[0])));
+    case 'ceil': need(1); return mk('i', Math.ceil(toNum(a[0])));
+    case 'floor': need(1); return mk('i', Math.floor(toNum(a[0])));
+    case 'to_upper': need(1); return mk('string', toStr(a[0]).toUpperCase());
+    case 'to_lower': need(1); return mk('string', toStr(a[0]).toLowerCase());
+  }
+  throw new AbapError("지원하지 않는 함수: " + n.fn + '( ) (strlen, lines, abs, sqrt, ceil, floor, to_upper, to_lower만 지원)', n.line);
+}
+Object.assign(A, { C, DDIC, structOfTable, initValue, clone, mk, fromRaw, rtrim, toStr, toNum, coerce, typeLabel, fmtNum, fmtOut,
+  cmpVals, isInitial, lookupCell, refOf, readRef, assignRef, evalNode, arith, likeMatch, roundHalfUp, rangeMatch });
+})(ABAP);
+
+(function (A) {
+const { AbapError, up, S, mk, fromRaw, coerce, toStr, toNum, initValue, clone, refOf, readRef, assignRef, evalNode, cmpVals,
+  fmtOut, typeLabel, parseExpr, DB_DEF, DB_ROWS, structOfTable, DDIC, C, lookupCell, arith } = A;
+class Brk {}
+class Cont {}
+class Ret {}
+class StopSig {}
+class ProgramEnd { constructor(type, text) { this.type = type; this.text = text; } }
+const BUILTIN = {
+  c: t => ({ k: 'c', len: t.len || 1 }), n: t => ({ k: 'n', len: t.len || 1 }),
+  p: t => ({ k: 'p', len: t.len || 8, dec: t.dec || 0 }), i: () => ({ k: 'i' }), string: () => ({ k: 'string' }),
+  d: () => ({ k: 'd' }), t: () => ({ k: 't' }), f: () => ({ k: 'f' }),
+};
+function resetState(params) {
+  S.params = params || {};
+  S.global = { vars: new Map(), parent: null };
+  S.types = {};
+  S.structStack = [];
+  S.lines = [];
+  S.cur = { text: '', started: false };
+  S.messages = [];
+  S.forms = {};
+  S.steps = 0;
+  S.depth = 0;
+  S.selNames = [];
+  S.paramNames = [];
+  S.obligatory = [];
+  const now = new Date();
+  const p2 = x => String(x).padStart(2, '0');
+  const syType = { k: 'struct', name: 'sy', fields: [
+    { name: 'index', type: { k: 'i' } }, { name: 'tabix', type: { k: 'i' } }, { name: 'subrc', type: { k: 'i' } },
+    { name: 'dbcnt', type: { k: 'i' } }, { name: 'datum', type: { k: 'd' } }, { name: 'uzeit', type: { k: 't' } },
+    { name: 'uname', type: C(12) }, { name: 'mandt', type: C(3) }] };
+  const raw = initValue(syType);
+  raw.datum = '' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate());
+  raw.uzeit = p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds());
+  raw.uname = 'STUDENT';
+  raw.mandt = '100';
+  S.global.vars.set('sy', { name: 'sy', type: syType, v: raw, internal: true });
+  S.sy = raw;
+}
+function tick(line) {
+  if (++S.steps > 400000) throw new AbapError('실행 횟수가 너무 많아 중단했다 (무한 반복이 아닌지 확인)', line);
+}
+function resolveTypeName(name, line) {
+  const lc = name.toLowerCase();
+  if (BUILTIN[lc]) return { builtin: lc };
+  if (S.types[lc]) return S.types[lc];
+  if (DDIC[lc]) return DDIC[lc];
+  if (DB_DEF[lc]) return structOfTable(lc);
+  if (lc.includes('-')) {
+    const [t, f] = lc.split('-');
+    if (DB_DEF[t]) {
+      const col = DB_DEF[t].find(x => x[0] === f);
+      if (col) return col[1];
+    }
+    if (S.types[t] && S.types[t].k === 'struct') {
+      const fd = S.types[t].fields.find(x => x.name === f);
+      if (fd) return fd.type;
+    }
+  }
+  throw new AbapError("타입 '" + name + "' 을 찾을 수 없다 (연습장에서는 c n p i string d t 와 SCARR SPFLI SFLIGHT 및 TYPES로 만든 타입을 쓴다)", line);
+}
+const isNum = tk => tk && tk.t === 'num';
+function parseDecl(toks, env, kind) {
+  const line = toks[0].line;
+  let i = 1;
+  if (up(toks[i]) === 'BEGIN' && up(toks[i + 1]) === 'OF') {
+    S.structStack.push({ name: toks[i + 2].v.toLowerCase(), fields: [], kind });
+    return;
+  }
+  if (up(toks[i]) === 'END' && up(toks[i + 1]) === 'OF') {
+    const b = S.structStack.pop();
+    if (!b) throw new AbapError('END OF 에 짝이 맞는 BEGIN OF 가 없다', line);
+    const type = { k: 'struct', name: kind === 'TYPES' ? b.name : '', fields: b.fields };
+    if (kind === 'TYPES') S.types[b.name] = type;
+    else addVar(b.name, type, env, line);
+    return;
+  }
+  if (!toks[i] || toks[i].t !== 'id') throw new AbapError('변수 이름이 없다', line);
+  const name = toks[i].v.toLowerCase();
+  i++;
+  let len = null, dec = null, base = null, table = false, value = null, dflt = null, checkbox = false, lower = false, oblig = false;
+  if (toks[i] && toks[i].t === 'op' && toks[i].v === '(' && toks[i].tight && isNum(toks[i + 1])) {
+    len = Number(toks[i + 1].v);
+    i += 3;
+  }
+  while (i < toks.length) {
+    const k = up(toks[i]);
+    if (k === 'TYPE') {
+      i++;
+      let kk = up(toks[i]);
+      if (['STANDARD', 'SORTED', 'HASHED', 'TABLE', 'RANGE'].includes(kk)) {
+        if (kk !== 'TABLE' && kk !== 'RANGE') i++;
+        i++;
+        if (up(toks[i]) !== 'OF') throw new AbapError('TABLE OF 형태가 아니다', line);
+        i++;
+        const lt = resolveTypeName(toks[i].v, line);
+        base = { tbl: kk === 'RANGE' ? 'range' : 'table', line: lt.builtin ? BUILTIN[lt.builtin]({}) : lt };
+        i++;
+      } else {
+        base = resolveTypeName(toks[i].v, line);
+        i++;
+      }
+    } else if (k === 'LIKE') {
+      i++;
+      const r = refOf(toks[i].v, env, line);
+      base = r.type;
+      i++;
+    } else if (k === 'LENGTH') { len = Number(toks[i + 1].v); i += 2; }
+    else if (k === 'DECIMALS') { dec = Number(toks[i + 1].v); i += 2; }
+    else if (k === 'VALUE') { value = toks.slice(i + 1); break; }
+    else if (k === 'DEFAULT') { dflt = toks[i + 1]; i += 2; }
+    else if (k === 'AS' && up(toks[i + 1]) === 'CHECKBOX') { checkbox = true; i += 2; }
+    else if (k === 'LOWER') { lower = true; i += 2; }
+    else if (k === 'OBLIGATORY') { oblig = true; i++; }
+    else if (k === 'WITH') { i = toks.length; }
+    else i++;
+  }
+  let type;
+  if (checkbox) type = { k: 'c', len: 1 };
+  else if (!base) type = { k: 'c', len: len || 1 };
+  else if (base.tbl === 'table') type = { k: 'table', line: base.line };
+  else if (base.tbl === 'range') {
+    type = { k: 'table', line: { k: 'struct', name: '', fields: [{ name: 'sign', type: C(1) }, { name: 'option', type: C(2) },
+      { name: 'low', type: base.line }, { name: 'high', type: base.line }] } };
+  } else if (base.builtin) type = BUILTIN[base.builtin]({ len, dec });
+  else type = base;
+  if (kind === 'TYPES') {
+    if (S.structStack.length) S.structStack[S.structStack.length - 1].fields.push({ name, type });
+    else S.types[name] = type;
+    return;
+  }
+  let cell = addVar(name, type, env, line);
+  if (!cell) return;
+  if (value && type.k !== 'struct' && type.k !== 'table') {
+    cell.v = coerce(evalNode(parseExpr(value), env), type);
+  }
+  if (kind === 'PARAMETERS') {
+    cell.isParam = true;
+    cell.lower = lower;
+    S.paramNames.push(name);
+    if (oblig) S.obligatory.push(name);
+    let tv = null;
+    if (S.params[name] !== undefined) tv = mk('c', String(S.params[name]));
+    else if (dflt) tv = dflt.t === 'str' ? mk('c', dflt.v) : dflt.t === 'num' ? mk('c', dflt.v) : evalNode(parseExpr([dflt]), env);
+    if (tv) cell.v = coerce(upperIf(tv, type, lower), type);
+  }
+}
+function upperIf(tv, type, lower) {
+  if (type.k === 'c' && !lower && tv.t === 'c') return mk('c', String(tv.v).toUpperCase(), tv.len);
+  return tv;
+}
+function addVar(name, type, env, line) {
+  if (S.structStack.length) {
+    const b = S.structStack[S.structStack.length - 1];
+    if (b.fields.some(f => f.name === name)) throw new AbapError("필드 '" + name + "' 가 구조체 안에 두 번 선언됐다", line);
+    b.fields.push({ name, type });
+    return null;
+  }
+  if (env.scope.vars.has(name) && !env.scope.vars.get(name).internal) throw new AbapError("'" + name + "' 는 이미 선언된 이름이다", line);
+  const cell = { name, type, v: initValue(type) };
+  env.scope.vars.set(name, cell);
+  return cell;
+}
+function declTables(toks, env) {
+  const nm = toks[1].v.toLowerCase();
+  if (!DB_DEF[nm]) throw new AbapError("TABLES: '" + nm + "' 테이블이 연습장 DB에 없다", toks[0].line);
+  addVar(nm, structOfTable(nm), env, toks[0].line);
+}
+function declSelectOptions(toks, env) {
+  const line = toks[0].line;
+  const name = toks[1].v.toLowerCase();
+  if (up(toks[2]) !== 'FOR') throw new AbapError('SELECT-OPTIONS 이름 FOR 변수-필드 형태로 쓴다', line);
+  const ref = refOf(toks[3].v, env, line);
+  const lineType = { k: 'struct', name: '', fields: [{ name: 'sign', type: C(1) }, { name: 'option', type: C(2) },
+    { name: 'low', type: ref.type }, { name: 'high', type: ref.type }] };
+  const cell = addVar(name, { k: 'table', line: lineType }, env, line);
+  cell.hdr = initValue(lineType);
+  cell.isSel = true;
+  S.selNames.push(name);
+  const di = toks.findIndex(tk => up(tk) === 'DEFAULT');
+  if (di >= 0) {
+    const row = initValue(lineType);
+    row.sign = 'I';
+    row.low = coerce(evalNode(parseExpr([toks[di + 1]]), env), ref.type);
+    if (up(toks[di + 2]) === 'TO') { row.option = 'BT'; row.high = coerce(evalNode(parseExpr([toks[di + 3]]), env), ref.type); }
+    else row.option = 'EQ';
+    cell.v.push(row);
+  }
+}
+function applyUI() {
+  for (const nm of S.paramNames) {
+    const cell = S.global.vars.get(nm);
+    if (S.params[nm] === undefined) continue;
+    cell.v = coerce(upperIf(mk('c', String(S.params[nm])), cell.type, cell.lower), cell.type);
+  }
+  for (const nm of S.selNames) {
+    const cell = S.global.vars.get(nm);
+    const lowS = String(S.params[nm + '.low'] === undefined ? '' : S.params[nm + '.low']).trim().toUpperCase();
+    const highS = String(S.params[nm + '.high'] === undefined ? '' : S.params[nm + '.high']).trim().toUpperCase();
+    if (lowS === '') continue;
+    const lt = cell.type.line;
+    const row = initValue(lt);
+    row.sign = 'I';
+    row.low = coerce(mk('c', lowS), lt.fields[2].type);
+    if (highS !== '') { row.option = 'BT'; row.high = coerce(mk('c', highS), lt.fields[3].type); }
+    else if (lowS.includes('*')) { row.option = 'CP'; row.low = lowS; }
+    else row.option = 'EQ';
+    cell.v = [row];
+  }
+}
+A.parseDecl = parseDecl;
+A._int = { Brk, Cont, Ret, StopSig, ProgramEnd, resetState, tick, resolveTypeName, declTables, declSelectOptions, applyUI, addVar, BUILTIN };
+})(ABAP);
+
+(function (A) {
+const { AbapError, up, S, mk, fromRaw, coerce, toStr, toNum, initValue, clone, refOf, readRef, assignRef, evalNode, cmpVals,
+  fmtOut, parseExpr, DB_DEF, DB_ROWS, lookupCell, arith, ExprParser } = A;
+const { Brk, Cont, Ret, StopSig, ProgramEnd, resetState, tick, resolveTypeName, declTables, declSelectOptions, applyUI, BUILTIN } = A._int;
+const HOIST = new Set(['DATA', 'CONSTANTS', 'STATICS', 'TYPES', 'TABLES', 'PARAMETERS', 'SELECT-OPTIONS']);
+const truth = (toks, env, line) => {
+  const v = evalNode(parseExpr(toks), env);
+  if (v.t !== 'b') throw new AbapError('조건식이 아니다 (비교 연산자 =, <>, <, > 등을 확인)', line);
+  return v.v;
+};
+const fieldsOf = t => { const o = {}; if (t.k === 'struct') for (const f of t.fields) o[f.name] = f.type; return o; };
+const num = x => parseExpr([{ t: 'num', v: String(x), line: 0 }]);
+function newline() { if (S.cur.started) S.lines.push(S.cur.text); S.cur = { text: '', started: false }; }
+function emit(text, pos, noGap) {
+  const c = S.cur;
+  if (pos != null) {
+    const p = pos - 1;
+    if (c.text.length > p) c.text = c.text.slice(0, p); else c.text = c.text.padEnd(p);
+  } else if (c.text.length > 0 && !c.nogap) c.text += ' ';
+  c.text += text;
+  c.started = true;
+  c.nogap = !!noGap;
+}
+function operand(toks, i) {
+  const ep = new ExprParser(toks);
+  ep.i = i;
+  const node = ep.parseAdd();
+  return { node, next: ep.i };
+}
+const MODS = ['NO-GAP', 'AS', 'COLOR', 'UNDER', 'CURRENCY', 'DECIMALS', 'NO-ZERO', 'NO-SIGN', 'LEFT-JUSTIFIED', 'RIGHT-JUSTIFIED', 'CENTERED'];
+function doWrite(toks, env) {
+  let i = 1, nl = false, pos = null, w = null;
+  if (toks[i] && toks[i].t === 'op' && toks[i].v === '/') { nl = true; i++; }
+  if (nl) newline();
+  if (toks[i] && toks[i].t === 'num' && toks[i + 1] && toks[i + 1].t !== 'op') { pos = Number(toks[i].v); i++; }
+  if (i >= toks.length) return;
+  let end = toks.length;
+  for (let j = i; j < toks.length; j++) if (MODS.includes(up(toks[j]))) { end = j; break; }
+  const noGap = toks.slice(end).some(tk => up(tk) === 'NO-GAP');
+  let it = toks.slice(i, end);
+  if (it.length === 4 && it[0].t === 'id' && it[1].v === '(' && it[1].tight && it[2].t === 'num' && it[3].v === ')') {
+    w = Number(it[2].v);
+    it = [it[0]];
+  }
+  if (!it.length) throw new AbapError('WRITE 뒤에 출력할 값이 없다', toks[0].line);
+  const tv = evalNode(parseExpr(it), env);
+  if (tv.t === 'b') throw new AbapError('WRITE로 조건식을 출력할 수 없다', toks[0].line);
+  emit(fmtOut(tv, w), pos, noGap);
+}
+function setSy(k, v) { S.sy[k] = v; }
+function clearRef(r) {
+  const cell = r.cell;
+  if (r.type.k === 'table') r.holder[r.key] = [];
+  else r.holder[r.key] = initValue(r.type);
+  if (cell && cell.hdr && r.cell && r.key === 'v' && r.type.k === 'table') cell.hdr = initValue(r.type.line);
+}
+function doAppend(toks, env) {
+  const line = toks[0].line;
+  const ti = toks.findIndex(tk => up(tk) === 'TO');
+  if (ti < 0) {
+    const r = refOf(toks[1].v, env, line);
+    if (!r.cell || !r.cell.hdr) throw new AbapError('APPEND wa TO itab 형태로 쓴다 (TO가 없다)', line);
+    r.holder[r.key].push(clone(r.cell.hdr));
+    setSy('tabix', r.holder[r.key].length);
+    return;
+  }
+  const itRef = refOf(toks[ti + 1].v, env, line);
+  if (itRef.type.k !== 'table') throw new AbapError("'" + toks[ti + 1].v + "' 는 Internal Table이 아니다", line);
+  const lt = itRef.type.line;
+  const arr = itRef.holder[itRef.key];
+  if (up(toks[1]) === 'INITIAL' && up(toks[2]) === 'LINE') { arr.push(initValue(lt)); setSy('tabix', arr.length); return; }
+  const tv = evalNode(parseExpr(toks.slice(1, ti)), env);
+  if (lt.k === 'struct' && tv.t !== 'struct') throw new AbapError('구조체를 담는 테이블에는 구조체(작업영역)만 APPEND 할 수 있다', line);
+  arr.push(coerce(tv, lt));
+  setSy('tabix', arr.length);
+}
+function cmpRaw(a, b, ty) {
+  if (ty.k === 'i' || ty.k === 'p' || ty.k === 'f') return a < b ? -1 : a > b ? 1 : 0;
+  const x = String(a), y = String(b);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+function doSort(toks, env) {
+  const line = toks[0].line;
+  const r = refOf(toks[1].v, env, line);
+  if (r.type.k !== 'table') throw new AbapError('SORT 대상은 Internal Table이어야 한다', line);
+  const lt = r.type.line;
+  const keys = [];
+  let i = 2;
+  if (up(toks[i]) === 'BY') {
+    i++;
+    while (i < toks.length && toks[i].t === 'id' && !['ASCENDING', 'DESCENDING'].includes(up(toks[i]))) {
+      const f = toks[i].v.toLowerCase();
+      if (lt.k !== 'struct' || !lt.fields.find(x => x.name === f)) throw new AbapError("SORT BY: '" + f + "' 필드가 없다", line);
+      let desc = false;
+      i++;
+      if (up(toks[i]) === 'DESCENDING') { desc = true; i++; } else if (up(toks[i]) === 'ASCENDING') i++;
+      keys.push({ f, desc });
+    }
+  } else if (lt.k === 'struct') {
+    for (const f of lt.fields) if (!['i', 'p', 'f'].includes(f.type.k)) keys.push({ f: f.name, desc: up(toks[i]) === 'DESCENDING' });
+  } else keys.push({ f: null, desc: up(toks[i]) === 'DESCENDING' });
+  const arr = r.holder[r.key].map((row, idx) => ({ row, idx }));
+  arr.sort((a, b) => {
+    for (const k of keys) {
+      const ty = k.f ? lt.fields.find(x => x.name === k.f).type : lt;
+      const c = cmpRaw(k.f ? a.row[k.f] : a.row, k.f ? b.row[k.f] : b.row, ty);
+      if (c) return k.desc ? -c : c;
+    }
+    return a.idx - b.idx;
+  });
+  r.holder[r.key] = arr.map(x => x.row);
+}
+function doRead(toks, env) {
+  const line = toks[0].line;
+  if (up(toks[1]) !== 'TABLE') throw new AbapError('READ TABLE 형태로 쓴다', line);
+  const itRef = refOf(toks[2].v, env, line);
+  if (itRef.type.k !== 'table') throw new AbapError("'" + toks[2].v + "' 는 Internal Table이 아니다", line);
+  const lt = itRef.type.line;
+  const arr = itRef.holder[itRef.key];
+  let i = 3, waName = null, index = null, bin = false;
+  const keys = [];
+  while (i < toks.length) {
+    const k = up(toks[i]);
+    if (k === 'INTO') { waName = toks[i + 1].v; i += 2; }
+    else if (k === 'INDEX') { const r = operand(toks, i + 1); index = r.node; i = r.next; }
+    else if (k === 'WITH') {
+      i++;
+      if (up(toks[i]) === 'TABLE') i++;
+      if (up(toks[i]) !== 'KEY') throw new AbapError('READ TABLE ... WITH KEY 필드 = 값 형태로 쓴다', line);
+      i++;
+      while (i < toks.length && toks[i].t === 'id' && toks[i + 1] && toks[i + 1].v === '=') {
+        const f = toks[i].v.toLowerCase();
+        if (lt.k !== 'struct' || !lt.fields.find(x => x.name === f)) throw new AbapError("READ TABLE: '" + f + "' 는 테이블 줄의 필드가 아니다", line);
+        const r = operand(toks, i + 2);
+        keys.push({ f, node: r.node });
+        i = r.next;
+      }
+    }
+    else if (k === 'BINARY') { bin = true; i += 2; }
+    else if (k === 'TRANSPORTING') { i = toks.length; }
+    else throw new AbapError('READ TABLE에서 지원하지 않는 단어: ' + toks[i].v, line);
+  }
+  let found = -1;
+  if (index) {
+    const n = toNum(evalNode(index, env));
+    if (n >= 1 && n <= arr.length) found = n - 1;
+  } else {
+    const kv = keys.map(k => {
+      const ft = lt.fields.find(x => x.name === k.f).type;
+      return { f: k.f, ft, raw: coerce(evalNode(k.node, env), ft) };
+    });
+    if (bin) {
+      let lo = 0, hi = arr.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        let c = 0;
+        for (const k of kv) { c = cmpRaw(arr[mid][k.f], k.raw, k.ft); if (c) break; }
+        if (c === 0) { found = mid; break; }
+        if (c < 0) lo = mid + 1; else hi = mid - 1;
+      }
+    } else {
+      found = arr.findIndex(row => kv.every(k => cmpRaw(row[k.f], k.raw, k.ft) === 0));
+    }
+  }
+  if (found < 0) { setSy('subrc', 4); return; }
+  setSy('subrc', 0);
+  setSy('tabix', found + 1);
+  if (waName) {
+    const wr = refOf(waName, env, line);
+    wr.holder[wr.key] = coerce(fromRaw(lt, arr[found]), wr.type);
+  }
+}
+function dbRows(table) {
+  const defs = DB_DEF[table];
+  return DB_ROWS[table].map(r => { const o = {}; defs.forEach((d, i) => { o[d[0]] = r[i]; }); return o; });
+}
+function fillTarget(target, row, cols, direct, line) {
+  if (target.type.k === 'struct') {
+    const obj = target.holder[target.key];
+    const tf = target.type.fields;
+    cols.forEach((col, idx) => {
+      const f = direct ? tf.find(x => x.name === col.name) : tf[idx];
+      if (f) obj[f.name] = coerce(fromRaw(col.type, row[col.name]), f.type);
+    });
+  } else {
+    if (cols.length !== 1) throw new AbapError('값 하나를 담는 변수에는 필드를 하나만 SELECT 할 수 있다 (여러 필드는 구조체에 담는다)', line);
+    target.holder[target.key] = coerce(fromRaw(cols[0].type, row[cols[0].name]), target.type);
+  }
+}
+function selectCore(toks, env, bodyFn) {
+  const line = toks[0].line;
+  let i = 1, single = false, count = false, star = false;
+  const fl = [];
+  if (up(toks[i]) === 'SINGLE') { single = true; i++; }
+  if (up(toks[i]) === 'COUNT') {
+    count = true;
+    i++;
+    while (i < toks.length && up(toks[i]) !== 'FROM') i++;
+  } else if (toks[i] && toks[i].v === '*') { star = true; i++; }
+  else {
+    while (i < toks.length && up(toks[i]) !== 'FROM') {
+      if (toks[i].t === 'id') fl.push(toks[i].v.toLowerCase());
+      else if (toks[i].v !== ',') throw new AbapError('SELECT 필드 목록에 올 수 없는 기호: ' + toks[i].v, line);
+      i++;
+    }
+  }
+  if (up(toks[i]) !== 'FROM') throw new AbapError('SELECT 문에 FROM이 없다', line);
+  i++;
+  const table = toks[i].v.toLowerCase();
+  i++;
+  if (!DB_DEF[table]) throw new AbapError("연습장 DB에는 SCARR, SPFLI, SFLIGHT 테이블만 있다 ('" + table + "' 없음)", line);
+  const rest = toks.slice(i);
+  for (const tk of rest) {
+    if (['JOIN', 'INNER', 'GROUP', 'HAVING'].includes(up(tk))) throw new AbapError('연습장 SELECT는 한 테이블 조회만 지원한다 (JOIN/GROUP BY 미지원)', line);
+    if (up(tk) === 'FOR') throw new AbapError('FOR ALL ENTRIES는 지원하지 않는다', line);
+  }
+  const idx = {};
+  rest.forEach((tk, j) => { const k = up(tk); if (['INTO', 'WHERE', 'ORDER', 'UP'].includes(k) && idx[k] === undefined) idx[k] = j; });
+  const bounds = Object.values(idx).sort((a, b) => a - b);
+  const seg = (k) => {
+    if (idx[k] === undefined) return null;
+    const nx = bounds.find(b => b > idx[k]);
+    return rest.slice(idx[k] + 1, nx === undefined ? rest.length : nx);
+  };
+  const intoT = seg('INTO');
+  if (!intoT || !intoT.length) throw new AbapError('SELECT 문에 INTO 대상이 없다', line);
+  if (intoT.some(tk => tk.v === '(' || tk.v === '@')) throw new AbapError('INTO (a, b) / @DATA(...) 형태는 지원하지 않는다. 구조체나 Internal Table에 담는다', line);
+  const corr = intoT.some(tk => up(tk) === 'CORRESPONDING');
+  const toTable = intoT.some(tk => up(tk) === 'TABLE');
+  const appending = intoT.some(tk => up(tk) === 'APPENDING');
+  const targetName = intoT[intoT.length - 1].v;
+  const defs = DB_DEF[table];
+  const allCols = defs.map(d => ({ name: d[0], type: d[1] }));
+  let cols = allCols;
+  if (!star && !count) {
+    cols = fl.map(f => {
+      const d = allCols.find(c => c.name === f);
+      if (!d) throw new AbapError("'" + f + "' 는 " + table.toUpperCase() + ' 테이블의 필드가 아니다', line);
+      return d;
+    });
+  }
+  const colTypes = {};
+  for (const c of allCols) colTypes[c.name] = c.type;
+  const whereT = seg('WHERE');
+  let rows = dbRows(table);
+  if (whereT && whereT.length) {
+    const node = parseExpr(whereT);
+    rows = rows.filter(row => {
+      const v = evalNode(node, { scope: env.scope, rctx: { fields: colTypes, row } });
+      if (v.t !== 'b') throw new AbapError('WHERE 조건이 조건식이 아니다', line);
+      return v.v;
+    });
+  }
+  const ord = seg('ORDER');
+  if (ord) {
+    const ks = [];
+    let j = 1;
+    while (j < ord.length) {
+      const k = up(ord[j]);
+      if (k === 'PRIMARY') { j += 2; continue; }
+      if (colTypes[ord[j].v.toLowerCase()]) {
+        const f = ord[j].v.toLowerCase();
+        let desc = false;
+        j++;
+        if (up(ord[j]) === 'DESCENDING') { desc = true; j++; } else if (up(ord[j]) === 'ASCENDING') j++;
+        ks.push({ f, desc });
+      } else j++;
+    }
+    const withIdx = rows.map((row, n) => ({ row, n }));
+    withIdx.sort((a, b) => {
+      for (const k of ks) { const c = cmpRaw(a.row[k.f], b.row[k.f], colTypes[k.f]); if (c) return k.desc ? -c : c; }
+      return a.n - b.n;
+    });
+    rows = withIdx.map(x => x.row);
+  }
+  const upT = seg('UP');
+  if (upT) rows = rows.slice(0, Number(upT[1].v));
+  const target = refOf(targetName, env, line);
+  if (count) {
+    target.holder[target.key] = coerce(mk('i', rows.length), target.type);
+    setSy('subrc', 0);
+    setSy('dbcnt', rows.length);
+    return;
+  }
+  if (single) {
+    if (!rows.length) { setSy('subrc', 4); setSy('dbcnt', 0); return; }
+    fillTarget(target, rows[0], cols, star || corr, line);
+    setSy('subrc', 0);
+    setSy('dbcnt', 1);
+    return;
+  }
+  if (toTable) {
+    if (target.type.k !== 'table') throw new AbapError('INTO TABLE 의 대상은 Internal Table이어야 한다', line);
+    const lt = target.type.line;
+    const out = appending ? target.holder[target.key] : [];
+    for (const row of rows) {
+      const holder = { x: initValue(lt) };
+      fillTarget({ type: lt, holder, key: 'x' }, row, cols, star || corr, line);
+      out.push(holder.x);
+    }
+    target.holder[target.key] = out;
+    setSy('subrc', rows.length ? 0 : 4);
+    setSy('dbcnt', rows.length);
+    return;
+  }
+  if (!bodyFn) throw new AbapError('SELECT ... INTO 작업영역 은 ENDSELECT 가 필요하다. 여러 줄은 INTO TABLE 을 쓴다', line);
+  for (const row of rows) {
+    fillTarget(target, row, cols, star || corr, line);
+    setSy('subrc', 0);
+    setSy('dbcnt', rows.length);
+    if (bodyFn() === 'break') break;
+  }
+  setSy('subrc', rows.length ? 0 : 4);
+  setSy('dbcnt', rows.length);
+}
+function formParams(toks) {
+  let i = 2, mode = 'using';
+  const ps = [];
+  while (i < toks.length) {
+    const k = up(toks[i]);
+    if (k === 'USING') { mode = 'using'; i++; continue; }
+    if (k === 'CHANGING') { mode = 'changing'; i++; continue; }
+    let name, value = false;
+    if (k === 'VALUE' && toks[i + 1] && toks[i + 1].v === '(') { name = toks[i + 2].v; i += 4; value = true; }
+    else { name = toks[i].v; i++; }
+    if (['TYPE', 'LIKE'].includes(up(toks[i]))) {
+      i++;
+      if (['STANDARD', 'SORTED', 'HASHED'].includes(up(toks[i]))) i += 2;
+      else if (up(toks[i]) === 'TABLE') i++;
+      else i++;
+    }
+    ps.push({ name: name.toLowerCase(), mode, value });
+  }
+  return ps;
+}
+function proxyCell(name, ref) {
+  return { name, type: ref.type, get v() { return ref.holder[ref.key]; }, set v(x) { ref.holder[ref.key] = x; } };
+}
+function doPerform(toks, env) {
+  const line = toks[0].line;
+  const fname = toks[1].v.toLowerCase();
+  const form = S.forms[fname];
+  if (!form) throw new AbapError("FORM '" + fname + "' 이(가) 정의되지 않았다", line);
+  if (++S.depth > 60) throw new AbapError('FORM 호출이 너무 깊다 (재귀 확인)', line);
+  const ps = formParams(form.toks);
+  const actuals = [];
+  for (let i = 2; i < toks.length; i++) {
+    const k = up(toks[i]);
+    if (k === 'USING' || k === 'CHANGING') continue;
+    actuals.push(toks[i]);
+  }
+  if (actuals.length !== ps.length) throw new AbortCall(fname, ps.length, actuals.length, line);
+  const scope = { vars: new Map(), parent: S.global };
+  const back = [];
+  ps.forEach((p, n) => {
+    const a = actuals[n];
+    if (a.t === 'id') {
+      const ref = refOf(a.v, env, line);
+      if (p.value) {
+        scope.vars.set(p.name, { name: p.name, type: ref.type, v: clone(ref.holder[ref.key]) });
+        if (p.mode === 'changing') back.push({ p, ref });
+      } else scope.vars.set(p.name, proxyCell(p.name, ref));
+    } else {
+      if (p.mode === 'changing') throw new AbapError('CHANGING 인수는 변수여야 한다 (리터럴 불가)', line);
+      const tv = evalNode(parseExpr([a]), env);
+      scope.vars.set(p.name, { name: p.name, type: { k: tv.t, len: tv.len, dec: tv.dec }, v: tv.v });
+    }
+  });
+  try {
+    execBody(form.body, { scope, rctx: null });
+  } catch (e) {
+    if (!(e instanceof Ret || e instanceof Brk || e instanceof Cont)) { S.depth--; throw e; }
+  }
+  S.depth--;
+  for (const b of back) {
+    const c = scope.vars.get(b.p.name);
+    assignRef(b.ref, fromRaw(c.type, c.v));
+  }
+}
+function AbortCall(fname, want, got, line) {
+  return new AbapError("PERFORM " + fname + ' 의 인수 개수가 FORM과 맞지 않는다 (FORM ' + want + '개, PERFORM ' + got + '개)', line);
+}
+function doMessage(toks, env) {
+  const line = toks[0].line;
+  let text, type;
+  const wi = toks.findIndex(tk => up(tk) === 'WITH');
+  const body = wi >= 0 ? toks.slice(0, wi) : toks;
+  const withVals = wi >= 0 ? toks.slice(wi + 1).map(tk => toStr(evalNode(parseExpr([tk]), env))) : [];
+  if (body[1] && body[1].t === 'str') {
+    text = body[1].v;
+    const ti = body.findIndex(tk => up(tk) === 'TYPE');
+    type = ti >= 0 ? String(body[ti + 1].v).toUpperCase() : 'I';
+    withVals.forEach((v, n) => { text = text.replace('&' + (n + 1), v); });
+  } else if (body[1] && body[1].t === 'id') {
+    const m = /^([a-z])(\d{3})$/i.exec(body[1].v);
+    if (!m) throw new AbapError('MESSAGE 형태: MESSAGE e001(클래스). 또는 MESSAGE \'문구\' TYPE \'E\'.', line);
+    type = m[1].toUpperCase();
+    const cls = body[2] && body[2].v === '(' ? body[3].v.toUpperCase() : '';
+    text = '[' + cls + ' ' + m[2] + '번 메시지]' + (withVals.length ? ' 치환값: ' + withVals.join(', ') : '');
+  } else throw new AbapError('MESSAGE 형태를 해석할 수 없다', line);
+  S.messages.push({ type, text });
+  if (type === 'E' || type === 'A' || type === 'X') throw new ProgramEnd(type, text);
+}
+function execSimple(n, env) {
+  const toks = n.toks, kw = n.kw, line = n.line;
+  switch (kw) {
+    case 'REPORT': case 'PROGRAM': case 'INITIALIZATION': return;
+    case 'DATA': case 'CONSTANTS': case 'STATICS': A.parseDecl(toks, env, 'DATA'); return;
+    case 'TYPES': A.parseDecl(toks, env, 'TYPES'); return;
+    case 'PARAMETERS': A.parseDecl(toks, env, 'PARAMETERS'); return;
+    case 'TABLES': declTables(toks, env); return;
+    case 'SELECT-OPTIONS': declSelectOptions(toks, env); return;
+    case 'WRITE': doWrite(toks, env); return;
+    case 'SKIP': { newline(); const k = toks[1] ? toNum(evalNode(parseExpr(toks.slice(1)), env)) : 1; for (let j = 0; j < k; j++) S.lines.push(''); return; }
+    case 'ULINE': newline(); S.lines.push('-'.repeat(72)); return;
+    case 'NEW-LINE': newline(); return;
+    case 'CLEAR': case 'REFRESH': case 'FREE': clearRef(refOf(toks[1].v, env, line)); return;
+    case 'APPEND': doAppend(toks, env); return;
+    case 'INSERT': {
+      const ii = toks.findIndex(tk => up(tk) === 'INTO');
+      const r = refOf(toks[toks.length - 1].v, env, line);
+      const tv = evalNode(parseExpr(toks.slice(1, ii)), env);
+      r.holder[r.key].push(coerce(tv, r.type.line));
+      return;
+    }
+    case 'DELETE': {
+      if (up(toks[1]) === 'ADJACENT') {
+        const r = refOf(toks[4].v, env, line);
+        const lt = r.type.line;
+        const ci = toks.findIndex(tk => up(tk) === 'COMPARING');
+        const keys = ci < 0 ? lt.fields.map(f => f.name) : toks.slice(ci + 1).filter(t => t.t === 'id' && up(t) !== 'ALL' && up(t) !== 'FIELDS').map(t => t.v.toLowerCase());
+        const arr = r.holder[r.key], out = [];
+        for (const row of arr) {
+          const prev = out[out.length - 1];
+          if (!prev || !keys.every(k => String(prev[k]) === String(row[k]))) out.push(row);
+        }
+        r.holder[r.key] = out;
+        return;
+      }
+      const r = refOf(toks[1].v, env, line);
+      const arr = r.holder[r.key];
+      if (up(toks[2]) === 'INDEX') {
+        const k = toNum(evalNode(parseExpr(toks.slice(3)), env));
+        if (k >= 1 && k <= arr.length) { arr.splice(k - 1, 1); setSy('subrc', 0); } else setSy('subrc', 4);
+        return;
+      }
+      if (up(toks[2]) === 'WHERE') {
+        const lt = r.type.line;
+        const node = parseExpr(toks.slice(3));
+        const out = arr.filter(row => !evalNode(node, { scope: env.scope, rctx: { fields: fieldsOf(lt), row } }).v);
+        setSy('subrc', out.length < arr.length ? 0 : 4);
+        r.holder[r.key] = out;
+        return;
+      }
+      throw new AbapError('DELETE itab INDEX n / WHERE 조건 / ADJACENT DUPLICATES 만 지원한다', line);
+    }
+    case 'SORT': doSort(toks, env); return;
+    case 'READ': doRead(toks, env); return;
+    case 'DESCRIBE': {
+      const r = refOf(toks[2].v, env, line);
+      const li = toks.findIndex(tk => up(tk) === 'LINES');
+      const t = refOf(toks[li + 1].v, env, line);
+      t.holder[t.key] = coerce(mk('i', r.holder[r.key].length), t.type);
+      return;
+    }
+    case 'MOVE': {
+      const ti = toks.findIndex(tk => up(tk) === 'TO');
+      assignRef(refOf(toks[ti + 1].v, env, line), evalNode(parseExpr(toks.slice(1, ti)), env));
+      return;
+    }
+    case 'ADD': case 'SUBTRACT': case 'MULTIPLY': case 'DIVIDE': {
+      const sep = { ADD: 'TO', SUBTRACT: 'FROM', MULTIPLY: 'BY', DIVIDE: 'BY' }[kw];
+      const si = toks.findIndex(tk => up(tk) === sep);
+      if (si < 0) throw new AbapError(kw + ' ... ' + sep + ' 형태로 쓴다', line);
+      const first = evalNode(parseExpr(toks.slice(1, si)), env);
+      const r = refOf(toks[si + 1].v, env, line);
+      const cur = readRef(r);
+      const op = { ADD: '+', SUBTRACT: '-', MULTIPLY: '*', DIVIDE: '/' }[kw];
+      const res = kw === 'ADD' ? arith('+', cur, first, line) : kw === 'SUBTRACT' ? arith('-', cur, first, line) : arith(op, cur, first, line);
+      assignRef(r, res);
+      return;
+    }
+    case 'COMPUTE': {
+      const r = refOf(toks[1].v, env, line);
+      assignRef(r, evalNode(parseExpr(toks.slice(3)), env));
+      return;
+    }
+    case 'CONCATENATE': {
+      const ii = toks.findIndex(tk => up(tk) === 'INTO');
+      const si = toks.findIndex(tk => up(tk) === 'SEPARATED');
+      const ops = toks.slice(1, ii).map(tk => toStr(evalNode(parseExpr([tk]), env)));
+      const sep = si >= 0 ? toStr(evalNode(parseExpr([toks[si + 2]]), env)) : '';
+      const target = refOf(toks[ii + 1].v, env, line);
+      assignRef(target, mk('string', ops.join(sep)));
+      return;
+    }
+    case 'CONDENSE': {
+      const r = refOf(toks[1].v, env, line);
+      const cur = toStr(readRef(r)).trim();
+      const nogap = toks.some(tk => up(tk) === 'NO-GAPS');
+      assignRef(r, mk('string', nogap ? cur.replace(/\s+/g, '') : cur.replace(/\s+/g, ' ')));
+      return;
+    }
+    case 'SELECT': selectCore(toks, env, null); return;
+    case 'PERFORM': doPerform(toks, env); return;
+    case 'MESSAGE': doMessage(toks, env); return;
+    case 'EXIT': throw new Brk();
+    case 'CONTINUE': throw new Cont();
+    case 'RETURN': throw new Ret();
+    case 'STOP': throw new StopSig();
+    case 'CHECK': if (!truth(toks.slice(1), env, line)) throw new Cont(); return;
+  }
+  if (toks[0].t === 'id' && toks[1] && toks[1].t === 'op' && ['=', '+=', '-=', '*=', '/='].includes(toks[1].v)) {
+    const r = refOf(toks[0].v, env, line);
+    let val = evalNode(parseExpr(toks.slice(2)), env);
+    if (val.t === 'b') throw new AbapError('조건식의 결과를 변수에 넣을 수 없다', line);
+    if (toks[1].v !== '=') val = arith(toks[1].v[0], readRef(r), val, line);
+    assignRef(r, val);
+    return;
+  }
+  throw new AbapError('이 연습장에서 지원하지 않는 문장이다: ' + toks.map(t => t.v).join(' ').slice(0, 40), line);
+}
+function execBody(nodes, env) { for (const n of nodes) execNode(n, env); }
+function execNode(n, env) {
+  tick(n.line);
+  switch (n.k) {
+    case 's': if (n.hoisted) return; execSimple(n, env); return;
+    case 'if':
+      for (const b of n.branches) {
+        if (b.cond === null || truth(b.cond, env, n.line)) { execBody(b.body, env); return; }
+      }
+      return;
+    case 'case': {
+      const subj = evalNode(parseExpr(n.subj), env);
+      let others = null;
+      for (const w of n.whens) {
+        if (w.others) { others = w; continue; }
+        if (w.vals.some(v => cmpVals(subj, evalNode(parseExpr(v), env)) === 0)) { execBody(w.body, env); return; }
+      }
+      if (others) execBody(others.body, env);
+      return;
+    }
+    case 'do': case 'while': {
+      const saved = S.sy.index;
+      let max = Infinity;
+      if (n.k === 'do' && n.times) max = Math.floor(toNum(evalNode(parseExpr(n.times), env)));
+      for (let k = 1; k <= max; k++) {
+        if (n.k === 'while' && !truth(n.cond, env, n.line)) break;
+        S.sy.index = k;
+        tick(n.line);
+        try { execBody(n.body, env); } catch (e) {
+          if (e instanceof Cont) continue;
+          if (e instanceof Brk) break;
+          throw e;
+        }
+      }
+      S.sy.index = saved;
+      return;
+    }
+    case 'loop': {
+      const itRef = refOf(n.itab.v, env, n.line);
+      if (itRef.type.k !== 'table') throw new AbapError("LOOP AT 의 '" + n.itab.v + "' 는 Internal Table이 아니다", n.line);
+      const waRef = refOf(n.wa.v, env, n.line);
+      const lt = itRef.type.line;
+      const arr = itRef.holder[itRef.key];
+      const saved = S.sy.tabix;
+      let any = false;
+      const fields = fieldsOf(lt);
+      for (let k = 0; k < arr.length; k++) {
+        const row = arr[k];
+        if (n.cond && !truth(n.cond, { scope: env.scope, rctx: { fields, row } }, n.line)) continue;
+        any = true;
+        S.sy.tabix = k + 1;
+        waRef.holder[waRef.key] = coerce(fromRaw(lt, row), waRef.type);
+        try { execBody(n.body, env); } catch (e) {
+          if (e instanceof Cont) continue;
+          if (e instanceof Brk) break;
+          throw e;
+        }
+      }
+      S.sy.tabix = saved;
+      setSy('subrc', any ? 0 : 4);
+      return;
+    }
+    case 'selectloop':
+      selectCore(n.toks, env, () => {
+        try { execBody(n.body, env); } catch (e) {
+          if (e instanceof Cont) return 'cont';
+          if (e instanceof Brk) return 'break';
+          throw e;
+        }
+      });
+      return;
+  }
+}
+const disp = (type, raw, quote) => {
+  switch (type.k) {
+    case 'c': case 'string': case 'n': case 'd': case 't': return quote ? "'" + raw + "'" : String(raw);
+    case 'p': return Number(raw).toFixed(type.dec || 0);
+    case 'struct': return '{...}';
+    case 'table': return raw.length + '줄';
+  }
+  return String(raw);
+};
+function describeVars() {
+  const out = [];
+  for (const [name, c] of S.global.vars) {
+    if (c.internal) continue;
+    const e = { name, label: A.typeLabel(c.type), kind: 'scalar', text: '' };
+    if (c.type.k === 'struct') {
+      e.kind = 'struct';
+      e.fields = c.type.fields.map(f => [f.name, disp(f.type, c.v[f.name], true)]);
+    } else if (c.type.k === 'table') {
+      e.kind = 'table';
+      const lt = c.type.line;
+      e.count = c.v.length;
+      e.cols = lt.k === 'struct' ? lt.fields.map(f => f.name) : ['값'];
+      e.rows = c.v.slice(0, 30).map(row => (lt.k === 'struct' ? lt.fields.map(f => disp(f.type, row[f.name], false)) : [disp(lt, row, false)]));
+    } else e.text = disp(c.type, c.v, true);
+    out.push(e);
+  }
+  return out;
+}
+A.run = function (src, params) {
+  const res = { lines: [], messages: [], vars: [], error: null, ended: null, sy: null };
+  resetState(params);
+  let prog;
+  try {
+    prog = A.parseProgram(A.splitStatements(A.lex(src)));
+  } catch (e) {
+    if (e instanceof AbapError) { res.error = { msg: e.message, line: e.abapLine }; return res; }
+    throw e;
+  }
+  S.forms = prog.forms;
+  const env = { scope: S.global, rctx: null };
+  const runSeg = seg => {
+    try { execBody(seg.nodes, env); } catch (e) {
+      if (e instanceof Brk || e instanceof Cont || e instanceof Ret) return 'leave';
+      if (e instanceof StopSig) return 'stop';
+      throw e;
+    }
+    return 'ok';
+  };
+  let stage = '';
+  try {
+    for (const seg of prog.segments) for (const n of seg.nodes) if (n.k === 's' && HOIST.has(n.kw)) { execSimple(n, env); n.hoisted = true; }
+    const by = nm => prog.segments.filter(s => s.name === nm);
+    stage = 'LOAD-OF-PROGRAM';
+    by('LOAD-OF-PROGRAM').forEach(runSeg);
+    stage = 'INITIALIZATION';
+    by('INITIALIZATION').forEach(runSeg);
+    applyUI();
+    stage = 'AT SELECTION-SCREEN';
+    for (const nm of S.obligatory) {
+      if (A.isInitial(readRef(refOf(nm, env, 0)))) throw new ProgramEnd('E', '필수 입력 항목(' + nm.toUpperCase() + ')을 모두 채우세요 (OBLIGATORY)');
+    }
+    by('AT SELECTION-SCREEN').forEach(runSeg);
+    stage = 'START-OF-SELECTION';
+    let stopped = false;
+    for (const seg of prog.segments) {
+      if (seg.name !== 'IMPLICIT' && seg.name !== 'START-OF-SELECTION') continue;
+      if (runSeg(seg) === 'stop') { stopped = true; break; }
+    }
+    stage = 'END-OF-SELECTION';
+    by('END-OF-SELECTION').forEach(runSeg);
+  } catch (e) {
+    if (e instanceof ProgramEnd) res.ended = { type: e.type, text: e.text, stage };
+    else if (e instanceof AbapError) res.error = { msg: e.message, line: e.abapLine };
+    else if (e instanceof RangeError) res.error = { msg: '스택 오버플로: 재귀가 너무 깊다', line: 0 };
+    else throw e;
+  }
+  newline();
+  res.lines = S.lines.slice();
+  res.messages = S.messages.slice();
+  res.vars = describeVars();
+  res.sy = { subrc: S.sy.subrc, dbcnt: S.sy.dbcnt, tabix: S.sy.tabix, index: S.sy.index };
+  return res;
+};
+A.scanParams = function (src) {
+  let stmts;
+  try { stmts = A.splitStatements(A.lex(src)); } catch (e) { return []; }
+  const out = [];
+  for (const s of stmts) {
+    const kw = up(s[0]);
+    if (!s[1] || s[1].t !== 'id') continue;
+    if (kw === 'PARAMETERS') {
+      const di = s.findIndex(t => up(t) === 'DEFAULT');
+      const def = di >= 0 && (s[di + 1].t === 'str' || s[di + 1].t === 'num') ? s[di + 1].v : '';
+      const ti = s.findIndex(t => up(t) === 'TYPE');
+      out.push({ kind: 'p', name: s[1].v.toLowerCase(), def, checkbox: s.some((t, j) => up(t) === 'CHECKBOX'),
+        type: ti >= 0 ? s[ti + 1].v : 'c', oblig: s.some(t => up(t) === 'OBLIGATORY') });
+    } else if (kw === 'SELECT-OPTIONS') {
+      const di = s.findIndex(t => up(t) === 'DEFAULT');
+      const low = di >= 0 ? s[di + 1].v : '';
+      const ti = s.findIndex((t, j) => j > di && up(t) === 'TO');
+      const high = di >= 0 && ti > 0 ? s[ti + 1].v : '';
+      out.push({ kind: 's', name: s[1].v.toLowerCase(), low, high, type: s[3] ? s[3].v : '' });
+    }
+  }
+  return out;
+};
+A.isInitial = A.isInitial;
+})(ABAP);
+
+const LESSONS = [];
+LESSONS.push({
+  id: 'var', tag: '기초', title: '1. 변수 선언 c / n / p / i / string / d / t',
+  goal: '타입마다 담기는 값과 잘리는 규칙이 다르다. 출력과 variables 패널에서 직접 확인한다.',
+  code: `DATA gv_name  TYPE c LENGTH 10 VALUE 'SAPPER'.
+DATA gv_short TYPE c.
+DATA gv_text  TYPE string.
+DATA gv_no    TYPE n LENGTH 4.
+DATA gv_cnt   TYPE i.
+DATA gv_price TYPE p LENGTH 8 DECIMALS 2.
+DATA gv_date  TYPE d.
+DATA gv_time  TYPE t.
+
+gv_short = 'ABC'.
+gv_text  = \`ABC DEF\`.
+gv_no    = 7.
+gv_cnt   = 7 / 2.
+gv_price = 10 / 3.
+gv_date  = sy-datum.
+gv_time  = sy-uzeit.
+
+WRITE: / 'gv_name  =', gv_name.
+WRITE: / 'gv_short =', gv_short.
+WRITE: / 'gv_text  =', gv_text.
+WRITE: / 'gv_no    =', gv_no.
+WRITE: / 'gv_cnt   =', gv_cnt.
+WRITE: / 'gv_price =', gv_price.
+WRITE: / 'gv_date  =', gv_date.
+WRITE: / 'gv_time  =', gv_time.`,
+  why: [
+    ['gv_short에 ABC를 넣었는데 A만 남는 이유', 'LENGTH를 안 쓴 <code>TYPE c</code>는 길이가 1이다. 길이를 넘는 값은 에러 없이 조용히 잘린다. 문자는 <code>TYPE c LENGTH n</code>으로 길이를 직접 지정해야 한다.'],
+    ['c와 string은 언제 나눠 쓰나', 'c는 길이가 고정이고 출력할 때 그 길이만큼 칸을 차지한다. string은 길이가 가변이라 긴 문장이나 문자열 조립(<code>&&</code>, 템플릿)에 편하다. 고정 폭 표나 DB 필드와 맞출 땐 c, 그냥 문장을 만들 땐 string.'],
+    ['n은 왜 0이 붙나', 'n은 숫자만 들어가는 문자 타입이라 앞쪽이 0으로 채워진다(0007). 항공편 번호(CONNID)처럼 번호지만 계산하지 않는 값에 쓴다. 계산할 값은 i나 p.'],
+    ['7 / 2 가 4가 되는 이유', 'i 변수에 넣을 때 소수 부분이 버려지는 게 아니라 <b>반올림</b>된다(3.5 → 4). 소수가 필요하면 p에 DECIMALS를 줘야 한다.'],
+    ['gv_price는 왜 3.33인가', 'p는 DECIMALS로 정한 자리까지 반올림해 저장한다. 금액·비율처럼 소수가 필요한 값은 p LENGTH 8 DECIMALS 2 같은 형태로 선언한다.'],
+    ['d와 t', 'd는 YYYYMMDD 8자리, t는 HHMMSS 6자리 문자 형태로 저장하고, WRITE할 때만 보기 좋게 바뀐다. 시스템 변수 sy-datum, sy-uzeit를 그대로 넣을 수 있다.'],
+  ],
+  tries: ['gv_short를 <code>TYPE c LENGTH 3</code>으로 바꾸고 다시 실행', 'gv_cnt = 7 / 2 를 gv_cnt = 7 DIV 2 로 바꿔 보기 (DIV는 몫만)', 'gv_price의 DECIMALS를 0으로 바꿔 보기'],
+});
+LESSONS.push({
+  id: 'struct', tag: '기초', title: '2. 구조체 변수',
+  goal: '여러 필드를 한 묶음으로 다루는 변수. 직접 만든 구조체와 DB 테이블 구조 모두 같은 방식으로 쓴다.',
+  code: `TYPES: BEGIN OF ty_flight,
+         carrid TYPE spfli-carrid,
+         connid TYPE spfli-connid,
+         city   TYPE c LENGTH 20,
+         seats  TYPE i,
+       END OF ty_flight.
+
+DATA gs_flight TYPE ty_flight.
+DATA gs_scarr  TYPE scarr.
+
+gs_flight-carrid = 'LH'.
+gs_flight-connid = '400'.
+gs_flight-city   = 'FRANKFURT'.
+gs_flight-seats  = 220.
+
+WRITE: / gs_flight-carrid, gs_flight-connid, gs_flight-city, gs_flight-seats.
+
+SELECT SINGLE * FROM scarr INTO gs_scarr WHERE carrid = 'LH'.
+WRITE: / gs_scarr-carrid, gs_scarr-carrname, gs_scarr-currcode.
+
+CLEAR gs_flight.
+WRITE: / 'CLEAR 후 seats =', gs_flight-seats.`,
+  why: [
+    ['변수-필드 형태(gs_flight-city)로 쓰는 이유', '구조체 변수 하나 안에 필드가 여러 개 있다. 하이픈 왼쪽은 변수, 오른쪽은 그 안의 필드다. 변수 이름만 쓰면 구조체 전체를 가리킨다.'],
+    ['TYPES와 DATA의 차이', 'TYPES는 모양(설계도)만 정의하고 메모리는 만들지 않는다. DATA gs TYPE ty_flight처럼 DATA로 선언해야 실제 변수가 생긴다. 같은 모양이 필요하면 DATA를 여러 개 만들면 된다.'],
+    ['DB 테이블 이름을 TYPE에 쓰는 이유', 'DATA gs_scarr TYPE scarr 는 SCARR 테이블 한 줄과 같은 모양의 구조체를 만든다. SELECT SINGLE의 결과를 담을 그릇이 필요해서 이렇게 선언한다.'],
+    ['connid에 400을 넣었는데 0400이 되는 이유', 'CONNID는 n 4자리 타입이라 앞이 0으로 채워진다. 필드 타입을 따라가는 게 TYPE spfli-connid의 효과다.'],
+    ['CLEAR는 무엇을 하나', '값을 타입의 초기값으로 되돌린다(숫자 0, 문자 공백). 구조체에 CLEAR를 쓰면 모든 필드가 한 번에 초기화된다. 반복문에서 구조체를 다시 채우기 전에 쓰는 이유다.'],
+  ],
+  tries: ['gs_flight-seat 처럼 필드 이름을 틀리게 써서 오류 메시지 확인', 'DATA gs_scarr TYPE scarr 를 지우고 실행해서 선언 오류 확인'],
+});
+LESSONS.push({
+  id: 'itab', tag: '기초', title: '3. Internal Table (APPEND / LOOP / READ)',
+  goal: '구조체 여러 줄을 담는 변수. 작업영역(wa)을 거쳐 한 줄씩 넣고 꺼낸다.',
+  code: `TYPES: BEGIN OF ty_seat,
+         flight TYPE c LENGTH 8,
+         max    TYPE i,
+         occ    TYPE i,
+       END OF ty_seat.
+
+DATA gs_seat TYPE ty_seat.
+DATA gt_seat TYPE STANDARD TABLE OF ty_seat WITH EMPTY KEY.
+DATA gv_lines TYPE i.
+
+gs_seat-flight = 'LH0400'.
+gs_seat-max    = 220.
+gs_seat-occ    = 191.
+APPEND gs_seat TO gt_seat.
+
+CLEAR gs_seat.
+gs_seat-flight = 'AA0017'.
+gs_seat-max    = 385.
+gs_seat-occ    = 300.
+APPEND gs_seat TO gt_seat.
+
+gs_seat-flight = 'LH2402'.
+gs_seat-max    = 345.
+APPEND gs_seat TO gt_seat.
+
+DESCRIBE TABLE gt_seat LINES gv_lines.
+WRITE: / '줄 수 =', gv_lines.
+
+LOOP AT gt_seat INTO gs_seat.
+  WRITE: / sy-tabix, gs_seat-flight, gs_seat-max, gs_seat-occ.
+ENDLOOP.
+
+READ TABLE gt_seat INTO gs_seat INDEX 2.
+WRITE: / 'INDEX 2 =', gs_seat-flight.`,
+  why: [
+    ['왜 wa를 따로 선언하나', 'Internal Table은 줄 여러 개의 묶음이라 필드에 바로 접근할 수 없다. 한 줄씩 꺼내 담는 구조체(작업영역)가 필요하다. 넣을 때는 wa를 채워 APPEND, 꺼낼 때는 LOOP나 READ TABLE의 INTO로 wa에 받는다.'],
+    ['세 번째 줄(LH2402)에 occ를 안 넣었는데 300이 나오는 이유', 'wa는 한 변수를 계속 재사용한다. CLEAR 없이 일부 필드만 바꾸고 APPEND하면 앞 줄(AA0017)의 occ 300이 그대로 따라온다. 두 번째 줄 앞에는 CLEAR가 있어서 앞 줄 값(191)이 섞이지 않았다. wa를 다시 채우기 전에 CLEAR를 습관으로 쓴다.'],
+    ['sy-tabix는 무엇', 'LOOP나 READ 중인 줄 번호가 자동으로 들어간다. 몇 번째 줄인지 알고 싶을 때 쓴다.'],
+    ['WITH EMPTY KEY는 무엇', '이 테이블에는 키 필드를 정하지 않겠다는 뜻이다. 시험에서는 키를 생략하거나 직접 지정하라고 하므로 생략해도 된다.'],
+    ['READ TABLE ... INDEX와 LOOP의 차이', 'LOOP는 모든 줄을 돌고, READ TABLE은 한 줄만 찾아온다. 한 줄만 필요할 때 LOOP로 걸러내면 느리고 코드도 길어진다.'],
+  ],
+  tries: ['첫 번째 APPEND 전에 CLEAR gs_seat를 넣거나 빼서 결과 비교', 'READ TABLE ... INDEX 5 로 바꾸고 sy-subrc를 WRITE해 보기', 'LOOP 안에서 WHERE gs_seat-max 대신 LOOP AT ... WHERE max > 300 써 보기 (wa 이름 없이 필드 이름만)'],
+});
+LESSONS.push({
+  id: 'if', tag: '조건문', title: '4. IF / ELSEIF 조건 순서',
+  goal: '조건을 위에서부터 차례로 검사하고 처음 참인 곳만 실행한다. 좁은 조건을 먼저 둬야 한다.',
+  params: 'pa_max, pa_occ 값을 바꿔 가며 실행',
+  code: `PARAMETERS pa_max TYPE i DEFAULT 220.
+PARAMETERS pa_occ TYPE i DEFAULT 215.
+
+DATA gv_free  TYPE i.
+DATA gv_ratio TYPE p LENGTH 8 DECIMALS 2.
+
+IF pa_occ > pa_max OR pa_max = 0.
+  WRITE / '입력 오류: 예약이 최대보다 크거나 최대가 0이다.'.
+  EXIT.
+ENDIF.
+
+gv_free  = pa_max - pa_occ.
+gv_ratio = pa_occ * 100 / pa_max.
+
+WRITE: / '잔여석 =', gv_free.
+WRITE: / '예약률 =', gv_ratio.
+
+IF gv_ratio >= 100.
+  WRITE / '상태: 매진'.
+ELSEIF gv_ratio >= 90 AND gv_free <= 10.
+  WRITE / '상태: 매진 임박'.
+ELSEIF gv_ratio >= 90.
+  WRITE / '상태: 거의 참'.
+ELSEIF gv_ratio >= 50.
+  WRITE / '상태: 보통'.
+ELSE.
+  WRITE / '상태: 여유'.
+ENDIF.`,
+  why: [
+    ['왜 100%를 가장 먼저 검사하나', '100%는 90% 이상 조건도 만족한다. 90% 조건을 먼저 두면 매진인데도 거기서 걸려 버린다. IF 체인은 처음 참인 가지 하나만 실행하기 때문에 가장 좁고 구체적인 조건을 위에 둔다.'],
+    ['왜 90% 이상이면서 잔여 10 이하(AND)가 90% 이상 단독보다 위인가', '같은 이유다. 두 조건을 모두 만족하는 경우를 먼저 잡아야 하고, 단독 조건은 그 아래에서 나머지를 받는다.'],
+    ['왜 입력 점검에 EXIT를 쓰나', '입력이 틀렸는데 아래 계산으로 내려가면 0으로 나누기 오류가 난다. 오류 문구를 쓰고 EXIT로 빠져나가 계산 코드가 실행되지 않게 한다.'],
+    ['왜 pa_occ * 100 / pa_max 순서인가', '나누기를 먼저 하면 중간 결과에서 소수가 사라져 오차가 생길 수 있다. 곱셈을 먼저 쓰는 습관을 들이면 안전하다.'],
+    ['경계값 테스트', '215/220은 97.73%, 잔여 5라서 매진 임박. 220/220이면 매진, 110/220이면 정확히 50%라서 보통이다. 경계값(100, 90, 50)을 직접 넣어 확인한다.'],
+  ],
+  tries: ['pa_occ를 220, 198(잔여 22, 90%), 110으로 바꿔 보기', 'ELSEIF 두 줄의 순서를 뒤바꾸고 215로 실행해 결과 비교', 'pa_max를 0으로 넣고 실행'],
+});
+LESSONS.push({
+  id: 'case', tag: '조건문', title: '5. CASE / WHEN',
+  goal: '한 변수의 값에 따라 갈라질 때는 IF를 길게 쓰는 대신 CASE를 쓴다.',
+  params: 'pa_unit에 KM, MI, 그 밖의 값 넣어 보기',
+  code: `PARAMETERS pa_unit TYPE c LENGTH 2 DEFAULT 'KM'.
+PARAMETERS pa_cls  TYPE c LENGTH 1 DEFAULT 'B'.
+
+DATA gv_unit TYPE c LENGTH 10.
+DATA gv_cls  TYPE c LENGTH 12.
+
+CASE pa_unit.
+  WHEN 'KM'.
+    gv_unit = '킬로미터'.
+  WHEN 'MI'.
+    gv_unit = '마일'.
+  WHEN OTHERS.
+    gv_unit = pa_unit.
+ENDCASE.
+
+CASE pa_cls.
+  WHEN 'F' OR 'C'.
+    gv_cls = 'business+'.
+  WHEN 'Y'.
+    gv_cls = 'economy'.
+  WHEN OTHERS.
+    gv_cls = 'unknown'.
+ENDCASE.
+
+WRITE: / '단위 =', gv_unit.
+WRITE: / '좌석 등급 =', gv_cls.`,
+  why: [
+    ['언제 IF 대신 CASE를 쓰나', '같은 변수를 = 로 계속 비교할 때다. IF pa_unit = ... ELSEIF pa_unit = ... 를 반복하는 것보다 CASE가 읽기 쉽다. 범위(>=, <)가 필요하면 CASE가 아니라 IF를 쓴다.'],
+    ['WHEN OTHERS를 꼭 쓰는 이유', '예상하지 못한 값이 들어오면 아무 WHEN에도 안 걸려서 gv_unit이 빈 채로 출력된다. 시험 문제도 "그 밖의 값은 원래 값 그대로"를 요구한다.'],
+    ['WHEN \'F\' OR \'C\'는 무엇', '여러 값을 한 가지로 묶을 때 OR로 잇는다. AND는 쓰지 않는다. 한 변수가 동시에 두 값일 수 없기 때문이다.'],
+    ['gv_unit을 c LENGTH 10으로 잡은 이유', '킬로미터 같은 한글은 글자 수가 늘어난다. 길이가 모자라면 킬로미 처럼 잘린다. 문제에서 "잘리지 않도록 주의"라고 한 부분이다.'],
+  ],
+  tries: ['pa_unit을 MI와 NM으로 바꿔 보기', 'gv_unit을 LENGTH 3으로 줄여 잘림 확인', 'WHEN OTHERS 블록을 지우고 NM으로 실행'],
+});
+LESSONS.push({
+  id: 'loop', tag: '반복문', title: '6. DO / WHILE / EXIT / CONTINUE',
+  goal: '횟수가 정해졌으면 DO n TIMES, 조건이 끝날 때까지면 WHILE. EXIT는 반복을 끝내고 CONTINUE는 이번 회차만 건너뛴다.',
+  code: `DATA gv_sum  TYPE i.
+DATA gv_n    TYPE i.
+DATA gv_line TYPE string.
+
+WRITE: / '1) DO 5 TIMES, 짝수만 합산'.
+DO 5 TIMES.
+  IF sy-index MOD 2 = 1.
+    CONTINUE.
+  ENDIF.
+  gv_sum = gv_sum + sy-index.
+  WRITE: / sy-index, gv_sum.
+ENDDO.
+
+WRITE: / '2) WHILE, 합이 20을 넘기 전까지'.
+CLEAR gv_sum.
+gv_n = 1.
+WHILE gv_sum <= 20.
+  gv_sum = gv_sum + gv_n.
+  gv_n = gv_n + 1.
+ENDWHILE.
+WRITE: / 'gv_sum =', gv_sum, ' gv_n =', gv_n.
+
+WRITE: / '3) DO 무한 반복 + EXIT'.
+CLEAR gv_sum.
+DO.
+  gv_sum = gv_sum + 7.
+  IF gv_sum > 30.
+    EXIT.
+  ENDIF.
+ENDDO.
+WRITE: / 'gv_sum =', gv_sum.`,
+  why: [
+    ['DO와 WHILE을 나누는 기준', '몇 번 돌지 미리 알면 DO n TIMES, 값에 따라 끝나면 WHILE 조건이다. WHILE은 조건이 처음부터 거짓이면 한 번도 안 돈다.'],
+    ['sy-index는 무엇', 'DO나 WHILE의 현재 회차 번호(1부터)다. 반복문 안에서만 쓰고, 안쪽 반복문이 시작되면 안쪽 번호로 바뀐다(다음 예제에서 중요).'],
+    ['CONTINUE와 EXIT의 차이', 'CONTINUE는 아래 문장을 건너뛰고 다음 회차로 간다. EXIT는 그 반복문 자체를 끝낸다. 시험에서는 잔여석이 0이면 CONTINUE로 건너뛰는 문제가 나왔다.'],
+    ['DO.만 쓰면 왜 위험한가', '횟수가 없으면 EXIT 조건이 안 걸릴 때 영원히 돈다. 이 연습장은 실행 횟수가 너무 많아지면 중단시키지만 실제 SAP에서는 타임아웃까지 돈다.'],
+    ['WHILE에서 증가 문장을 빠뜨리면', 'gv_n = gv_n + 1 을 지우면 gv_sum이 늘지 않아 영원히 돈다. WHILE은 조건을 바꾸는 문장을 안에 직접 써야 한다.'],
+  ],
+  tries: ['IF sy-index MOD 2 = 1 을 = 0으로 바꾸기', 'WHILE 안의 gv_n = gv_n + 1 을 지워서 중단 메시지 확인', 'EXIT를 CONTINUE로 바꿔 무한 반복 체험'],
+});
+LESSONS.push({
+  id: 'nested', tag: '반복문', title: '7. 이중 반복 (구구단 가로 출력)',
+  goal: '바깥 반복은 줄(1~9), 안쪽 반복은 단. 한 줄 안에서 여러 단을 이어서 쓴다.',
+  params: 'pa_from, pa_to 범위를 바꿔 보기',
+  code: `PARAMETERS pa_from TYPE i DEFAULT 2.
+PARAMETERS pa_to   TYPE i DEFAULT 4.
+
+DATA gv_dan TYPE i.
+DATA gv_row TYPE i.
+DATA gv_res TYPE i.
+DATA gv_cnt TYPE i.
+
+IF pa_from < 2 OR pa_to > 9.
+  WRITE / '단은 2에서 9 사이로 입력하세요.'.
+  EXIT.
+ENDIF.
+IF pa_from > pa_to.
+  WRITE / '시작 단이 종료 단보다 클 수 없습니다.'.
+  EXIT.
+ENDIF.
+
+gv_cnt = pa_to - pa_from + 1.
+
+DO 9 TIMES.
+  gv_row = sy-index.
+  gv_dan = pa_from.
+  WRITE /.
+  DO gv_cnt TIMES.
+    gv_res = gv_dan * gv_row.
+    WRITE: gv_dan(1) NO-GAP, 'x' NO-GAP, gv_row(1) NO-GAP, '=' NO-GAP, gv_res(2).
+    gv_dan = gv_dan + 1.
+  ENDDO.
+ENDDO.`,
+  why: [
+    ['왜 바깥이 1~9이고 안쪽이 단인가', '출력은 한 줄씩 아래로 내려간다. 한 줄에 2단 3단 4단의 같은 곱하는 수(1)를 가로로 나열하려면, 바깥이 줄 번호(곱하는 수)고 안쪽이 단이다. 반대로 하면 단별로 세로로 나온다.'],
+    ['gv_row = sy-index 로 따로 저장한 이유', '안쪽 DO가 돌면 sy-index는 안쪽 회차로 바뀐다. 바깥 값을 안쪽에서 써야 한다면 안쪽에 들어가기 전에 변수에 저장해 둔다.'],
+    ['왜 WRITE /.를 안쪽 DO 앞에 두나', '줄바꿈은 바깥 회차마다 한 번만 필요하다. 안쪽 반복 안에 두면 한 칸마다 줄이 바뀐다.'],
+    ['왜 gv_dan을 안쪽 반복 앞에서 초기화하나', '안쪽 반복이 끝나면 gv_dan이 종료 단 이후 값이 돼 있다. 다음 줄에서 다시 시작 단부터 시작하려면 바깥 회차마다 되돌려야 한다.'],
+    ['gv_dan(1), gv_res(2)는 무엇', '출력 폭 지정이다. 숫자는 기본 11칸을 차지해서 폭을 지정하지 않으면 가로로 너무 벌어진다. 시험에서도 폭을 지정하지 않으면 감점이다.'],
+    ['검사 순서', '범위(2~9) 검사를 먼저 하고, 그다음 시작이 종료보다 큰지 본다. 7과 5를 넣었을 때 범위 오류가 아니라 순서 오류가 나와야 하기 때문이다.'],
+  ],
+  tries: ['gv_row = sy-index 줄을 지우고 gv_row 자리에 sy-index를 직접 써서 결과 비교', 'gv_dan = pa_from 줄을 DO 9 TIMES 바로 앞으로 옮겨 보기', 'pa_from=7, pa_to=5 넣어 보기'],
+});
+LESSONS.push({
+  id: 'mix', tag: '반복문', title: '8. 반복문 + CASE + IF 섞어 쓰기',
+  goal: 'SFLIGHT 데이터를 읽어 줄마다 CASE로 항공사를 나누고 IF로 예약률을 분류한다. 건너뛸 줄은 CONTINUE로 처리한다.',
+  code: `DATA gt_fl    TYPE STANDARD TABLE OF sflight.
+DATA gs_fl    TYPE sflight.
+DATA gv_free  TYPE i.
+DATA gv_ratio TYPE p LENGTH 8 DECIMALS 2.
+DATA gv_full  TYPE i.
+DATA gv_name  TYPE c LENGTH 10.
+DATA gv_state TYPE c LENGTH 8.
+
+SELECT * FROM sflight INTO TABLE gt_fl ORDER BY carrid connid fldate.
+
+LOOP AT gt_fl INTO gs_fl.
+  gv_free = gs_fl-seatsmax - gs_fl-seatsocc.
+  IF gv_free = 0.
+    gv_full = gv_full + 1.
+    CONTINUE.
+  ENDIF.
+
+  gv_ratio = gs_fl-seatsocc * 100 / gs_fl-seatsmax.
+
+  CASE gs_fl-carrid.
+    WHEN 'LH'.
+      gv_name = 'LUFTHANSA'.
+    WHEN 'AA'.
+      gv_name = 'AMERICAN'.
+    WHEN OTHERS.
+      gv_name = gs_fl-carrid.
+  ENDCASE.
+
+  IF gv_ratio >= 90.
+    gv_state = 'HIGH'.
+  ELSEIF gv_ratio >= 50.
+    gv_state = 'MID'.
+  ELSE.
+    gv_state = 'LOW'.
+  ENDIF.
+
+  WRITE: / gv_name, gs_fl-connid, gs_fl-fldate, gv_ratio, gv_state.
+ENDLOOP.
+
+WRITE: / '매진 편수 =', gv_full.`,
+  why: [
+    ['왜 SELECT 한 번에 읽고 LOOP로 처리하나', 'DB 조회는 한 번에 읽어 오는 게 빠르다. 줄마다 DB를 다시 부르면 느리다. 읽은 뒤의 가공은 Internal Table 위에서 LOOP로 한다.'],
+    ['왜 CONTINUE를 맨 위에 두나', '건너뛸 줄은 계산 전에 걸러야 한다. 비율 계산이나 출력 뒤에 두면 이미 처리된 뒤라서 건너뛰는 의미가 없다.'],
+    ['CASE와 IF를 나누는 기준', '항공사처럼 값 하나로 나뉘면 CASE, 예약률처럼 범위로 나뉘면 IF/ELSEIF다. 한 반복 안에서 둘을 같이 쓰는 건 흔하다.'],
+    ['왜 wa(gs_fl)를 쓰나', 'LOOP AT ... INTO gs_fl 은 줄을 wa에 복사해서 준다. wa를 고쳐도 테이블 원본은 안 바뀐다.'],
+    ['ORDER BY를 쓴 이유', 'SELECT 결과 순서는 보장되지 않는다. 정렬된 출력이 필요하면 ORDER BY(또는 SORT)를 명시한다.'],
+  ],
+  tries: ['CONTINUE 조건을 gv_free < 20 으로 바꿔 보기', 'ELSEIF의 50을 70으로 바꿔 보기', 'IF gv_ratio >= 90 줄을 CASE로 바꿀 수 있을지 생각해 보기 (범위라 어렵다)'],
+});
+
+LESSONS.push({
+  id: 'single', tag: 'SELECT', title: '9. SELECT SINGLE + sy-subrc',
+  goal: '키 값으로 한 줄만 읽는다. 결과 확인은 sy-subrc이고, 못 찾았을 때 변수가 어떻게 되는지가 핵심이다.',
+  params: 'pa_car를 LH, ZZ, 빈 값으로 바꿔 보기',
+  code: `PARAMETERS pa_car TYPE scarr-carrid DEFAULT 'LH'.
+
+DATA gs_scarr TYPE scarr.
+
+IF pa_car IS INITIAL.
+  WRITE / '항공사 ID를 입력하세요.'.
+  EXIT.
+ENDIF.
+
+SELECT SINGLE *
+  FROM scarr
+  INTO gs_scarr
+ WHERE carrid = pa_car.
+
+IF sy-subrc <> 0.
+  WRITE: / '항공사', pa_car, '를 찾을 수 없습니다.'.
+  STOP.
+ENDIF.
+
+WRITE: / '항공사ID :', gs_scarr-carrid.
+WRITE: / '항공사명 :', gs_scarr-carrname.
+WRITE: / '통화     :', gs_scarr-currcode.
+WRITE: / 'URL      :', gs_scarr-url(50).`,
+  why: [
+    ['sy-subrc를 꼭 확인하는 이유', 'SELECT SINGLE은 못 찾아도 오류를 내지 않는다. 0이면 찾음, 4면 없음이다. 확인하지 않으면 없는 데이터를 있는 것처럼 출력하게 된다.'],
+    ['못 찾았을 때 gs_scarr 값은', '변경되지 않는다. 이전 값이 남아 있을 수 있으므로 반복문 안에서 SELECT SINGLE을 쓸 때는 먼저 CLEAR로 비워야 한다.'],
+    ['SELECT SINGLE과 SELECT의 차이', 'SINGLE은 조건에 맞는 첫 한 줄만 읽는다. 키로 한 줄을 특정할 수 있을 때 쓴다. 여러 줄이 필요하면 INTO TABLE.'],
+    ['왜 STOP으로 끝내나', '못 찾은 뒤의 출력과 후속 처리를 하지 않게 하려는 것이다. 그 아래에 노선 목록을 출력하는 코드가 있어도 실행되지 않는다.'],
+    ['gs_scarr-url(50)는 무엇', 'URL 필드는 길이가 255라 그대로 쓰면 줄이 너무 길어진다. (50)으로 출력 길이를 줄인다.'],
+    ['왜 IS INITIAL로 입력 확인하나', '입력 칸을 지운 상태가 공백이라 변수가 초기값이다. 타입에 상관없이 비었는지 묻는 가장 안전한 방법이다.'],
+  ],
+  tries: ['pa_car를 ZZ로 바꿔 STOP 동작 확인', 'IF sy-subrc <> 0 블록을 지우고 ZZ로 실행 (이전 값 대신 빈 값이 나오는 이유 생각)', 'WHERE carrid = pa_car 를 carrid = \'LH\' 로 고정해 보기'],
+});
+LESSONS.push({
+  id: 'table', tag: 'SELECT', title: '10. SELECT INTO TABLE + WHERE 필드 비교 + sy-dbcnt',
+  goal: '조건에 맞는 여러 줄을 한 번에 읽는다. 국내선 · 국제선은 WHERE 안에서 두 필드를 비교해서 나눈다.',
+  params: 'pa_type을 D, I, 공백으로, so_cityf에 FRANKFURT 등을 넣어 보기',
+  code: `DATA gs_spfli TYPE spfli.
+DATA gt_spfli TYPE STANDARD TABLE OF spfli.
+DATA gv_cnt   TYPE i.
+
+PARAMETERS pa_car  TYPE spfli-carrid DEFAULT 'LH'.
+PARAMETERS pa_type TYPE c LENGTH 1   DEFAULT 'D'.
+SELECT-OPTIONS so_cityf FOR gs_spfli-cityfrom.
+
+CASE pa_type.
+  WHEN 'D'.
+    SELECT * FROM spfli INTO TABLE gt_spfli
+     WHERE carrid = pa_car
+       AND cityfrom IN so_cityf
+       AND countryfr = countryto.
+  WHEN 'I'.
+    SELECT * FROM spfli INTO TABLE gt_spfli
+     WHERE carrid = pa_car
+       AND cityfrom IN so_cityf
+       AND countryfr <> countryto.
+  WHEN OTHERS.
+    SELECT * FROM spfli INTO TABLE gt_spfli
+     WHERE carrid = pa_car
+       AND cityfrom IN so_cityf.
+ENDCASE.
+gv_cnt = sy-dbcnt.
+
+WRITE: / '항공편', 10 '출발 도시', 30 '도착 도시', 50 '거리'.
+ULINE.
+LOOP AT gt_spfli INTO gs_spfli.
+  WRITE: / gs_spfli-connid, 10 gs_spfli-cityfrom, 30 gs_spfli-cityto, 50 gs_spfli-distance.
+ENDLOOP.
+ULINE.
+WRITE: / '노선', gv_cnt, '건'.`,
+  why: [
+    ['왜 WHERE 안에서 countryfr = countryto 로 나누나', '출발 국가와 도착 국가가 같으면 국내선이다. 전부 읽은 뒤 DELETE나 IF로 거르면 결과는 같아도 쓰지 않을 데이터까지 DB에서 가져온다. 필요한 줄만 읽는 것이 DB 조회의 기본이고 시험에서도 부분 점수만 준다.'],
+    ['왜 SELECT를 CASE 안에 세 번 쓰나', '조건이 한 줄 다르다. SELECT 하나에 동적으로 붙이는 건 어렵기 때문에 분기마다 WHERE를 완성해서 쓴다. WHEN OTHERS는 노선 구분을 비웠을 때 전체를 읽는 경우다.'],
+    ['IN so_cityf가 무엇', 'SELECT-OPTIONS로 만든 범위 조건이다. 입력이 비어 있으면 조건 없음(전체), 값이 있으면 그 값(또는 범위)으로 걸러진다. = 가 아니라 IN을 쓴다.'],
+    ['sy-dbcnt를 SELECT 바로 다음 줄에서 담는 이유', 'sy-dbcnt는 가장 최근 DB 문장의 결과 건수라서 다른 DB 문장이 오면 바뀐다. 건수를 쓸 일이 있으면 SELECT 직후 변수에 옮겨 둔다.'],
+    ['건수가 0일 때', '오류가 아니다. 컬럼 제목, 가로줄, 노선 0건이 그대로 나오면 정답이다. 항공사가 있어도 노선이 없을 수 있다.'],
+    ['SELECT ... INTO TABLE과 ENDSELECT', 'INTO TABLE은 한 번에 읽어 오는 Array Fetch다. 반복문 형태의 SELECT ... ENDSELECT는 시험에서 금지다.'],
+  ],
+  tries: ['pa_car를 AA로, pa_type을 I로 바꿔 건수 0 확인', 'so_cityf에 FRANKFURT 입력', 'gv_cnt = sy-dbcnt 줄을 LOOP 뒤로 옮겨 값이 어떻게 바뀌는지 확인'],
+});
+LESSONS.push({
+  id: 'sel2', tag: 'SELECT', title: '11. COUNT / ORDER BY / UP TO / 필드 선택',
+  goal: '필요한 필드만 읽거나 건수를 센다. 읽는 방법마다 담을 변수의 모양이 달라진다.',
+  params: 'pa_car를 바꿔 보기',
+  code: `TYPES: BEGIN OF ty_route,
+         cityfrom TYPE spfli-cityfrom,
+         cityto   TYPE spfli-cityto,
+         distance TYPE spfli-distance,
+       END OF ty_route.
+
+PARAMETERS pa_car TYPE spfli-carrid DEFAULT 'LH'.
+
+DATA gt_route TYPE STANDARD TABLE OF ty_route WITH EMPTY KEY.
+DATA gs_route TYPE ty_route.
+DATA gt_top   TYPE STANDARD TABLE OF spfli.
+DATA gs_top   TYPE spfli.
+DATA gv_cnt   TYPE i.
+DATA gv_uniq  TYPE i.
+
+SELECT COUNT( * ) FROM spfli INTO gv_cnt WHERE carrid = pa_car.
+WRITE: / 'COUNT =', gv_cnt.
+
+SELECT cityfrom cityto distance
+  FROM spfli
+  INTO TABLE gt_route
+ WHERE carrid = pa_car
+ ORDER BY distance DESCENDING.
+
+LOOP AT gt_route INTO gs_route.
+  WRITE: / gs_route-cityfrom, gs_route-cityto, gs_route-distance.
+ENDLOOP.
+
+SELECT * FROM spfli INTO TABLE gt_top UP TO 2 ROWS WHERE carrid = pa_car ORDER BY distance.
+LOOP AT gt_top INTO gs_top.
+  WRITE: / 'TOP2:', gs_top-connid, gs_top-distance.
+ENDLOOP.`,
+  why: [
+    ['COUNT( * )는 언제 쓰나', '건수만 필요할 때 줄을 다 읽어 오지 않고 DB가 세어서 숫자 하나만 돌려준다. 괄호 안 공백과 INTO 변수 위치(INTO i 변수)에 주의한다.'],
+    ['필드를 골라 읽으면 왜 별도 구조체가 필요한가', 'SELECT cityfrom cityto distance ... INTO TABLE gt_route 는 필드 순서대로 테이블 줄의 앞 필드부터 채운다. 그래서 읽는 필드 순서와 같은 모양의 구조체를 TYPES로 만들어 둔다.'],
+    ['SELECT *는 언제 쓰나', '대부분의 필드가 필요하거나 줄 전체를 다른 곳에 넘길 때다. 필드가 몇 개뿐이라면 필요한 필드만 읽는 것이 효율적이다.'],
+    ['ORDER BY와 UP TO n ROWS', 'ORDER BY는 정렬, UP TO n ROWS는 앞의 n줄만 가져온다. 둘을 같이 쓰면 가장 먼 노선 n개 같은 조회가 DB 안에서 끝난다.'],
+  ],
+  tries: ['ORDER BY distance DESCENDING 에서 DESCENDING 지우기', 'UP TO 2 ROWS 를 UP TO 1 ROWS 로 바꿔 보기', 'SELECT 필드 순서를 distance cityfrom cityto 로 바꿔 결과가 이상해지는지 확인'],
+});
+LESSONS.push({
+  id: 'read', tag: 'SELECT', title: '12. LOOP + READ TABLE (이름 붙이기)',
+  goal: '노선마다 항공사 이름을 붙인다. 항공사를 미리 한 번에 읽어 두고 LOOP 안에서 READ TABLE로 찾는다.',
+  params: 'pa_sort 체크 여부로 BINARY SEARCH 결과 차이 확인',
+  code: `PARAMETERS pa_sort AS CHECKBOX.
+
+DATA gt_scarr TYPE STANDARD TABLE OF scarr.
+DATA gs_scarr TYPE scarr.
+DATA gt_spfli TYPE STANDARD TABLE OF spfli.
+DATA gs_spfli TYPE spfli.
+
+SELECT * FROM scarr INTO TABLE gt_scarr.
+SELECT * FROM spfli INTO TABLE gt_spfli WHERE countryfr = 'US'.
+
+SORT gt_scarr BY carrname DESCENDING.
+IF pa_sort = 'X'.
+  SORT gt_scarr BY carrid.
+ENDIF.
+
+LOOP AT gt_spfli INTO gs_spfli.
+  CLEAR gs_scarr.
+  READ TABLE gt_scarr INTO gs_scarr
+       WITH KEY carrid = gs_spfli-carrid BINARY SEARCH.
+  IF sy-subrc = 0.
+    WRITE: / gs_spfli-carrid, gs_spfli-connid, gs_scarr-carrname.
+  ELSE.
+    WRITE: / gs_spfli-carrid, gs_spfli-connid, '(항공사명 없음)'.
+  ENDIF.
+ENDLOOP.`,
+  why: [
+    ['왜 LOOP 안에서 SELECT SINGLE을 하지 않고 미리 읽나', '노선이 100줄이면 SELECT SINGLE이 100번 DB를 부른다. 항공사 테이블은 작으니 한 번에 Internal Table로 읽어 두고, LOOP 안에서는 메모리에서 찾는다.'],
+    ['왜 READ TABLE 전에 CLEAR gs_scarr를 하나', 'READ TABLE이 못 찾으면 gs_scarr는 이전 줄의 값 그대로 남는다. 그러면 못 찾은 노선에 앞 줄의 항공사 이름이 붙는다. 못 찾을 수 있는 읽기는 CLEAR로 비우고 sy-subrc로 확인한다.'],
+    ['BINARY SEARCH는 왜 SORT가 먼저인가', '이진 탐색은 정렬돼 있다고 가정하고 가운데부터 좁혀 간다. 정렬이 안 된 테이블에서는 있는 값도 못 찾을 수 있다. 체크를 끄고 실행하면 항공사명이 사라지는 것을 볼 수 있다(정렬 방향이 반대라 대부분 못 찾는다). 정렬 기준 필드(carrid)와 READ의 키가 같아야 한다.'],
+    ['WITH KEY carrid = ... 의 왼쪽과 오른쪽', '왼쪽은 테이블 줄의 필드 이름이고 오른쪽은 찾을 값(변수)이다. 왼쪽에는 변수-필드 형태가 아니라 필드 이름만 쓴다.'],
+    ['INNER JOIN을 안 쓴 이유', '이 연습장 SELECT는 한 테이블만 지원한다. 시험 규정도 Task에 따라 JOIN 금지를 요구한다. READ TABLE 방식은 어떤 환경에서든 통하는 기본기다.'],
+  ],
+  tries: ['pa_sort 체크 켜고 끄고 비교', 'BINARY SEARCH를 지우고 체크 끈 상태로 실행', 'CLEAR gs_scarr 를 지우고 SQ 같은 없는 항공사로 확인 (SELECT 조건 변경 필요)'],
+});
+LESSONS.push({
+  id: 'endsel', tag: 'SELECT', title: '13. SELECT ... ENDSELECT 와 INTO TABLE 비교',
+  goal: '같은 결과를 내는 두 방식을 보고 왜 INTO TABLE을 쓰라고 하는지 이해한다.',
+  code: `DATA gs_spfli TYPE spfli.
+DATA gt_spfli TYPE STANDARD TABLE OF spfli.
+DATA gv_cnt   TYPE i.
+
+WRITE: / '[방식 1] SELECT ... ENDSELECT'.
+SELECT * FROM spfli INTO gs_spfli WHERE carrid = 'LH'.
+  WRITE: / gs_spfli-connid, gs_spfli-cityfrom.
+  gv_cnt = gv_cnt + 1.
+ENDSELECT.
+WRITE: / '건수 =', gv_cnt.
+
+SKIP.
+WRITE: / '[방식 2] INTO TABLE + LOOP'.
+CLEAR gv_cnt.
+SELECT * FROM spfli INTO TABLE gt_spfli WHERE carrid = 'LH'.
+gv_cnt = sy-dbcnt.
+LOOP AT gt_spfli INTO gs_spfli.
+  WRITE: / gs_spfli-connid, gs_spfli-cityfrom.
+ENDLOOP.
+WRITE: / '건수 =', gv_cnt.`,
+  why: [
+    ['왜 ENDSELECT 방식이 문제인가', 'SELECT ... ENDSELECT는 DB에서 한 줄씩 가져와 그때마다 반복 본문을 실행한다. 데이터가 많으면 DB와 프로그램을 계속 오가고, 반복 안에서 또 SELECT를 하면 느려진다. 이 시험에서는 사용하지 않도록 규정돼 있다.'],
+    ['INTO TABLE은 왜 빠른가', '한 번에 모든 줄을 Internal Table로 가져온다(Array Fetch). 이후의 가공은 메모리 안에서 하므로 DB 접근 횟수가 줄어든다.'],
+    ['건수는 어떻게 다르게 얻나', 'ENDSELECT 방식은 반복 안에서 직접 센다. INTO TABLE은 sy-dbcnt를 바로 쓰거나 lines( )로 줄 수를 얻는다.'],
+    ['언제 ENDSELECT를 쓸 수 있나', '데이터가 너무 많아서 메모리에 다 올릴 수 없을 때 같은 특수한 경우다. 일반적인 교육용 문제에서는 쓰지 않는다.'],
+  ],
+  tries: ['방식 1에서 gv_cnt 계산 줄을 지우고 sy-dbcnt를 출력해 보기', '방식 2에서 gv_cnt = sy-dbcnt를 LOOP 뒤로 옮겨 보기'],
+});
+LESSONS.push({
+  id: 'form', tag: '모듈화', title: '14. FORM / PERFORM (USING VALUE / CHANGING)',
+  goal: '반복되는 계산이나 출력을 서브루틴으로 나눈다. FORM 안에서는 전역변수 대신 받은 값만 쓴다.',
+  code: `DATA gv_ratio TYPE p LENGTH 8 DECIMALS 2.
+DATA gs_spfli TYPE spfli.
+DATA gt_spfli TYPE STANDARD TABLE OF spfli.
+DATA gv_total TYPE i.
+
+SELECT * FROM spfli INTO TABLE gt_spfli WHERE carrid = 'LH'.
+
+PERFORM write_header.
+LOOP AT gt_spfli INTO gs_spfli.
+  PERFORM write_line USING gs_spfli.
+  gv_total = gv_total + gs_spfli-fltime.
+ENDLOOP.
+
+PERFORM calc_ratio USING 200 80 CHANGING gv_ratio.
+WRITE: / '예약률 =', gv_ratio.
+PERFORM calc_ratio USING 0 80 CHANGING gv_ratio.
+WRITE: / '최대가 0일 때 =', gv_ratio.
+
+FORM write_header.
+  WRITE: / '항공편', 10 '출발 도시', 30 '도착 도시', 50 '비행시간'.
+  ULINE.
+ENDFORM.
+
+FORM write_line USING VALUE(is_spfli) TYPE spfli.
+  WRITE: / is_spfli-connid, 10 is_spfli-cityfrom, 30 is_spfli-cityto, 50 is_spfli-fltime.
+ENDFORM.
+
+FORM calc_ratio USING VALUE(iv_max) TYPE i
+                      VALUE(iv_occ) TYPE i
+                CHANGING VALUE(cv_ratio) TYPE p.
+  IF iv_max = 0.
+    cv_ratio = 0.
+    RETURN.
+  ENDIF.
+  cv_ratio = iv_occ * 100 / iv_max.
+ENDFORM.`,
+  why: [
+    ['FORM을 나누는 이유', '같은 일을 여러 곳에서 반복하거나 한 덩어리가 길어질 때다. 시험 문제는 출력 부분을 FORM으로 나눠도 결과가 똑같아야 한다는 것을 확인한다.'],
+    ['왜 전역변수를 쓰지 말라고 하나', 'FORM이 전역변수에 의존하면 어디서 값이 바뀌는지 추적하기 어렵고 다른 곳에서 재사용하기도 힘들다. 필요한 값은 모두 USING / CHANGING으로 받는다.'],
+    ['USING VALUE와 USING의 차이', 'VALUE는 값을 복사해서 받는다. FORM 안에서 바꿔도 호출한 쪽에 영향이 없다. VALUE 없이 쓰면 원본을 참조하기 때문에 바꾸면 밖에서도 바뀐다. 입력용 값은 VALUE로 받는 것이 안전하다.'],
+    ['CHANGING은 언제 쓰나', '결과를 돌려줘야 할 때다. CHANGING VALUE로 받으면 FORM이 끝날 때 호출 쪽 변수에 값이 복사되어 돌아간다. 리터럴은 CHANGING에 넘길 수 없다.'],
+    ['RETURN과 0 처리', '나누는 값이 0이면 오류가 나므로 FORM 맨 앞에서 검사하고 RETURN으로 빠져나온다. FORM 안으로 들어올 때는 이미 검증된 값이라고 믿지 말고 FORM이 스스로 방어하게 만든다.'],
+    ['FORM은 어디에 두나', 'PERFORM은 FORM보다 위에 있어도 된다. FORM은 프로그램 안 아무 곳에나 정의해도 되지만 이벤트 블록 사이에 끼우지 말고 마지막에 모아 두는 습관이 안전하다.'],
+  ],
+  tries: ['write_line의 USING VALUE(is_spfli) 에서 VALUE를 빼고 FORM 안에서 값 바꿔 보기', 'calc_ratio 호출의 마지막 인수를 리터럴로 바꿔 오류 확인', 'FORM 안에서 gv_total을 직접 WRITE하면 어떤 일이 생기는지 확인'],
+});
+LESSONS.push({
+  id: 'err', tag: '체험', title: '15. 일부러 오류 내보기',
+  goal: '자주 만나는 오류를 직접 만들어 메시지를 읽는 연습. 아래 \'해볼 것\' 항목을 하나씩 적용해 본다.',
+  code: `DATA gv_a TYPE i.
+DATA gv_b TYPE i.
+DATA gv_c TYPE c LENGTH 3.
+
+gv_a = 10.
+gv_b = 0.
+gv_c = 'ABCDE'.
+
+WRITE: / 'gv_c =', gv_c.
+WRITE: / 'gv_a / gv_b =', gv_a / gv_b.`,
+  why: [
+    ['0으로 나누기', '이 코드를 그대로 실행하면 마지막 WRITE에서 오류가 난다. 실제 SAP에서는 런타임 오류(ABAP dump)로 프로그램이 멈춘다. 나누는 값이 0이 될 수 있다면 앞에서 IF로 막는다.'],
+    ['변수를 선언하지 않고 쓰면', '해볼 것 1번을 적용하면 오류 메시지에 선언이 없다고 나온다. 이름을 잘못 쓴 철자 오류도 같은 메시지로 나온다.'],
+    ['마침표를 빠뜨리면', '문장이 다음 줄로 이어져 버려서 엉뚱한 곳에서 오류가 난다. 오류 줄 번호가 실제 빠뜨린 줄보다 아래일 수 있다.'],
+    ['타입 길이를 넘기면', 'gv_c는 3글자라 ABC만 남는다. 오류 없이 조용히 잘리기 때문에 가장 찾기 어려운 버그다.'],
+  ],
+  tries: ['gv_b = 0 줄을 gv_b = 2 로 바꿔서 정상 실행 확인', 'DATA gv_c 줄을 통째로 지워서 선언 오류 확인', 'gv_a = 10. 에서 마침표를 지워 보기', '존재하지 않는 필드 gs_x-abc 접근해 보기 (DATA gs_x TYPE scarr 선언 후)'],
+});
+LESSONS.push({
+  id: 'free', tag: '자유', title: '16. 자유 연습장',
+  goal: '아무 코드나 써 본다. 오른쪽 위 \'DB 테이블\' 버튼에서 SCARR / SPFLI / SFLIGHT 데이터를 보고 조건을 만들어 본다.',
+  code: `DATA gs_scarr TYPE scarr.
+DATA gt_spfli TYPE STANDARD TABLE OF spfli.
+DATA gs_spfli TYPE spfli.
+
+SELECT SINGLE * FROM scarr INTO gs_scarr WHERE carrid = 'LH'.
+WRITE: / gs_scarr-carrname.
+
+SELECT * FROM spfli INTO TABLE gt_spfli WHERE carrid = 'LH'.
+LOOP AT gt_spfli INTO gs_spfli.
+  WRITE: / gs_spfli-connid, gs_spfli-cityfrom, gs_spfli-cityto.
+ENDLOOP.`,
+  why: [
+    ['지원하는 문법', 'DATA / TYPES(BEGIN OF) / PARAMETERS / SELECT-OPTIONS, IF / CASE / DO / WHILE / LOOP, SELECT(SINGLE, INTO TABLE, COUNT, ORDER BY, UP TO), READ TABLE, SORT, APPEND, FORM, MESSAGE, 문자열 템플릿 등을 지원한다.'],
+    ['지원하지 않는 것', 'Class / Function Module 호출, Field-Symbol, JOIN, FOR ALL ENTRIES, ALV. 이런 문법은 실제 SAP 시스템에서 확인해야 한다.'],
+    ['실제 SAP와 다를 수 있는 점', '이 연습장은 학습용으로 만든 간단한 해석기다. 출력 폭, 숫자 표시 형식, 일부 오류 메시지는 실제 SAP와 조금 다르다. 시험 전에 실제 시스템에서도 꼭 돌려 본다.'],
+  ],
+  tries: ['SFLIGHT에서 예약률 90% 넘는 항공편만 출력해 보기', 'SPFLI에서 국내선만 골라 거리 순 정렬해 출력해 보기'],
+});
+
+(function () {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const codes = {};
+const paramVals = {};
+let cur = null;
+let paramTimer = null;
+function buildNav() {
+  const nav = $('nav');
+  let html = '', last = '';
+  for (const L of LESSONS) {
+    if (L.tag !== last) { html += '<div class="grp">' + esc(L.tag) + '</div>'; last = L.tag; }
+    html += '<a data-id="' + L.id + '">' + esc(L.title) + '</a>';
+  }
+  nav.innerHTML = html;
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (a) select(a.dataset.id);
+  });
+}
+function updateGut(errLine) {
+  const n = $('code').value.split('\n').length;
+  let h = '';
+  for (let i = 1; i <= n; i++) h += '<div' + (i === errLine ? ' class="err"' : '') + '>' + i + '</div>';
+  $('gut').innerHTML = h;
+  $('gut').scrollTop = $('code').scrollTop;
+}
+function select(id) {
+  if (cur) codes[cur.id] = $('code').value;
+  cur = LESSONS.find(l => l.id === id);
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
+  $('lsTitle').textContent = cur.title;
+  $('lsGoal').textContent = cur.goal;
+  $('code').value = codes[id] !== undefined ? codes[id] : cur.code;
+  $('why').innerHTML = cur.why.map(w => '<div class="item"><div class="q">' + esc(w[0]) + '</div><div class="a">' + w[1] + '</div></div>').join('');
+  $('tries').innerHTML = cur.tries.map(t => '<li>' + t + '</li>').join('');
+  $('paramHint').textContent = cur.params || '';
+  showPractice();
+  buildParams(true);
+  updateGut(0);
+  run();
+  $('main').scrollTop = 0;
+}
+function buildParams(reset) {
+  const list = ABAP.scanParams($('code').value);
+  const box = $('params');
+  const key = nm => (cur ? cur.id : '') + ':' + nm;
+  box.innerHTML = '';
+  for (const p of list) {
+    const lab = document.createElement('label');
+    if (p.kind === 'p') {
+      const k = key(p.name);
+      if (reset || paramVals[k] === undefined) paramVals[k] = p.checkbox ? '' : p.def;
+      lab.innerHTML = '<span class="tag">PARAMETERS</span><b>' + esc(p.name) + '</b>';
+      const inp = document.createElement('input');
+      if (p.checkbox) { inp.type = 'checkbox'; inp.checked = paramVals[k] === 'X'; }
+      else { inp.type = 'text'; inp.value = paramVals[k]; }
+      inp.addEventListener('input', () => { paramVals[k] = p.checkbox ? (inp.checked ? 'X' : '') : inp.value; schedule(); });
+      lab.appendChild(inp);
+    } else {
+      const kl = key(p.name + '.low'), kh = key(p.name + '.high');
+      if (reset || paramVals[kl] === undefined) { paramVals[kl] = ''; paramVals[kh] = ''; }
+      lab.innerHTML = '<span class="tag">SELECT-OPTIONS</span><b>' + esc(p.name) + '</b>';
+      const lo = document.createElement('input'), hi = document.createElement('input');
+      lo.type = hi.type = 'text';
+      lo.className = hi.className = 'sm';
+      lo.placeholder = '낮은 값';
+      hi.placeholder = '높은 값';
+      lo.value = paramVals[kl];
+      hi.value = paramVals[kh];
+      lo.addEventListener('input', () => { paramVals[kl] = lo.value; schedule(); });
+      hi.addEventListener('input', () => { paramVals[kh] = hi.value; schedule(); });
+      lab.appendChild(lo);
+      lab.appendChild(hi);
+    }
+    box.appendChild(lab);
+  }
+}
+function schedule() { clearTimeout(paramTimer); paramTimer = setTimeout(run, 250); }
+function collectParams() {
+  const out = {};
+  const pre = (cur ? cur.id : '') + ':';
+  for (const k of Object.keys(paramVals)) if (k.startsWith(pre)) out[k.slice(pre.length)] = paramVals[k];
+  return out;
+}
+function renderVars(vars) {
+  if (!vars.length) { $('vars').innerHTML = '<div class="hint" style="padding:10px 14px">선언한 변수가 없다</div>'; return; }
+  let h = '<table class="v"><tr><th>이름</th><th>타입</th><th>값</th></tr>';
+  for (const v of vars) {
+    h += '<tr><td class="n">' + esc(v.name) + '</td><td class="t">' + esc(v.label) + '</td><td class="val">';
+    if (v.kind === 'scalar') h += esc(v.text);
+    else if (v.kind === 'struct') {
+      h += '<details><summary>필드 ' + v.fields.length + '개</summary><table class="g">' + v.fields.map(f => '<tr><th>' + esc(f[0]) + '</th><td>' + esc(f[1]) + '</td></tr>').join('') + '</table></details>';
+    } else {
+      h += '<details><summary>' + v.count + '줄</summary>';
+      if (v.count) {
+        h += '<table class="g"><tr>' + v.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>' +
+          v.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>';
+        if (v.count > v.rows.length) h += '<div class="hint">처음 ' + v.rows.length + '줄만 표시</div>';
+      }
+      h += '</details>';
+    }
+    h += '</td></tr>';
+  }
+  $('vars').innerHTML = h + '</table>';
+}
+function run() {
+  const src = $('code').value;
+  const t0 = performance.now();
+  let res;
+  try { res = ABAP.run(src, collectParams()); }
+  catch (e) { res = { lines: [], messages: [], vars: [], error: { msg: '해석기 내부 오류: ' + e.message, line: 0 }, ended: null, sy: null }; }
+  const ms = Math.round(performance.now() - t0);
+  $('out').textContent = res.lines.join('\n');
+  $('runInfo').textContent = res.lines.length + '줄 · ' + ms + 'ms';
+  $('errbox').innerHTML = res.error ? '<div class="errbox"><b>오류' + (res.error.line ? ' (' + res.error.line + '행)' : '') + '</b> ' + esc(res.error.msg) + '</div>' : '';
+  if (res.ended) {
+    const where = res.ended.stage === 'AT SELECTION-SCREEN' ? '선택 화면에서 멈춤 (START-OF-SELECTION은 실행되지 않음)' : '프로그램 종료';
+    $('endbox').innerHTML = '<div class="endbox"><b>' + esc(res.ended.type) + ' 메시지로 ' + where + '</b></div>';
+  } else $('endbox').innerHTML = '';
+  $('msgs').innerHTML = res.messages.map(m => '<div class="msg ' + esc(m.type) + '"><i>' + esc(m.type) + '</i><span>' + esc(m.text) + '</span></div>').join('');
+  renderVars(res.vars);
+  $('syInfo').textContent = res.sy ? 'sy-subrc = ' + res.sy.subrc + ' · sy-dbcnt = ' + res.sy.dbcnt : '';
+  updateGut(res.error ? res.error.line : 0);
+}
+function showPractice() { $('viewPractice').classList.remove('hidden'); $('viewDb').classList.add('hidden'); }
+function fmtCell(type, raw) {
+  if (type.k === 't') return raw.slice(0, 2) + ':' + raw.slice(2, 4) + ':' + raw.slice(4, 6);
+  if (type.k === 'd') return raw.slice(0, 4) + '-' + raw.slice(4, 6) + '-' + raw.slice(6, 8);
+  if (type.k === 'p') return Number(raw).toFixed(type.dec || 0);
+  return raw;
+}
+function showDb() {
+  $('viewPractice').classList.add('hidden');
+  const v = $('viewDb');
+  v.classList.remove('hidden');
+  let h = '<div class="dbwrap"><div class="head"><h2>연습장 DB 테이블</h2></div><div class="note">SELECT 연습에 쓰는 데이터다. 실제 SAP 교육용 샘플(SCARR, SPFLI, SFLIGHT)과 비슷하게 단순화한 값이고, 날짜와 시간은 연습용이다. 필드 이름은 소문자로 써도 된다.</div>';
+  for (const name of Object.keys(ABAP.DB_DEF)) {
+    const defs = ABAP.DB_DEF[name];
+    h += '<h3>' + name.toUpperCase() + ' <small style="color:#5b6778;font-weight:400">' + ABAP.DB_ROWS[name].length + '줄</small></h3><div class="dbscroll"><table><tr>' +
+      defs.map(d => '<th>' + d[0].toUpperCase() + '<br><small>' + esc(ABAP.typeLabel(d[1])) + '</small></th>').join('') + '</tr>';
+    for (const r of ABAP.DB_ROWS[name]) h += '<tr>' + defs.map((d, i) => '<td>' + esc(fmtCell(d[1], r[i])) + '</td>').join('') + '</tr>';
+    h += '</table></div>';
+  }
+  v.innerHTML = h + '</div>';
+}
+function init() {
+  buildNav();
+  const ta = $('code');
+  ta.addEventListener('input', () => { updateGut(0); clearTimeout(init.t); init.t = setTimeout(() => buildParams(false), 400); });
+  ta.addEventListener('scroll', () => { $('gut').scrollTop = ta.scrollTop; });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = ta.selectionStart, en = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = s + 2;
+      updateGut(0);
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); buildParams(false); run(); }
+  });
+  $('btnRun').addEventListener('click', () => { buildParams(false); run(); });
+  $('btnReset').addEventListener('click', () => { $('code').value = cur.code; delete codes[cur.id]; buildParams(true); updateGut(0); run(); });
+  $('btnClear').addEventListener('click', () => { $('code').value = ''; buildParams(true); updateGut(0); $('code').focus(); });
+  $('btnPractice').addEventListener('click', showPractice);
+  $('btnDb').addEventListener('click', showDb);
+  select(LESSONS[0].id);
+}
+init();
+})();
+
+</script>
+</body>
+</html>
