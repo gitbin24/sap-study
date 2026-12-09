@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP 공부 자료</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2430;--mute:#5b6778;--line:#d6dde9;--blue:#1f5fbf}
+@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#18202b;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2c3849;--blue:#6aa3ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px}
+h1{font-size:24px;margin:0 0 4px}
+p.sub{margin:0 0 24px;color:var(--mute)}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--blue)}
+a.card b{display:block;font-size:17px;color:var(--blue)}
+a.card span{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>SAP 공부 자료</h1>
+  <p class="sub">ABAP 개념을 단계별로 따라가 보는 학습용 페이지 모음</p>
+  <a class="card" href="module-pool/"><b>Module Pool: PBO · PAI 따라가기</b><span>화면 프로그램에서 PBO, 입력 대기, PAI, 다음 화면 결정이 어떤 순서로 실행되는지 보여 준다.</span></a>
+  <a class="card" href="event-block/"><b>이벤트 블록 실행 순서 따라가기</b><span>Executable Program의 INITIALIZATION부터 AT LINE-SELECTION까지 각 블록이 맡는 역할을 보여 준다.</span></a>
+</main>
+</body>
+</html>

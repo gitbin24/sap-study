@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAP 이벤트 블록 실행 순서 따라가기</title>
+<meta name="claude:search" content="ABAP Executable Program(REPORT)의 이벤트 블록(INITIALIZATION, AT SELECTION-SCREEN OUTPUT, AT SELECTION-SCREEN, START-OF-SELECTION, TOP-OF-PAGE, END-OF-SELECTION, AT LINE-SELECTION)이 한 번의 실행 중 언제, 몇 번, 어떤 역할로 실행되는지 단계별로 보여 주는 인터랙티브 explainer다. 선택 화면과 리스트 화면을 직접 조작하며 코드 줄 강조, 변수 값, 블록별 실행 횟수, HIDE 영역을 확인한다.">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2430;--mute:#5b6778;--line:#d6dde9;--blue:#1f5fbf;--blue-s:#e6eefb;--orange:#c9650f;--orange-s:#fdeeda;--green:#2f7d46;--green-s:#e3f3e8;--red:#b3261e;--code:#f1f4f9;--hl:#fff3b8;--hlb:#e0a800}
+@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#18202b;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2c3849;--blue:#6aa3ff;--blue-s:#1b2b47;--orange:#ffa95c;--orange-s:#3a2a17;--green:#68c585;--green-s:#1a3324;--red:#ff8a80;--code:#101823;--hl:#4a4116;--hlb:#e0b92a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK KR",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:20px 20px 4px;max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+header p{margin:0;color:var(--mute);font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 40px}
+.phases{display:flex;gap:6px;margin:14px 0 10px;align-items:stretch}
+.ph{flex:1;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:center;font-size:12px;color:var(--mute);transition:all .25s}
+.ph b{display:block;font-size:14px;color:var(--ink)}
+.ph.on{border-color:var(--blue);background:var(--blue-s);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.ph.on.pai{border-color:var(--orange);background:var(--orange-s);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 22%,transparent)}
+.ph.on.wait{border-color:var(--green);background:var(--green-s);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.arr{align-self:center;color:var(--mute);font-size:18px}
+@media(max-width:760px){.phases{flex-wrap:wrap}.arr{display:none}.ph{flex:1 1 45%}}
+.story{margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.story .no{display:inline-block;font-size:12px;font-weight:700;background:var(--blue);color:#fff;border-radius:10px;padding:1px 10px;margin-bottom:6px}
+.story .no.pai{background:var(--orange)}.story .no.wait{background:var(--green)}
+.story h2{margin:0 0 6px;font-size:18px}
+.story p{margin:0 0 8px}
+.tip{background:var(--blue-s);border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;font-size:14px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.cb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer}
+.cb.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+.cb:disabled{opacity:.4;cursor:default}
+.cb.on{background:var(--green);color:#fff;border-color:var(--green)}
+.cnt{margin-left:auto;color:var(--mute);font-size:13px}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.strip{display:grid;grid-template-columns:150px 1fr 150px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;min-height:84px}
+.zone{border-radius:10px;padding:8px 10px;text-align:center;font-size:13px;border:1px solid var(--line);background:var(--code)}
+.zone b{display:block;font-size:13px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;margin-top:3px;background:var(--line);color:var(--ink)}
+.badge.run{background:var(--blue);color:#fff}
+.badge.stop{background:var(--green);color:#fff}
+.mid{text-align:center;font-size:14px;color:var(--mute);min-height:60px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.flowrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--blue-s);border:1px solid var(--blue);color:var(--ink);border-radius:16px;padding:2px 10px;font-size:13px;animation:fly 1.1s ease-in-out infinite}
+.chip.pai{background:var(--orange-s);border-color:var(--orange)}
+.chip.l2r{--dx:-26px}.chip.r2l{--dx:26px}
+.dirlabel{font-weight:700;color:var(--ink)}
+@keyframes fly{0%{transform:translateX(var(--dx));opacity:.15}50%{opacity:1}100%{transform:translateX(calc(var(--dx) * -1));opacity:.15}}
+@media(max-width:720px){.strip{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:1.2fr 1.1fr .8fr;gap:12px;align-items:start}
+@media(max-width:1020px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card>h3{margin:0;padding:8px 12px;font-size:13px;background:var(--code);border-bottom:1px solid var(--line);color:var(--mute);letter-spacing:.02em}
+.body{padding:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.win{border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;transition:opacity .3s}
+.win.hidden{opacity:.3}
+.win .tb{background:linear-gradient(#b9cde6,#9fb8d8);color:#10253f;padding:5px 10px;font-size:13px;font-weight:700}
+.win .ct{padding:14px;background:#eaf0f8;color:#10253f;min-height:230px}
+.row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+.row small{display:block;color:#51647d;font-size:11px}
+.fld{background:#fff;border:1px solid #9aa9bd;border-radius:3px;padding:4px 8px;min-height:30px;width:100%;font:inherit;color:#10253f}
+.fld.out{background:#dde5f0;border-color:#c1ccdb}
+.fld.in{background:#fff7cc;border-color:#caa700}
+.fld.int{font-weight:700;border:2px solid #1f5fbf}
+.btns{display:flex;gap:8px;margin-top:6px}
+.btn{border:1px solid #9aa9bd;background:linear-gradient(#fff,#dfe7f2);border-radius:4px;padding:5px 12px;font-size:13px;color:#10253f;cursor:default}
+.btn small{display:block;font-size:10px;color:#51647d}
+.btn.live{cursor:pointer;border-color:#1f5fbf;box-shadow:0 0 0 2px #1f5fbf55}
+.btn.pressed{background:#bcd3f5}
+.status{margin-top:12px;min-height:26px;font-size:12px;padding:4px 8px;border-radius:3px;background:#dde5f0;color:#51647d}
+.status.err{background:#fde3e1;color:#9c1c14;font-weight:700}
+.veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#10253f;background:rgba(234,240,248,.82);padding:20px;font-size:14px}
+.win.hidden .veil{display:flex}
+.note2{margin-top:8px;font-size:12px;color:var(--mute)}
+.list{background:#fff;border:1px solid #c1ccdb;border-radius:3px;padding:8px 10px;font-size:13px;margin-bottom:10px;min-height:96px}
+.list.dim{opacity:.6;border-style:dashed}
+.lr{display:grid;grid-template-columns:46px 46px minmax(0,1fr) minmax(0,1fr);gap:6px;padding:1px 4px;border-radius:3px;font-size:12.5px;white-space:nowrap}
+.lr.h{font-weight:700}
+.lr.s{grid-template-columns:auto auto;justify-content:start;gap:10px}
+.lr.r.live{cursor:pointer}
+.lr.r.live:hover{background:#dbe8fb;outline:1px solid #1f5fbf}
+.lr.r.pick{background:#bcd3f5}
+.ul{border-top:1px solid #7b8aa0;margin:3px 0}
+.bufnote{font-size:12px;font-weight:700;color:#8a4a00;background:#fdeeda;border-radius:3px;padding:4px 8px;margin-bottom:8px}
+.empty{color:#7b8aa0;font-style:italic;font-size:12px}
+pre.src{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:6px 0;font-size:12.5px;line-height:1.55;overflow:auto;max-height:560px;position:relative}
+pre.src span.l{display:block;padding:0 10px;white-space:pre;border-left:4px solid transparent}
+pre.src span.l.bk{font-weight:700;color:var(--blue)}
+pre.src span.l.hl{background:var(--hl);border-left-color:var(--hlb)}
+table.vars{width:100%;border-collapse:collapse;font-size:13px}
+table.vars th{font-weight:600;text-align:left;color:var(--mute);font-size:12px;padding:3px 6px}
+table.vars td{border-top:1px solid var(--line);padding:6px 6px;vertical-align:middle}
+table.vars td.v{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Mono CJK KR",monospace;word-break:break-all}
+table.vars td.e{color:var(--mute);font-style:italic}
+tr.flash td.v{animation:fl 1.2s ease-out}
+@keyframes fl{0%{background:var(--hl);box-shadow:inset 0 0 0 2px var(--hlb)}100%{background:transparent}}
+table.blocks{width:100%;border-collapse:collapse;font-size:13.5px}
+table.blocks th{text-align:left;background:var(--code);color:var(--mute);font-size:12px;padding:6px 10px;border-bottom:1px solid var(--line)}
+table.blocks td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+table.blocks td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;white-space:nowrap}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+@media(max-width:820px){.sum{grid-template-columns:1fr}}
+.sum .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.sum .c b{display:block;margin-bottom:4px}
+.sum .c.pb{border-top:4px solid var(--blue)}.sum .c.pa{border-top:4px solid var(--orange)}.sum .c.db{border-top:4px solid var(--green)}
+.sum ol{margin:4px 0 0;padding-left:20px}
+h2.sec{font-size:16px;margin:22px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ABAP 이벤트 블록은 이렇게 실행된다</h1>
+  <p>INITIALIZATION, START-OF-SELECTION 같은 이벤트 블록은 내가 호출하는 게 아니라 SAP가 때가 되면 호출한다. 한 단계씩 넘기면서 각 블록이 실행 과정의 어느 부분을 맡는지 확인해 보자. 선택 화면과 리스트 화면의 버튼도 직접 눌러 볼 수 있다.</p>
+</header>
+<div class="wrap">
+
+<div class="phases" id="phases"></div>
+
+<div class="story" id="story">
+  <div id="sno"></div>
+  <h2 id="stitle"></h2>
+  <p id="stext"></p>
+  <div class="tip" id="stip"></div>
+  <div class="ctrl">
+    <button class="cb" id="bPrev">◀ 이전</button>
+    <button class="cb primary" id="bNext">다음 ▶</button>
+    <button class="cb" id="bAuto">자동 재생</button>
+    <button class="cb" id="bReset">처음부터</button>
+    <span class="cnt" id="scnt"></span>
+  </div>
+  <div class="bar"><i id="pbar"></i></div>
+</div>
+
+<div class="strip" id="strip"></div>
+
+<div class="cols">
+  <div class="card"><h3>화면 (SAP GUI에 보이는 모습)</h3><div class="body">
+    <div class="win hidden" id="win">
+      <div class="tb" id="wtitle">(화면 없음)</div>
+      <div class="ct" id="wbody"></div>
+      <div class="veil" id="veil"></div>
+    </div>
+    <div class="note2">노란 칸은 입력 가능. 선택 화면의 굵은 파란 테두리는 AT SELECTION-SCREEN OUTPUT이 속성을 바꾼 것을 이 데모에서 표현한 모양이다. 칸 아래의 영문 이름은 변수 이름이다.</div>
+  </div></div>
+
+  <div class="card"><h3>실행되는 코드 (노란 줄이 지금 위치)</h3><div class="body">
+    <pre class="src" id="code"></pre>
+    <div class="note2">소스에 적힌 블록 순서와 실행 순서는 일부러 다르게 섞어 두었다.</div>
+  </div></div>
+
+  <div class="stack">
+    <div class="card"><h3>프로그램 변수 (메모리)</h3><div class="body">
+      <table class="vars" id="vars"></table>
+    </div></div>
+    <div class="card"><h3>이벤트 블록 실행 횟수</h3><div class="body">
+      <table class="vars" id="counts"></table>
+      <div class="note2">INITIALIZATION과 AT SELECTION-SCREEN OUTPUT의 횟수가 어떻게 달라지는지 지켜보자.</div>
+    </div></div>
+    <div class="card" id="hidecard" style="display:none"><h3>HIDE 영역 (리스트 줄에 숨겨 둔 값)</h3><div class="body">
+      <table class="vars" id="hidet"></table>
+    </div></div>
+  </div>
+</div>
+
+<h2 class="sec">이벤트 블록 한눈에 보기</h2>
+<div class="card"><div style="overflow:auto"><table class="blocks">
+<tr><th>이벤트 블록</th><th>언제 실행되나</th><th>몇 번 실행되나</th><th>주로 맡는 일</th></tr>
+<tr><td>INITIALIZATION</td><td>선택 화면이 처음 뜨기 전</td><td>프로그램 실행당 1번</td><td>선택 화면 기본값 세팅 (시험 5번의 날짜 기본값)</td></tr>
+<tr><td>AT SELECTION-SCREEN OUTPUT</td><td>선택 화면이 뜨기 직전 (선택 화면의 PBO)</td><td>화면이 뜰 때마다</td><td>LOOP AT SCREEN으로 필드 속성 변경</td></tr>
+<tr><td>AT SELECTION-SCREEN</td><td>[실행] 등을 누르고 입력값이 변수에 복사된 직후 (선택 화면의 PAI)</td><td>누를 때마다</td><td>입력값 검사, 에러 메시지 (시험 4번의 ON pa_car)</td></tr>
+<tr><td>START-OF-SELECTION</td><td>입력 검사를 통과한 뒤</td><td>[실행]할 때마다</td><td>데이터 읽기, 본 로직, WRITE</td></tr>
+<tr><td>TOP-OF-PAGE</td><td>리스트 페이지의 첫 출력 직전</td><td>페이지마다</td><td>머리글 출력</td></tr>
+<tr><td>END-OF-SELECTION</td><td>START-OF-SELECTION 처리가 끝난 직후</td><td>[실행]할 때마다</td><td>합계 같은 마무리 출력</td></tr>
+<tr><td>AT LINE-SELECTION</td><td>리스트 행을 더블클릭했을 때</td><td>더블클릭마다</td><td>상세 리스트 출력 (HIDE 값 사용)</td></tr>
+</table></div></div>
+
+<div class="sum">
+  <div class="c pa"><b>START-OF-SELECTION을 빼먹으면</b>이벤트 블록 아래에 쓴 문장은 다음 이벤트 키워드가 나올 때까지 그 블록에 속한다. 그래서 AT SELECTION-SCREEN 블록 바로 밑에 본 처리를 쓰면 본 처리가 검사 블록 안으로 들어가 버린다. 본 처리는 START-OF-SELECTION. 아래에 쓴다.</div>
+  <div class="c db"><b>직접 확인하는 방법</b>각 블록의 첫 줄에 Breakpoint를 걸고 실행하면, 이 페이지의 순서대로 하나씩 멈추는 것을 Debugger에서 볼 수 있다.</div>
+  <div class="c pb"><b>따라 해 볼 시나리오</b><ol>
+    <li>항공사 칸을 비우고 [실행]: 에러 후 INITIALIZATION이 다시 실행되지 않는다.</li>
+    <li>AA로 [실행] → 행 더블클릭 → [뒤로] → [뒤로]: 리스트와 선택 화면을 오간다.</li>
+    <li>선택 화면에서 LH로 다시 [실행]: START-OF-SELECTION 횟수가 늘어난다.</li>
+    <li>ZZ처럼 없는 코드로 [실행]: 0건일 때 TOP-OF-PAGE가 어디서 호출되는지 본다.</li>
+  </ol></div>
+  <div class="c pb"><b>이 페이지의 한계</b>학습용 시뮬레이션이다. 데이터는 예시이고 실제 SPFLI와 다를 수 있다. 선택 화면에서 [뒤로]는 검사 블록 없이 바로 종료되는 것으로 단순화했다. 실제 SAP에서 돌려 확인한 코드는 아니다.</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const show=v=>v===''||v==null?'(비어 있음)':v;
+const DB={AA:[['AA','0017','NEW YORK','SAN FRANCISCO'],['AA','0064','SAN FRANCISCO','NEW YORK']],LH:[['LH','0400','FRANKFURT','NEW YORK'],['LH','2402','FRANKFURT','BERLIN'],['LH','2407','BERLIN','FRANKFURT']]};
+
+const BLK=[
+{k:'decl',lines:['REPORT zexa1_event.','','PARAMETERS pa_car TYPE s_carr_id.','','DATA: gt_spfli TYPE TABLE OF spfli,','      gs_spfli TYPE spfli,','      gv_cnt   TYPE i.']},
+{k:'init',lines:['INITIALIZATION.',"  pa_car = 'AA'."]},
+{k:'sos',lines:['START-OF-SELECTION.','  SELECT * FROM spfli INTO TABLE gt_spfli','    WHERE carrid = pa_car.','  gv_cnt = sy-dbcnt.','  LOOP AT gt_spfli INTO gs_spfli.','    WRITE: / gs_spfli-carrid, gs_spfli-connid,','             gs_spfli-cityfrom, gs_spfli-cityto.','    HIDE gs_spfli-connid.','  ENDLOOP.']},
+{k:'top',lines:['TOP-OF-PAGE.',"  WRITE: / '항공사 연결 출발 도착'.",'  ULINE.']},
+{k:'eos',lines:['END-OF-SELECTION.','  ULINE.',"  WRITE: / '조회 건수:', gv_cnt."]},
+{k:'sso',lines:['AT SELECTION-SCREEN OUTPUT.','  LOOP AT SCREEN.',"    IF screen-name = 'PA_CAR'.","      screen-intensified = '1'.",'      MODIFY SCREEN.','    ENDIF.','  ENDLOOP.']},
+{k:'ass',lines:['AT SELECTION-SCREEN ON pa_car.','  IF pa_car IS INITIAL.',"    MESSAGE '항공사를 입력하세요' TYPE 'E'.",'  ENDIF.']},
+{k:'als',lines:['AT LINE-SELECTION.',"  WRITE: / '선택한 연결:', gs_spfli-connid."]}
+];
+const FLAT=[];
+BLK.forEach((b,bi)=>{if(bi)FLAT.push({k:'gap',i:-1,t:''});b.lines.forEach((t,i)=>FLAT.push({k:b.k,i:i,t:t}));});
+
+const PH=[['선택 화면 준비','INITIALIZATION · AT SELECTION-SCREEN OUTPUT'],['입력 대기','프로그램은 멈춤'],['입력 검사','AT SELECTION-SCREEN'],['처리 · 리스트 작성','START-OF-SELECTION · TOP-OF-PAGE · END-OF-SELECTION'],['리스트 표시 · 조작','AT LINE-SELECTION']];
+const PHMAP={start:-1,init:0,sso:0,sel_xfer:0,wait_sel:1,click_sel:1,sel_pai:2,ass:2,sos_sel:3,sos_first:3,top:3,sos_rows:3,eos:3,list_show:4,wait_list:4,click_list:4,als:4,wait_detail:4,click_detail:4,back_list:4,end:-2};
+const ORDER=['start','init','sso','sel_xfer','wait_sel','click_sel','sel_pai','ass','sos_sel','sos_first','top','sos_rows','eos','list_show','wait_list','click_list','als','wait_detail','click_detail','back_list','end'];
+const CNT=[['ini','INITIALIZATION'],['sso','AT SELECTION-SCREEN OUTPUT'],['ass','AT SELECTION-SCREEN'],['sos','START-OF-SELECTION'],['top','TOP-OF-PAGE'],['eos','END-OF-SELECTION'],['als','AT LINE-SELECTION']];
+
+const S={
+start:{col:'',t:'1. 프로그램 실행: 메모리에 올라가고 전역 변수가 만들어진다',
+ x:s=>'REPORT 프로그램(Executable Program)을 실행하면 SAP가 프로그램을 메모리에 올리고 맨 위의 선언문(PARAMETERS, DATA)을 처리한다. PARAMETERS 때문에 선택 화면이 자동으로 생기지만 아직 보이지 않고, 변수도 모두 비어 있다. 코드에 보이는 INITIALIZATION, START-OF-SELECTION 같은 블록은 내가 호출하는 게 아니라 SAP가 정해진 시점에 호출하는 구간이다.',
+ tip:s=>'소스에 적힌 순서(위에서 아래)와 실행되는 순서는 다르다. 실행 순서는 이벤트가 발생하는 순서로만 정해진다.',
+ enter:s=>{s.vars={car:'',cnt:'',hide:''};s.scr={car:''};s.gt=[];s.buf=[];s.detail=[];s.mode='none';s.fcode='';s.path='';s.sel=0;s.pick=-1;s.counts={ini:0,sso:0,ass:0,sos:0,top:0,eos:0,als:0};s.msg='';s.hl=false;s.hideArea=[];s.lsind=0;},
+ nx:s=>'init',hl:s=>({decl:'all'}),mid:'프로그램 로드',prog:'로드됨',gui:'아직 없음',pr:'',gr:''},
+init:{col:'',t:'2. INITIALIZATION: 선택 화면이 처음 뜨기 전에 딱 한 번',
+ x:s=>"INITIALIZATION은 프로그램을 시작하고 선택 화면이 처음 나타나기 전에 한 번 실행된다. 선택 화면 필드의 기본값을 넣는 용도로 쓴다. 여기서는 pa_car에 'AA'를 넣었다. 아직 화면으로 복사되기 전이라 변수에만 들어 있다.",
+ tip:s=>'에러 메시지가 뜨거나 리스트에서 [뒤로]로 선택 화면에 돌아와도 이 블록은 다시 실행되지 않는다. 오른쪽 실행 횟수에서 계속 1회인지 확인해 보자.',
+ enter:s=>{s.counts.ini++;s.vars.car='AA';},nx:s=>'sso',hl:s=>({init:'all'}),mid:'INITIALIZATION 실행 중',prog:'실행 중',gui:'아직 없음',pr:'run',gr:''},
+sso:{col:'',
+ t:s=>s.counts.sso>1?'3. AT SELECTION-SCREEN OUTPUT: 선택 화면이 다시 뜨기 직전':'3. AT SELECTION-SCREEN OUTPUT: 선택 화면이 뜨기 직전',
+ x:s=>s.counts.sso===1?'선택 화면의 PBO에 해당한다. 화면이 나타나기 직전에 실행되고, LOOP AT SCREEN으로 화면 필드의 속성(입력 불가, 숨김, 강조 등)을 바꿀 수 있다. 여기서는 PA_CAR 칸을 강조한다.':(s.path==='err'?'에러 메시지(E) 때문에 선택 화면이 다시 열리므로 PBO에 해당하는 이 블록이 다시 실행된다. 이번에는 INITIALIZATION이 실행되지 않았다.':'리스트에서 [뒤로]를 눌러 선택 화면으로 돌아왔다. 화면이 다시 뜨니까 이 블록이 또 실행된다. INITIALIZATION은 다시 실행되지 않았고, 입력했던 값은 PA_CAR에 그대로 남아 있다.'),
+ tip:s=>'INITIALIZATION은 처음 한 번, AT SELECTION-SCREEN OUTPUT은 화면이 뜰 때마다 실행된다. 그래서 기본값은 앞쪽에, 필드 모양 변경은 뒤쪽에 쓴다.',
+ enter:s=>{s.counts.sso++;s.mode='none';s.hl=true;s.fcode='';},nx:s=>'sel_xfer',hl:s=>({sso:'all'}),mid:'AT SELECTION-SCREEN OUTPUT 실행 중',prog:'실행 중',gui:'아직 안 보임',pr:'run',gr:''},
+sel_xfer:{col:'',t:'4. 프로그램 변수 → 선택 화면 필드',
+ x:s=>'AT SELECTION-SCREEN OUTPUT이 끝나면 PA_CAR 값이 화면 필드로 복사되고 선택 화면이 나타난다.'+(s.vars.car===''?' 지금은 PA_CAR가 비어 있어서 빈 칸으로 보인다.':''),
+ tip:s=>'Module Pool의 PBO와 같은 방향이다. 이름이 같은 변수와 화면 필드는 값이 자동으로 오간다.',
+ enter:s=>{s.scr.car=s.vars.car;s.mode='sel';},nx:s=>'wait_sel',hl:s=>({}),mid:null,prog:'실행 중',gui:'화면 표시',pr:'run',gr:'',
+ flow:s=>({dir:'pv2sc',items:[['PA_CAR',s.vars.car]]})},
+wait_sel:{col:'wait',t:'5. 선택 화면 표시 · 입력 대기',
+ x:s=>'선택 화면이 떠 있고 프로그램은 멈춰 있다. 항공사를 입력하고 [실행]을 누르거나 [뒤로]를 눌러 보자. 칸을 비우고 [실행]을 누르면 어떻게 되는지도 해 보자. (AA, LH는 데이터가 있고 다른 코드는 0건이다.)',
+ tip:s=>'화면에 AA가 보이는 이유는 INITIALIZATION에서 넣은 값이 화면 필드로 복사됐기 때문이다.',
+ enter:s=>{},nx:s=>'click_sel',hl:s=>({}),mid:'프로그램은 멈춰 있고 사용자만 움직인다',prog:'멈춤 (대기)',gui:'사용자 조작 중',pr:'stop',gr:'stop'},
+click_sel:{col:'wait',t:'6. 버튼 클릭: Function Code가 전달된다',
+ x:s=>s.fcode==='BACK'?'[뒤로]를 눌렀다. 선택 화면에서 뒤로 가면 프로그램이 종료된다. (이 데모에서는 검사 블록을 거치지 않는 것으로 단순화했다.)':'[실행]을 눌렀다. 이 버튼의 Function Code는 ONLI이고 F8도 같은 코드다. 이제 입력값을 변수로 가져오는 단계로 넘어간다.',
+ tip:s=>'아직 입력값은 화면 필드에만 있고 PA_CAR는 그대로다.',
+ enter:s=>{if(!s.fcode)s.fcode='ONLI';s.msg='';},nx:s=>s.fcode==='BACK'?'end':'sel_pai',hl:s=>({}),mid:'Function Code 전달',prog:'멈춤 → 곧 시작',gui:'버튼 눌림',pr:'stop',gr:'stop'},
+sel_pai:{col:'pai',t:'7. 선택 화면 필드 → 프로그램 변수',
+ x:s=>'화면에 입력된 값이 PA_CAR로 복사된다. 이 복사가 끝나야 AT SELECTION-SCREEN 블록에서 입력값을 검사할 수 있다.',
+ tip:s=>'Module Pool의 PAI와 같은 방향이다(화면 → 변수).',
+ enter:s=>{s.vars.car=(s.scr.car||'').toUpperCase();s.scr.car=s.vars.car;},nx:s=>'ass',hl:s=>({}),mid:null,prog:'실행 중',gui:'값 전달됨',pr:'run',gr:'',
+ flow:s=>({dir:'sc2pv',items:[['PA_CAR',s.vars.car]]})},
+ass:{col:'pai',t:'8. AT SELECTION-SCREEN ON pa_car: 입력값 검사',
+ x:s=>s.path==='err'?'PA_CAR가 비어 있어서 MESSAGE가 E 타입으로 실행됐다. 에러 메시지가 뜨면 START-OF-SELECTION으로 넘어가지 않고 선택 화면이 다시 열린다. 화면 아래 상태줄에 빨간 메시지가 보인다.':'입력값이 있으니 IF 안을 건너뛴다. 검사를 통과했으므로 이제 본 처리인 START-OF-SELECTION으로 넘어간다.',
+ tip:s=>s.path==='err'?'다시 열리는 선택 화면에서는 INITIALIZATION이 실행되지 않는다. 그래서 비워서 입력한 칸이 AA로 덮어써지지 않는다. 실행 횟수 표에서 확인해 보자.':'AT SELECTION-SCREEN은 입력값을 검사하는 곳이다. 여기서 에러 메시지를 내지 않으면 START-OF-SELECTION이 실행된다.',
+ enter:s=>{s.counts.ass++;if(s.vars.car===''){s.path='err';s.msg='항공사를 입력하세요';}else{s.path='ok';}},
+ nx:s=>s.path==='err'?'sso':'sos_sel',hl:s=>s.path==='err'?({ass:[0,1,2,3]}):({ass:[0,1,3]}),mid:'AT SELECTION-SCREEN 실행 중',prog:'실행 중',gui:'대기',pr:'run',gr:''},
+sos_sel:{col:'',t:'9. START-OF-SELECTION: 본 처리 시작 (데이터 읽기)',
+ x:s=>'입력 검사를 통과한 PA_CAR 값으로 SELECT가 실행된다. 읽은 '+s.vars.cnt+'건이 GT_SPFLI에 들어가고, sy-dbcnt로 건수를 GV_CNT에 저장했다.'+(s.gt.length?'':' 조건에 맞는 데이터가 없어서 0건이다. LOOP 안은 실행되지 않으므로 아직 WRITE가 한 번도 없었다.')+' 이 시점부터 선택 화면은 닫혔고 결과 리스트는 아직 만들어지지 않았다.',
+ tip:s=>'일반적인 프로그램의 본 로직은 대부분 이 블록에 쓴다. 여기서 WRITE한 내용은 바로 화면에 나오지 않고 리스트 버퍼에 쌓인다.',
+ enter:s=>{s.counts.sos++;s.gt=(DB[s.vars.car]||[]).map(r=>r.slice());s.vars.cnt=s.gt.length;s.buf=[];s.hideArea=[];s.vars.hide='';s.lsind=0;s.mode='buffer';s.fcode='';s.pick=-1;s.hl=false;s.path='';},
+ nx:s=>s.gt.length?'sos_first':'top',hl:s=>({sos:[0,1,2,3]}),mid:'SELECT 실행 중',prog:'실행 중',gui:'처리 중 (화면 없음)',pr:'run',gr:''},
+sos_first:{col:'',t:'10. 첫 WRITE를 만나면 TOP-OF-PAGE가 먼저 호출된다',
+ x:s=>'LOOP의 첫 바퀴에서 WRITE를 만났다. 이 리스트에는 아직 출력된 줄이 하나도 없어서, SAP가 새 페이지를 시작하고 이 줄을 쓰기 전에 TOP-OF-PAGE를 먼저 호출한다.',
+ tip:s=>'TOP-OF-PAGE는 내가 호출하는 문장이 없다. 페이지의 첫 출력이 생길 때 SAP가 대신 호출한다.',
+ enter:s=>{},nx:s=>'top',hl:s=>({sos:[4,5,6]}),mid:'WRITE 직전: 새 페이지 시작',prog:'실행 중',gui:'처리 중 (화면 없음)',pr:'run',gr:''},
+top:{col:'',t:'11. TOP-OF-PAGE: 페이지 머리글 출력',
+ x:s=>s.gt.length?'머리글(항목 이름)과 구분선이 리스트 버퍼 맨 위에 써진다. 끝나면 중단됐던 WRITE로 돌아가 첫 행이 출력된다.':'조회된 행이 없어서 LOOP 안은 실행되지 않았다. 그래서 이 리스트의 첫 출력은 END-OF-SELECTION의 ULINE이고, 그 직전에 TOP-OF-PAGE가 호출됐다. 머리글이 먼저 써진다.',
+ tip:s=>'상세 리스트(AT LINE-SELECTION에서 만든 리스트)에는 TOP-OF-PAGE가 호출되지 않는다. 거기 머리글은 TOP-OF-PAGE DURING LINE-SELECTION 블록이 따로 맡는다.',
+ enter:s=>{s.counts.top++;s.buf=[{k:'hdr',c:['항공사','연결','출발','도착']},{k:'uline'}];},
+ nx:s=>s.gt.length?'sos_rows':'eos',hl:s=>({top:'all'}),mid:'TOP-OF-PAGE 실행 중',prog:'실행 중',gui:'처리 중 (화면 없음)',pr:'run',gr:''},
+sos_rows:{col:'',t:'12. LOOP: 행을 WRITE하고 HIDE로 값을 숨겨 둔다',
+ x:s=>'GT_SPFLI를 한 줄씩 꺼내 WRITE로 리스트에 쓰고, HIDE로 그 줄의 CONNID를 숨은 영역에 저장한다. 오른쪽 HIDE 영역 표에서 줄마다 값이 저장된 것을 볼 수 있다. LOOP가 끝난 뒤 GS_SPFLI-CONNID에는 마지막 행의 값이 남아 있다.',
+ tip:s=>'HIDE는 화면에 보이지 않는 값을 그 줄에 붙여 두는 문장이다. 나중에 그 줄을 더블클릭하면 이 값이 변수로 복원된다.',
+ enter:s=>{s.gt.forEach((r,i)=>s.buf.push({k:'row',c:r,i:i}));s.hideArea=s.gt.map(r=>r[1]);s.vars.hide=s.gt[s.gt.length-1][1];},
+ nx:s=>'eos',hl:s=>({sos:[4,5,6,7,8]}),mid:'LOOP: WRITE + HIDE',prog:'실행 중',gui:'처리 중 (화면 없음)',pr:'run',gr:''},
+eos:{col:'',t:'13. END-OF-SELECTION: 마무리 출력',
+ x:s=>'START-OF-SELECTION의 처리가 모두 끝나면 SAP가 자동으로 호출한다. 여기서는 구분선과 조회 건수를 리스트 맨 아래에 쓴다.',
+ tip:s=>'START-OF-SELECTION의 마지막 줄에 써도 결과는 같다. 본 처리와 마무리 출력을 나눠 쓰고 싶을 때 이 블록을 쓴다.',
+ enter:s=>{s.counts.eos++;s.buf.push({k:'uline'});s.buf.push({k:'sum',n:s.vars.cnt});},
+ nx:s=>'list_show',hl:s=>({eos:'all'}),mid:'END-OF-SELECTION 실행 중',prog:'실행 중',gui:'처리 중 (화면 없음)',pr:'run',gr:''},
+list_show:{col:'wait',t:'14. 리스트 표시: 이벤트 블록이 모두 끝났다',
+ x:s=>'START-OF-SELECTION과 END-OF-SELECTION이 모두 끝났으므로 버퍼에 쌓인 리스트가 화면에 나타난다. 지금부터 프로그램은 사용자가 뭔가 할 때까지 멈춰 있다.',
+ tip:s=>'리스트가 화면에 보일 때는 본 처리가 이미 끝난 뒤다. 리스트 화면의 더블클릭이 다음 이벤트를 만든다.',
+ enter:s=>{s.mode='list';s.lsind=0;},nx:s=>'wait_list',hl:s=>({}),mid:'리스트가 화면에 표시됨',prog:'멈춤 (대기)',gui:'리스트 표시',pr:'stop',gr:'stop'},
+wait_list:{col:'wait',t:'15. 리스트에서 대기',
+ x:s=>s.gt.length?'리스트의 행을 더블클릭하면 AT LINE-SELECTION 이벤트가 발생한다. 행을 눌러 보거나 [뒤로]를 눌러 보자.':'조회 결과가 없어서 더블클릭할 행이 없다. [뒤로]를 눌러 선택 화면으로 돌아가 보자.',
+ tip:s=>'이 데모에서는 데이터 행만 클릭할 수 있게 했다. 머리글, 구분선, 건수 줄은 HIDE한 값이 없는 줄이다.',
+ enter:s=>{},nx:s=>'click_list',hl:s=>({}),mid:'프로그램은 멈춰 있고 사용자만 움직인다',prog:'멈춤 (대기)',gui:'사용자 조작 중',pr:'stop',gr:'stop'},
+click_list:{col:'wait',t:'16. 사용자 동작',
+ x:s=>s.fcode==='PICK'?s.gt[s.sel][1]+' 행을 더블클릭했다. 더블클릭의 Function Code는 PICK(F2)이고, SAP가 AT LINE-SELECTION 이벤트를 발생시킨다.':'[뒤로]를 눌렀다. 기본 리스트에서 뒤로 가면 선택 화면으로 돌아간다. 이건 이벤트 블록이 아니라 SAP의 표준 동작이다.',
+ tip:s=>s.fcode==='PICK'?'클릭한 줄에 HIDE해 둔 값은 AT LINE-SELECTION이 실행되기 직전에 변수로 복원된다.':'선택 화면이 다시 뜨면 AT SELECTION-SCREEN OUTPUT이 다시 실행된다. INITIALIZATION은 실행되지 않는다.',
+ enter:s=>{if(!s.fcode)s.fcode=s.gt.length?'PICK':'BACK';if(s.fcode==='PICK')s.pick=s.sel;else s.path='listback';},
+ nx:s=>s.fcode==='PICK'?'als':'sso',hl:s=>({}),mid:'Function Code 전달',prog:'멈춤 → 곧 시작',gui:'조작됨',pr:'stop',gr:'stop'},
+als:{col:'',t:'17. AT LINE-SELECTION: 클릭한 줄의 값을 복원해서 실행',
+ x:s=>'블록이 실행되기 직전에 클릭한 줄에 HIDE해 둔 값이 GS_SPFLI-CONNID에 복원된다. 이번에는 '+s.vars.hide+'이다. 블록은 이 값을 WRITE로 새 리스트(상세 리스트)에 쓴다.',
+ tip:s=>'복원 전에는 LOOP 마지막 행의 값이 들어 있었다. HIDE가 없으면 어느 줄을 눌렀는지 알 방법이 없어서, HIDE와 AT LINE-SELECTION은 거의 항상 같이 쓴다.',
+ enter:s=>{s.counts.als++;s.vars.hide=s.gt[s.sel][1];s.detail=[s.gt[s.sel][1]];s.lsind=1;},
+ nx:s=>'wait_detail',hl:s=>({als:'all'}),mid:'AT LINE-SELECTION 실행 중',prog:'실행 중',gui:'기존 리스트 유지',pr:'run',gr:''},
+wait_detail:{col:'wait',t:'18. 상세 리스트 표시 · 대기',
+ x:s=>'블록이 끝나고 새로 만들어진 상세 리스트(SY-LSIND = 1)가 나타났다. 처음 리스트는 사라진 게 아니라 그 아래에 남아 있다. TOP-OF-PAGE는 호출되지 않아서 머리글이 없다.',
+ tip:s=>'[뒤로]를 누르면 상세 리스트가 닫히고 이전 리스트(SY-LSIND = 0)가 그대로 돌아온다.',
+ enter:s=>{s.mode='detail';s.fcode='';},nx:s=>'click_detail',hl:s=>({}),mid:'프로그램은 멈춰 있고 사용자만 움직인다',prog:'멈춤 (대기)',gui:'상세 리스트 표시',pr:'stop',gr:'stop'},
+click_detail:{col:'wait',t:'19. [뒤로]: 상세 리스트에서 나간다',
+ x:s=>'[뒤로]를 눌렀다. 상세 리스트에서 뒤로 가면 직전 리스트로 돌아간다. 이벤트 블록은 실행되지 않는다.',
+ tip:s=>'뒤로 가기는 이벤트 블록이 처리하는 게 아니라 SAP가 리스트 단계를 한 칸 되돌리는 동작이다.',
+ enter:s=>{s.fcode='BACK';},nx:s=>'back_list',hl:s=>({}),mid:'Function Code 전달',prog:'멈춤 → 곧 처리',gui:'버튼 눌림',pr:'stop',gr:'stop'},
+back_list:{col:'',t:'20. 이전 리스트가 그대로 복원된다',
+ x:s=>'직전 리스트가 그대로 돌아왔다. 리스트를 다시 만드는 게 아니라서 START-OF-SELECTION, TOP-OF-PAGE, END-OF-SELECTION은 다시 실행되지 않는다. 오른쪽 실행 횟수가 그대로인 것을 확인해 보자.',
+ tip:s=>'다른 항공사로 다시 조회하려면 한 번 더 [뒤로]를 눌러 선택 화면으로 가야 한다.',
+ enter:s=>{s.mode='list';s.lsind=0;s.pick=-1;s.fcode='';},nx:s=>'wait_list',hl:s=>({}),mid:'리스트 복원',prog:'실행 중',gui:'리스트 표시',pr:'run',gr:''},
+end:{col:'',t:'프로그램 종료',
+ x:s=>'선택 화면에서 [뒤로]를 눌러 프로그램이 끝났다. 한 번의 실행에서 INITIALIZATION은 1번, AT SELECTION-SCREEN OUTPUT은 선택 화면이 뜬 횟수만큼, START-OF-SELECTION부터 END-OF-SELECTION까지는 [실행]이 통과한 횟수만큼 실행됐다. 오른쪽 실행 횟수 표와 비교해 보자.',
+ tip:s=>'[처음부터]를 눌러 빈칸으로 실행, 다른 항공사(LH), 존재하지 않는 코드(ZZ)도 해 보자.',
+ enter:s=>{s.mode='none';},nx:s=>null,hl:s=>({}),mid:'프로그램 종료',prog:'종료',gui:'닫힘',pr:'',gr:''}
+};
+const g=(f,s)=>typeof f==='function'?f(s):f;
+
+let hist=[],cur=null,auto=null;
+function fresh(){const s={id:'start'};S.start.enter(s);return s;}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function advance(){
+  const nid=S[cur.id].nx(cur);if(!nid)return;
+  const base=Object.assign({},cur);delete base.prev;const s=clone(base);s.id=nid;S[nid].enter(s);
+  hist.push(cur);s.prev=cur;cur=s;render(true);
+}
+function back(){if(!hist.length)return;cur=hist.pop();render(false);}
+function reset(){stopAuto();hist=[];cur=fresh();render(false);}
+
+function renderPhases(){
+  const p=PHMAP[cur.id],c=S[cur.id].col;
+  $('phases').innerHTML=PH.map((x,i)=>`<div class="ph ${i===p?'on '+c:''}"><b>${x[0]}</b>${x[1]}</div>`).join('<span class="arr">▶</span>');
+}
+function renderStrip(){
+  const d=S[cur.id];const fo=d.flow?d.flow(cur):null;
+  const L=`<div class="zone"><b>ABAP 프로그램</b><span class="badge ${d.pr||''}">${d.prog}</span></div>`;
+  const R=`<div class="zone"><b>화면 (SAP GUI)</b><span class="badge ${d.gr||''}">${d.gui}</span></div>`;
+  let mid;
+  if(fo){
+    const pai=fo.dir==='sc2pv';
+    const chips=fo.items.map(it=>`<span class="chip ${pai?'pai r2l':'l2r'}"><b class="mono">${it[0]}</b> ${esc(show(it[1]))}</span>`).join('');
+    mid=`<div class="dirlabel">${pai?'◀ 화면 필드 → 프로그램 변수':'프로그램 변수 → 화면 필드 ▶'}</div><div class="flowrow">${chips}</div>`;
+  }else mid=`<div>${d.mid}</div>`;
+  $('strip').innerHTML=L+`<div class="mid">${mid}</div>`+R;
+}
+function listHtml(buf,live,pick,dim){
+  if(!buf.length)return `<div class="list ${dim?'dim':''}"><div class="empty">(비어 있음)</div></div>`;
+  return `<div class="list ${dim?'dim':''}">`+buf.map(b=>{
+    if(b.k==='hdr')return `<div class="lr h">${b.c.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`;
+    if(b.k==='uline')return '<div class="ul"></div>';
+    if(b.k==='row')return `<div class="lr r ${live?'live':''} ${pick===b.i?'pick':''}" data-i="${b.i}">${b.c.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`;
+    return `<div class="lr s"><span>조회 건수:</span><span>${b.n}</span></div>`;
+  }).join('')+'</div>';
+}
+function renderWin(){
+  const w=$('win'),m=cur.mode,id=cur.id;
+  w.classList.toggle('hidden',m==='none');
+  $('veil').innerHTML=id==='end'?'프로그램이 종료되었다':'아직 화면이 나타나지 않았다<br>(ABAP 쪽에서 준비 중)';
+  const pressed=(f)=>cur.fcode===f&&!['wait_sel','wait_list','wait_detail'].includes(id)?'pressed':'';
+  if(m==='sel'){
+    const live=id==='wait_sel';
+    $('wtitle').textContent='ZEXA1_EVENT · 선택 화면';
+    $('wbody').innerHTML=`<div class="row"><div>항공사<small>PA_CAR</small></div><input class="fld ${live?'in':'out'} ${cur.hl?'int':''}" id="inCar" maxlength="3" ${live?'':'readonly'} value="${esc(cur.scr.car||'')}" placeholder="예: AA"></div>
+    <div class="btns"><button class="btn ${live?'live':''} ${pressed('ONLI')}" data-f="ONLI">실행<small>F8 · ONLI</small></button><button class="btn ${live?'live':''} ${pressed('BACK')}" data-f="BACK">뒤로<small>F3 · BACK</small></button></div>
+    <div class="status ${cur.msg?'err':''}">${cur.msg?'✖ '+esc(cur.msg):'&nbsp;'}</div>`;
+    const inp=$('inCar');if(inp&&live)inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase();cur.scr.car=inp.value;});
+  }else if(m==='buffer'){
+    $('wtitle').textContent='(화면 없음) · 리스트 버퍼';
+    $('wbody').innerHTML=`<div class="bufnote">아직 화면에 나오지 않는다. WRITE한 내용은 메모리의 리스트 버퍼에 쌓이는 중이다.</div>`+listHtml(cur.buf,false,-1,true);
+  }else if(m==='list'){
+    const live=id==='wait_list';
+    $('wtitle').textContent='ZEXA1_EVENT · 리스트 (SY-LSIND = 0)';
+    $('wbody').innerHTML=listHtml(cur.buf,live,cur.pick,false)+`<div class="btns"><button class="btn ${live?'live':''} ${pressed('BACK')}" data-f="BACK">뒤로<small>F3 · BACK</small></button></div>`+(live&&cur.gt.length?'<div class="note2">행을 클릭하면 더블클릭한 것으로 처리한다.</div>':'');
+  }else if(m==='detail'){
+    const live=id==='wait_detail';
+    $('wtitle').textContent='ZEXA1_EVENT · 상세 리스트 (SY-LSIND = 1)';
+    $('wbody').innerHTML=`<div class="list"><div class="lr s"><span>선택한 연결:</span><span>${esc(cur.detail[0]||'')}</span></div></div><div class="btns"><button class="btn ${live?'live':''} ${pressed('BACK')}" data-f="BACK">뒤로<small>F3 · BACK</small></button></div>`;
+  }else{$('wtitle').textContent='(화면 없음)';$('wbody').innerHTML='';}
+  document.querySelectorAll('.btn.live').forEach(b=>b.addEventListener('click',()=>{cur.fcode=b.dataset.f;stopAuto();advance();}));
+  document.querySelectorAll('.lr.r.live').forEach(r=>r.addEventListener('click',()=>{cur.fcode='PICK';cur.sel=+r.dataset.i;stopAuto();advance();}));
+}
+function renderCode(){
+  const hl=S[cur.id].hl(cur);
+  $('code').innerHTML=FLAT.map(l=>{
+    const on=hl[l.k]==='all'||(Array.isArray(hl[l.k])&&hl[l.k].includes(l.i));
+    const bk=l.i===0&&l.k!=='decl'?'bk':'';
+    return `<span class="l ${bk} ${on?'hl':''}">${esc(l.t)||' '}</span>`;
+  }).join('');
+  const pre=$('code'),f=pre.querySelector('.hl');
+  pre.scrollTop=f?Math.max(0,f.offsetTop-pre.clientHeight/3):0;
+}
+const vals=s=>({car:s.vars.car,cnt:String(s.vars.cnt),hide:s.vars.hide,gt:s.counts.sos>0?s.gt.length+'건':'',lsind:String(s.lsind)});
+function renderVars(anim){
+  const v=vals(cur),p=cur.prev?vals(cur.prev):v;
+  const rows=[['PA_CAR','car'],['GV_CNT','cnt'],['GS_SPFLI-CONNID','hide'],['GT_SPFLI','gt'],['SY-LSIND','lsind']];
+  $('vars').innerHTML='<tr><th>변수</th><th>값</th></tr>'+rows.map(r=>`<tr class="${anim&&v[r[1]]!==p[r[1]]?'flash':''}"><td class="mono">${r[0]}</td><td class="v ${v[r[1]]===''?'e':''}">${esc(show(v[r[1]]))}</td></tr>`).join('');
+  const pc=cur.prev?cur.prev.counts:cur.counts;
+  $('counts').innerHTML='<tr><th>블록</th><th>횟수</th></tr>'+CNT.map(r=>`<tr class="${anim&&cur.counts[r[0]]!==pc[r[0]]?'flash':''}"><td class="mono" style="font-size:12px">${r[1]}</td><td class="v">${cur.counts[r[0]]}회</td></tr>`).join('');
+  const hc=$('hidecard');
+  if(cur.hideArea.length){hc.style.display='';$('hidet').innerHTML='<tr><th>리스트 줄</th><th>HIDE한 CONNID</th></tr>'+cur.hideArea.map((c,i)=>`<tr><td>${i+1}번째 행</td><td class="v">${esc(c)}</td></tr>`).join('');}
+  else hc.style.display='none';
+}
+function renderStory(){
+  const d=S[cur.id];const p=PHMAP[cur.id];
+  $('sno').innerHTML=`<span class="no ${d.col}">${p===-1?'시작':p===-2?'종료':PH[p][0]}</span>`;
+  $('stitle').textContent=g(d.t,cur);$('stext').textContent=g(d.x,cur);$('stip').innerHTML='<b>포인트</b> '+esc(g(d.tip,cur));
+  $('scnt').textContent=`진행한 단계 ${hist.length+1}`;
+  $('pbar').style.width=Math.min(100,(ORDER.indexOf(cur.id)+1)/ORDER.length*100)+'%';
+  $('bNext').disabled=!d.nx(cur);$('bPrev').disabled=!hist.length;
+  const lab={wait_sel:'다음 ▶ (실행 누르기)',wait_list:cur.gt.length?'다음 ▶ (첫 행 더블클릭)':'다음 ▶ (뒤로 누르기)',wait_detail:'다음 ▶ (뒤로 누르기)'}[cur.id];
+  $('bNext').textContent=lab||'다음 ▶';
+}
+function render(anim){renderPhases();renderStrip();renderWin();renderCode();renderVars(anim);renderStory();}
+
+function stopAuto(){if(auto){clearInterval(auto);auto=null;$('bAuto').classList.remove('on');$('bAuto').textContent='자동 재생';}}
+$('bNext').onclick=()=>{stopAuto();advance();};
+$('bPrev').onclick=()=>{stopAuto();back();};
+$('bReset').onclick=reset;
+$('bAuto').onclick=()=>{
+  if(auto){stopAuto();return;}
+  $('bAuto').classList.add('on');$('bAuto').textContent='정지';
+  auto=setInterval(()=>{
+    if(!S[cur.id].nx(cur)){stopAuto();return;}
+    if(cur.id==='wait_sel'){if(cur.counts.sos>0)cur.fcode='BACK';else if(!cur.scr.car)cur.scr.car='AA';}
+    if(cur.id==='wait_list'&&cur.counts.als>0)cur.fcode='BACK';
+    advance();
+  },3200);
+};
+document.addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'){stopAuto();advance();}
+  if(e.key==='ArrowLeft'){stopAuto();back();}
+});
+reset();
+</script>
+</body>
+</html>
