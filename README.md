@@ -8,4 +8,4 @@ SAP 공부 자료 모음. GitHub Pages로 공개한다.
 - algorithm/: ABAP 알고리즘 연습 10문제
 - select/: ABAP SELECT 연습 6문제 (SELECT SINGLE, INTO TABLE, LOOP)
 - checkpoint/: ABAP 체크포인트 연습 7문제 (타입 선언, LIKE, DO/WHILE/CASE, 구조체, SELECT SINGLE, 배열 페치, SELECT-OPTIONS)
-- guide/: ABAP 실습과제 HW-3A 가이드라인 (docx) - 문법·이름 구분, Selection Screen, DELETE, OK_CODE, SELECT 구상
+- guide/: ABAP 실습과제 HW-3A 자료 (docx) - HW-3A_assignment_with_hints.docx(과제 원문에 힌트 박스 + 뒤쪽 부록), HW-3A_guideline.docx(가이드 단독본)
