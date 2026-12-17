@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인터널 테이블 편집: 추가, 수정, 삭제, 정렬</title>
+<meta name="claude:search" content="ABAP 인터널 테이블의 행을 추가, 수정, 삭제, 정렬하는 대표 문장을 익히는 학습 페이지. 탭마다 문장 2개와 브라우저 실습기가 있고, 마지막 탭에서 SFLIGHT 데이터로 6문제를 풀고 채점한다. 코드 편집기와 단계별 실행 표가 나란히 있는 연습장 형태.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-serif@5/400-italic.css">
+<style>
+:root{
+  --paper:#eef1f4;--sheet:#fff;--ink:#17212b;--ink2:#4b5866;--ink3:#7d8896;
+  --rule:#d4dae1;--rule2:#c3cbd4;--line2:#e9edf1;--soft:#f5f7f9;
+  --kw:#1c4fa6;--sapc:#1f7a35;--my-bg:#fde7cc;--my-ink:#8a4100;--kw-soft:#e6eefa;--lit:#4b5866;--num:#9a4f00;--cmt:#8a96a3;--fsc:#7a3f9e;--syc:#0f6f78;
+  --add:#e0f3e4;--add-ink:#1c6e33;--mod:#fff1c4;--mod-ink:#7a5800;--del:#fbe4e3;--del-ink:#ad2a22;--focus:#e4edfb;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono","D2Coding",Consolas,Menlo,monospace;
+  --serif:"IBM Plex Serif",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 var(--sans);word-break:keep-all;overflow-wrap:break-word}
+code,pre,textarea{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--kw);outline-offset:2px}
+.top{background:var(--sheet);border-bottom:1px solid var(--rule)}
+.top-in{max-width:1440px;margin:0 auto;padding:30px 28px 0}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}
+.top-in>p{margin:0 0 22px;max-width:74ch;color:var(--ink2)}
+.terms{margin:0 0 22px;border:1px solid var(--rule);background:var(--soft)}
+.terms summary{cursor:pointer;padding:9px 14px;font-weight:600;font-size:14px;color:var(--ink2)}
+.terms summary:hover{color:var(--kw)}
+.terms dl{margin:0;padding:4px 14px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 22px}
+.terms dt{font-weight:600;font-size:14px}
+.terms dt code{font-size:12.5px;font-weight:400;color:var(--ink2);margin-left:2px}
+.terms dt>code:first-child{font-weight:600;color:var(--ink);font-size:13.5px;margin-left:0}
+.terms dd{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.howto{margin:-4px 0 12px;font-size:13px;color:var(--ink2)}
+.howto .t-kw{font-family:var(--mono)}
+.howto .ph{font-size:14px}
+.pg-guide{margin:0;padding:10px 18px;border-bottom:1px solid var(--rule);background:var(--soft);font-size:13.5px;color:var(--ink2)}
+.pg-guide b{color:var(--ink);font-weight:600}
+.legend .lk::before{background:none;border:0;border-bottom:2px solid var(--kw);height:9px}
+.sy em{font-style:normal;font-family:var(--sans);font-size:12px;color:var(--ink2)}
+.log li.head{display:grid;grid-template-columns:34px 30px minmax(0,1fr);gap:8px;padding:3px 10px;font-size:12px;color:var(--ink3);background:#f1f4f7;border-bottom:1px solid var(--rule);position:sticky;top:0}
+.log li.head span:not(:last-child){text-align:right}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:0 -4px}
+.tab{appearance:none;border:0;background:none;padding:10px 14px 9px;border-bottom:3px solid transparent;display:flex;align-items:baseline;gap:8px;cursor:pointer;color:var(--ink2);font:inherit;white-space:nowrap}
+.tab .tn{font:600 13px var(--mono);color:var(--ink3)}
+.tab .tl{font-weight:600;font-size:16px}
+.tab .tk{font:12px var(--mono);color:var(--ink3)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--kw)}
+.tab[aria-selected=true] .tn{color:var(--kw)}
+main{max-width:1440px;margin:0 auto;padding:30px 28px 40px}
+.intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;margin-bottom:34px}
+h2{font-size:26px;line-height:1.3;margin:0 0 10px;font-weight:600}
+.lead{margin:0 0 22px;color:var(--ink2);max-width:62ch;font-size:16px}
+.rep{margin:0 0 22px;padding:20px 22px 18px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--kw)}
+.rep figcaption{font-size:13px;color:var(--ink2);margin-bottom:8px;font-weight:600}
+.rep-code{display:block;font-size:23px;line-height:1.45;white-space:pre-wrap}
+.rep p{margin:12px 0 0;color:var(--ink2)}
+.ph{font-family:var(--serif);font-style:italic;color:var(--ink);font-weight:400}
+.notes{margin:0;padding:0 0 0 18px;color:var(--ink2);font-size:14px}
+.notes li{margin:0 0 6px}
+.notes code,.syn p code,.foot code{font-size:.92em;background:var(--soft);padding:0 4px;border:1px solid var(--line2)}
+.intro-list h3{font-size:15px;margin:2px 0 10px;color:var(--ink2);font-weight:600}
+.syn{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.syn li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:13px 6px 13px 16px;border-bottom:1px solid var(--rule);position:relative}
+.syn li>code{font-size:14.5px;line-height:1.5;white-space:pre-wrap}
+.syn li>p{margin:0;color:var(--ink2);font-size:14px;grid-column:1}
+.syn li>.btn{grid-column:2;grid-row:1/span 2;align-self:center}
+.syn .tag{display:inline-block;margin-left:8px;font:12px var(--sans);color:var(--kw);border:1px solid #bfd0ec;padding:0 6px;vertical-align:2px}
+.syn li.is-active{background:var(--kw-soft)}
+.syn li.is-active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kw)}
+.t-kw{color:var(--kw);font-weight:700}
+.t-lit{color:var(--lit)}
+.t-num{color:var(--num)}
+.t-cmt{color:var(--cmt);font-style:italic}
+.t-fs{color:var(--fsc)}
+.t-sy{color:var(--syc)}
+.btn{appearance:none;font:inherit;font-size:14px;line-height:1.4;padding:6px 12px;border:1px solid var(--rule2);background:var(--sheet);color:var(--ink);border-radius:3px;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--kw);color:var(--kw)}
+.btn.primary{background:var(--kw);border-color:var(--kw);color:#fff}
+.btn.primary:hover:not(:disabled){background:#163f86;color:#fff}
+.btn.small{font-size:13px;padding:4px 10px}
+.btn:disabled{opacity:.4;cursor:default}
+.pg{background:var(--sheet);border:1px solid var(--rule);scroll-margin-top:12px}
+.pg-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--rule)}
+.pg-title{display:flex;align-items:baseline;gap:14px;min-width:0}
+.pg-title h3{margin:0;font-size:17px;font-weight:600}
+.pg-ex{margin:0;color:var(--ink2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-ex code{font-size:13px}
+.pg-actions{display:flex;gap:8px;flex-shrink:0}
+.pg-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.pg-left{padding:16px 18px;border-right:1px solid var(--rule);min-width:0}
+.pg-right{padding:16px 18px;min-width:0}
+.editor{display:grid;grid-template-columns:44px minmax(0,1fr);height:520px;border:1px solid var(--rule);background:#fbfcfd;font:12.5px/20px var(--mono);overflow:hidden}
+.gutter{overflow:hidden;background:#eef1f4;border-right:1px solid var(--rule);color:var(--ink3);text-align:right;user-select:none}
+.gutter-inner{padding:10px 0;will-change:transform}
+.gutter-inner div{height:20px;padding-right:8px}
+.gutter-inner div.cur{color:var(--kw);font-weight:600;background:var(--kw-soft)}
+.gutter-inner div.bad{color:var(--del-ink);font-weight:600;background:var(--del)}
+.code{position:relative;overflow:hidden}
+.code pre{position:absolute;top:0;left:0;margin:0;padding:10px 0;min-width:100%;white-space:pre;pointer-events:none;font:inherit;color:var(--ink);will-change:transform}
+.code .ln{display:block;height:20px;padding:0 14px 0 12px}
+.code .ln.cur{background:var(--kw-soft);box-shadow:inset 3px 0 0 var(--kw)}
+.code .ln.bad{background:var(--del);box-shadow:inset 3px 0 0 var(--del-ink)}
+.code textarea{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:10px 14px 10px 12px;border:0;resize:none;outline:none;background:transparent;color:transparent;caret-color:var(--ink);font:inherit;white-space:pre;overflow:auto;tab-size:2;overflow-wrap:normal}
+.code textarea::selection{background:rgba(28,79,166,.22);color:transparent}
+.editor:focus-within{border-color:var(--kw)}
+.hint{margin:8px 0 0;font-size:13px;color:var(--ink3)}
+.hint kbd{font:12px var(--mono);border:1px solid var(--rule2);border-bottom-width:2px;padding:0 4px;background:var(--sheet)}
+.err{margin:12px 0 0;padding:10px 12px;border:1px solid #e3aaa6;background:var(--del);color:var(--del-ink);font-size:14px}
+.err b{margin-right:6px}
+.log-wrap h4,.state h5{margin:18px 0 6px;font-size:13px;color:var(--ink2);font-weight:600}
+.log{position:relative;list-style:none;margin:0;padding:0;max-height:230px;overflow:auto;border:1px solid var(--rule)}
+.log button{appearance:none;border:0;border-bottom:1px solid var(--line2);background:none;width:100%;display:grid;grid-template-columns:34px 30px minmax(0,1fr);gap:8px;padding:3px 10px;text-align:left;cursor:pointer;font:12.5px/1.55 var(--mono);color:var(--ink)}
+.log .n,.log .l{color:var(--ink3);text-align:right}
+.log .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log button:hover{background:var(--soft)}
+.log button.cur{background:var(--focus);box-shadow:inset 3px 0 0 var(--kw)}
+.log button.e{color:var(--del-ink)}
+.nav{display:flex;align-items:center;gap:6px}
+.nav input[type=range]{flex:1;min-width:60px;accent-color:var(--kw)}
+.nav .pos{font:13px var(--mono);color:var(--ink2);min-width:72px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:12.5px;color:var(--ink2)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid}
+.legend .la::before{background:var(--add);border-color:#9fd0aa}
+.legend .lm::before{background:var(--mod);border-color:#e5cc78}
+.legend .ld::before{background:var(--del);border-color:#e6aaa6}
+.legend .lf::before{background:var(--focus);border-color:var(--kw)}
+.stepinfo{margin:14px 0 16px;padding:12px 14px;background:var(--soft);border:1px solid var(--rule)}
+.stepinfo.is-err{background:var(--del);border-color:#e3aaa6}
+.si-top{font-size:12.5px;color:var(--ink3)}
+.si-stmt{margin:3px 0 6px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}
+.si-desc{margin:0;font-size:14.5px}
+.is-err .si-desc{color:var(--del-ink)}
+.si-chg{margin:8px 0 0;padding:8px 0 0;list-style:none;font:12.5px/1.65 var(--mono);color:var(--ink2);border-top:1px solid var(--rule)}
+.si-chg li{padding-left:16px;position:relative}
+.si-chg li::before{content:"·";position:absolute;left:4px}
+.si-chg li.a::before{content:"+";color:var(--add-ink);font-weight:600}
+.si-chg li.m::before{content:"~";color:var(--mod-ink);font-weight:600}
+.si-chg li.d::before{content:"−";color:var(--del-ink);font-weight:600}
+.sy-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.sy{display:inline-flex;gap:8px;align-items:baseline;padding:2px 10px;border:1px solid var(--rule);font:13px var(--mono)}
+.sy span{color:var(--ink3)}
+.sy.chg{background:var(--mod);border-color:#e5cc78}
+.types{font-size:13px}
+.ty{display:flex;gap:10px;padding:1px 0;flex-wrap:wrap}
+.ty code{font-weight:600}
+.ty em{font-style:normal;color:var(--ink3);font-family:var(--mono);font-size:12.5px}
+.var{margin:16px 0 0}
+.var-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:6px}
+.vname{font-weight:600;font-size:14.5px}
+.vtype,.vcount{font-size:12.5px;color:var(--ink2)}
+.vkey{font:12.5px var(--mono);color:var(--ink2)}
+.vmem{font-size:12px;padding:0 6px;border:1px solid var(--rule2);color:var(--ink2)}
+.vnew{font-size:12px;color:var(--kw);font-weight:600}
+.gridwrap{overflow-x:auto;border:1px solid var(--rule)}
+.grid{border-collapse:collapse;width:100%;font:13px/1.5 var(--mono)}
+.grid th{background:#f1f4f7;text-align:left;font-weight:600;padding:5px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:bottom}
+.grid th small{display:block;font-weight:400;color:var(--ink3);font-size:11.5px}
+.grid th.k{box-shadow:inset 0 -2px 0 var(--kw)}
+.grid td{padding:5px 10px;border-top:1px solid var(--line2);white-space:nowrap}
+.grid tr:first-child td{border-top:0}
+.grid .ix{width:58px;color:var(--ink3);text-align:right}
+.grid .st{font:12px/1.5 var(--sans);color:var(--ink2);width:1%}
+.mk{display:inline-block;width:14px;text-align:left;font-weight:600}
+.r-add td{background:var(--add)}
+.r-add .mk{color:var(--add-ink)}
+.r-mod .mk{color:var(--mod-ink)}
+.c-mod{background:var(--mod)}
+.c-mod s{color:var(--mod-ink);margin-right:7px;font-size:12px}
+.r-del td{background:var(--del);color:var(--del-ink);text-decoration:line-through}
+.r-del .st,.r-del .ix{text-decoration:none}
+.r-focus .ix{box-shadow:inset 3px 0 0 var(--kw);color:var(--kw);font-weight:600}
+.r-focus:not(.r-add) td:not(.c-mod){background:var(--focus)}
+.r-empty td{color:var(--ink3);text-align:center;font-family:var(--sans);font-size:13px;padding:10px}
+.nil{color:var(--ink3);font:11.5px var(--sans)}
+.hdr{display:flex;margin-bottom:6px}
+.hdr>span{display:flex;align-items:center;font-size:12px;color:var(--ink2);padding:0 10px;border:1px solid var(--rule);border-right:0;background:#f1f4f7;white-space:nowrap}
+.hdr .gridwrap{flex:1}
+.elems .grid td:first-child{font-weight:600}
+.fslist{margin:0;padding:0;list-style:none;font:13px/1.7 var(--mono)}
+.fslist li.chg{background:var(--mod)}
+.fslist span{color:var(--ink2);font-family:var(--sans);font-size:13px}
+.out pre{margin:0;padding:10px 12px;border:1px solid var(--rule);background:#fbfcfd;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.empty-state{margin:16px 0 0;color:var(--ink3);font-size:14px}
+.foot{max-width:1440px;margin:0 auto;padding:0 28px 40px;color:var(--ink3);font-size:13px}
+.foot p{max-width:96ch;margin:0 0 6px}
+@media (max-width:1150px){.terms dl{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{grid-template-columns:1fr;gap:28px}.pg-grid{grid-template-columns:1fr}.pg-left{border-right:0;border-bottom:1px solid var(--rule)}}
+@media (max-width:640px){.terms dl{grid-template-columns:1fr}main,.top-in,.foot{padding-left:16px;padding-right:16px}.rep-code{font-size:18px}.editor{height:400px}.syn li{grid-template-columns:1fr}.syn li>.btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}.pg-bar{flex-wrap:wrap}.tab .tk{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.t-sap{color:var(--sapc)}
+.t-my{background:var(--my-bg);color:var(--my-ink)}
+.ph{background:var(--my-bg)}
+.quiz{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;margin-bottom:34px}
+.qlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.qlist button{appearance:none;width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto 20px;align-items:center;gap:10px;padding:12px 10px;border:0;border-bottom:1px solid var(--rule);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.qlist button:hover{background:var(--soft)}
+.qlist button.is-active{background:var(--focus);box-shadow:inset 4px 0 0 var(--kw)}
+.qn{font:600 13px var(--mono);color:var(--ink3)}
+.qt{font-weight:600}
+.qa{font-size:12px;color:var(--ink2);border:1px solid var(--rule2);padding:0 6px;background:var(--sheet)}
+.qok::after{content:'';display:inline-block;width:8px;height:8px}
+.is-done .qok::after{content:'✓';color:var(--add-ink);font-weight:600;width:auto;height:auto}
+.quiz-card{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--kw);padding:20px 22px}
+.qhead{margin:0 0 4px;font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.quiz-card h3{margin:0 0 8px;font-size:21px}
+.qtask{margin:0 0 16px;font-size:15.5px}
+.quiz-card h4{margin:0 0 6px;font-size:13px;color:var(--ink2);font-weight:600}
+.grid.exp{margin-bottom:14px}
+.qd{margin:0 0 10px;border:1px solid var(--rule);background:var(--soft)}
+.qd summary{cursor:pointer;padding:8px 12px;font-size:14px;font-weight:600;color:var(--ink2)}
+.qd ol{margin:0;padding:2px 14px 12px 34px;font-size:14px}
+.qd li{margin:4px 0}
+.qans{margin:0;padding:10px 14px 12px;font:13px/1.6 var(--mono);white-space:pre;overflow-x:auto;background:var(--sheet);border-top:1px solid var(--rule)}
+.qact{display:flex;gap:8px;margin:14px 0 0}
+.qres{margin-top:12px;padding:10px 14px;font-size:14px;line-height:1.7}
+.qres.ok{background:var(--add);color:var(--add-ink)}
+.qres.no{background:var(--del);color:var(--del-ink)}
+.qres code{font-size:13px}
+@media (max-width:900px){.quiz{grid-template-columns:minmax(0,1fr);gap:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <h1>인터널 테이블 편집: 추가, 수정, 삭제, 정렬</h1>
+    <p>인터널 테이블의 행을 추가, 수정, 삭제, 정렬하는 대표 문장을 영역마다 2개씩 익히고, 마지막 <b>문제</b> 탭에서 실제로 써 본다. 각 탭 아래 실습기에서 코드를 고쳐 실행하면, 문장 하나마다 어떤 행이 바뀌는지 볼 수 있다.</p>
+    <details class="terms" open>
+      <summary>먼저 알아 둘 용어</summary>
+      <dl>
+        <div><dt>인터널 테이블 <code>itab</code></dt><dd>프로그램이 실행되는 동안만 메모리에 있는 표. 같은 구조의 행을 여러 개 담고, 프로그램이 끝나면 사라진다. DB 테이블과는 다르다.</dd></div>
+        <div><dt>WA <code>work area</code></dt><dd>행 하나를 담는 구조체 변수. 테이블에 넣을 값을 준비하거나, 테이블에서 읽은 행을 담는 그릇이다. 예제의 gs_flight.</dd></div>
+        <div><dt>구조 타입 <code>TYPES</code></dt><dd>어떤 필드가 있는지 정한 설계도. 값은 없고, DATA로 테이블이나 WA를 만들 때 쓴다. 예제의 ty_flight.</dd></div>
+        <div><dt>행 번호 <code>INDEX</code></dt><dd>위에서부터 몇 번째 행인지. 1부터 센다.</dd></div>
+        <div><dt><code>sy-subrc</code></dt><dd>방금 실행한 문장의 결과 코드. 0이면 성공, 4면 대상 행을 못 찾았거나 처리하지 못했다는 뜻.</dd></div>
+        <div><dt><code>sy-tabix</code></dt><dd>방금 다룬 행의 번호. LOOP 안에서는 지금 돌고 있는 행의 번호다.</dd></div>
+        <div><dt>필드심볼 <code>&lt;fs&gt;</code></dt><dd>값을 복사하지 않고 행을 직접 가리키는 이름표. &lt;fs&gt;의 필드를 바꾸면 테이블의 행이 바로 바뀐다.</dd></div>
+        <div><dt>오름차순, 내림차순</dt><dd>오름차순(ASCENDING)은 작은 값이 위, 내림차순(DESCENDING)은 큰 값이 위로 오는 정렬이다.</dd></div>
+      </dl>
+    </details>
+    <nav class="tabs" role="tablist" aria-label="문법 페이지"></nav>
+  </div>
+</header>
+<main id="pages"></main>
+<footer class="foot">
+  <p>실습기는 공부용으로 ABAP 문법 일부를 브라우저에서 흉내 낸다. SAP에서 직접 돌려본 건 아니고, <a href="https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/index.htm">ABAP 키워드 문서</a> 기준으로 동작을 맞췄다. 지원하는 문장: <code>TYPES</code> <code>DATA</code> <code>FIELD-SYMBOLS</code> 대입(<code>=</code>) <code>APPEND</code> <code>INSERT</code> <code>MODIFY</code> <code>DELETE</code> <code>READ TABLE</code> <code>LOOP AT</code> <code>SORT</code> <code>CLEAR</code> <code>IF</code> <code>DO</code> <code>WRITE</code> 등. DB 테이블 문법(<code>SELECT</code>, <code>UPDATE</code>)은 지원하지 않는다.</p>
+  <p>실제 SAP 시스템과 다를 수 있는 부분: STABLE 없는 SORT에서 값이 같은 행끼리의 순서(실제로는 보장되지 않음), WRITE 출력 간격.</p>
+</footer>
+<script>
+const MAX_STEPS=3000;
+class AErr extends Error{constructor(m,line,kind){super(m);this.line=line;this.kind=kind||'runtime'}}
+class LoopExit{}
+class LoopCont{}
+class StopProg{}
+
+const KW=new Set('TYPES DATA BEGIN OF END TYPE LIKE TABLE STANDARD SORTED HASHED WITH KEY DEFAULT EMPTY UNIQUE NON-UNIQUE HEADER LINE LENGTH DECIMALS VALUE FIELD-SYMBOLS APPEND INSERT COLLECT MODIFY DELETE READ LOOP AT ENDLOOP SORT CLEAR REFRESH FREE INTO TO FROM INDEX WHERE TRANSPORTING ASSIGNING INITIAL LINES ADJACENT DUPLICATES COMPARING ALL FIELDS BY ASCENDING DESCENDING STABLE AS TEXT BINARY SEARCH NO IF ELSEIF ELSE ENDIF DO ENDDO TIMES EXIT CONTINUE CHECK WRITE ULINE SKIP AND OR NOT IS ASSIGNED EQ NE LT GT LE GE BETWEEN ASSIGN UNASSIGN MOVE REPORT SIZE DIV MOD'.split(' '));
+const RESERVED=new Set('INTO TO FROM INDEX WHERE TRANSPORTING ASSIGNING WITH KEY AND OR NOT IS BY ASCENDING DESCENDING COMPARING BINARY TIMES STABLE BETWEEN'.split(' '));
+const CMPOP={'=':'=','EQ':'=','<>':'<>','NE':'<>','><':'<>','<':'<','LT':'<','>':'>','GT':'>','<=':'<=','=<':'<=','LE':'<=','>=':'>=','=>':'>=','GE':'>='};
+const CHARLIKE=['c','n','d','t','string'];
+const NUMK=['i','p','num'];
+
+function lex(src){
+  const toks=[];const n=src.length;let i=0,line=1,ls=0,sp=true;
+  while(i<n){
+    const ch=src[i];
+    if(ch==='\n'){line++;i++;ls=i;sp=true;continue}
+    if(ch===' '||ch==='\t'||ch==='\r'){i++;sp=true;continue}
+    if((ch==='*'&&i===ls)||ch==='"'){while(i<n&&src[i]!=='\n')i++;continue}
+    if(ch==="'"||ch==='`'){
+      let j=i+1,s='';
+      for(;;){
+        if(j>=n||src[j]==='\n')throw new AErr(`따옴표가 닫히지 않았어. 문자열 끝에 ${ch} 를 붙여줘`,line,'syntax');
+        if(src[j]===ch){if(src[j+1]===ch){s+=ch;j+=2;continue}break}
+        s+=src[j++];
+      }
+      toks.push({t:ch==="'"?'lit':'str',v:s,line,sp});i=j+1;sp=false;continue;
+    }
+    if('.,:()'.includes(ch)){toks.push({t:'p',v:ch,line,sp});i++;sp=false;continue}
+    let j=i;
+    while(j<n&&!/[\s.,:'"`()]/.test(src[j]))j++;
+    const w=src.slice(i,j);
+    if(/^-?\d+$/.test(w)&&src[j]==='.'&&/\d/.test(src[j+1]||''))throw new AErr(`소수는 따옴표로 감싸서 써야 해. 예: '${w}.${src.slice(j+1).match(/^\d+/)[0]}'`,line,'syntax');
+    toks.push({t:'w',v:w,u:w.toUpperCase(),line,sp});i=j;sp=false;
+  }
+  return toks;
+}
+function splitStatements(toks){
+  const out=[];let cur=[];
+  for(const t of toks){
+    if(t.t==='p'&&t.v==='.'){if(cur.length)out.push(...expandChain(cur));cur=[]}
+    else cur.push(t);
+  }
+  if(cur.length)throw new AErr('문장 끝에 마침표(.)가 없어',cur[cur.length-1].line,'syntax');
+  return out;
+}
+function expandChain(ts){
+  const ci=ts.findIndex(t=>t.t==='p'&&t.v===':');
+  if(ci<0){const c=ts.find(t=>t.t==='p'&&t.v===',');if(c)throw new AErr('콤마(,)는 콜론(:)을 쓴 체인 문장에서만 쓸 수 있어. 예: DATA: a TYPE i, b TYPE i.',c.line,'syntax');return[{toks:ts,line:ts[0].line}]}
+  const prefix=ts.slice(0,ci),rest=ts.slice(ci+1);
+  const c2=rest.find(t=>t.t==='p'&&t.v===':');if(c2)throw new AErr('콜론(:)은 한 문장에 한 번만 쓸 수 있어',c2.line,'syntax');
+  const parts=[];let p=[],depth=0;
+  for(const t of rest){
+    if(t.t==='p'&&t.v==='(')depth++;
+    if(t.t==='p'&&t.v===')')depth--;
+    if(t.t==='p'&&t.v===','&&depth===0){parts.push(p);p=[]}else p.push(t);
+  }
+  parts.push(p);
+  return parts.map(pp=>{
+    if(!pp.length)throw new AErr('콤마(,) 사이나 끝이 비어 있어',(prefix[0]||ts[0]).line,'syntax');
+    return{toks:prefix.concat(pp),line:pp[0].line};
+  });
+}
+function tokText(t){return t.t==='lit'?"'"+t.v.replace(/'/g,"''")+"'":t.t==='str'?'`'+t.v+'`':t.v}
+function stmtText(ts){
+  let s='';
+  ts.forEach((t,i)=>{const x=tokText(t);if(i===0)s=x;else if(t.t==='p'&&t.v==='('&&!t.sp)s+=x;else s+=' '+x});
+  return s+'.';
+}
+
+class Cur{
+  constructor(ts,line){this.t=ts;this.i=0;this.line=line}
+  get done(){return this.i>=this.t.length}
+  peek(o=0){return this.t[this.i+o]}
+  peekU(o=0){const x=this.t[this.i+o];return x&&x.t==='w'?x.u:null}
+  next(){if(this.done)this.fail('문장이 중간에 끝났어. 빠진 부분이 없는지 확인해줘');return this.t[this.i++]}
+  isK(...k){return k.includes(this.peekU())}
+  takeK(k){if(this.peekU()===k){this.i++;return true}return false}
+  takeSeq(...k){for(let j=0;j<k.length;j++)if(this.peekU(j)!==k[j])return false;this.i+=k.length;return true}
+  expectK(k,m){if(!this.takeK(k))this.fail(m||`여기에는 ${k}가 와야 해`)}
+  isP(v,o=0){const x=this.peek(o);return!!x&&x.t==='p'&&x.v===v}
+  expectP(v){if(!this.isP(v))this.fail(`여기에는 '${v}'가 와야 해`);this.i++}
+  word(what){const x=this.next();if(x.t!=='w')this.fail(`여기에는 ${what}이 와야 해`);return x}
+  name(what){return this.word(what||'이름').v.toLowerCase()}
+  end(){if(!this.done)this.fail(`'${tokText(this.peek())}' 부분을 해석할 수 없어. 앞에 콤마(,)나 마침표(.)가 빠지지 않았는지 확인해줘`)}
+  fail(m){throw new AErr(m,this.peek()?this.peek().line:(this.t.length?this.t[this.t.length-1].line:this.line),'syntax')}
+}
+
+function mkPath(tok,C){
+  let w=tok.v.toLowerCase(),body=false;
+  if(w.endsWith('[]')){body=true;w=w.slice(0,-2)}
+  let base,rest='';
+  if(w.startsWith('<')){const e=w.indexOf('>');if(e<0)C.fail(`'${tok.v}': 필드심볼 이름은 <이름> 형태로 써줘`);base=w.slice(0,e+1);rest=w.slice(e+1)}
+  else{const d=w.indexOf('-');base=d<0?w:w.slice(0,d);rest=d<0?'':w.slice(d)}
+  if(/[=<>+*]/.test(w)&&!/^<[a-z_][a-z0-9_]*>(-[a-z0-9_]+)*$/.test(w))C.fail(`'${tok.v}': ABAP에서는 =, <, >, + 같은 연산자 앞뒤를 띄어 써야 해. 예: price > 500`);
+  if(rest&&!rest.startsWith('-'))C.fail(`'${tok.v}' 부분을 해석할 수 없어`);
+  const comps=rest?rest.slice(1).split('-'):[];
+  const okBase=base.startsWith('<')?/^<[a-z_][a-z0-9_]*>$/.test(base):/^[a-z_][a-z0-9_]*$/.test(base);
+  if(!okBase||comps.some(c=>!/^[a-z_][a-z0-9_]*$/.test(c)))C.fail(`'${tok.v}': 올바른 이름이 아니야`);
+  return{t:'path',base,comps,body,raw:tok.v};
+}
+function pathArg(C,what){
+  const x=C.peek();
+  if(!x||x.t!=='w'||RESERVED.has(x.u)||/^-?\d+$/.test(x.v)||CMPOP[x.u])C.fail(`여기에는 ${what||'변수 이름'}이 와야 해`);
+  C.i++;return mkPath(x,C);
+}
+function tblArg(C){const p=pathArg(C,'인터널 테이블 이름');if(p.comps.length)C.fail(`'${p.raw}': 이 자리에는 인터널 테이블 이름이 와야 해`);return p}
+function fsArg(C){const x=C.word('필드심볼 이름');const v=x.v.toLowerCase();if(!/^<[a-z_][a-z0-9_]*>$/.test(v))C.fail(`'${x.v}': 필드심볼은 <fs_name>처럼 꺾쇠로 감싸서 써줘`);return v}
+function fieldList(C){
+  const out=[];
+  while(!C.done&&C.peek().t==='w'&&!RESERVED.has(C.peekU())&&!['ASSIGNING','INDEX','BINARY'].includes(C.peekU()))out.push(C.name('필드 이름'));
+  if(!out.length)C.fail('필드 이름을 하나 이상 적어줘');
+  return out;
+}
+function numArg(C){const x=C.next();if((x.t==='lit'||x.t==='w')&&/^\d+$/.test(x.v))return+x.v;C.fail('여기에는 숫자가 와야 해')}
+
+function parseExpr(C){
+  let l=parseTerm(C);
+  while(C.peek()&&C.peek().t==='w'&&(C.peek().v==='+'||C.peek().v==='-')){const op=C.next().v;l={t:'bin',op,l,r:parseTerm(C)}}
+  return l;
+}
+function parseTerm(C){
+  let l=parseFactor(C);
+  while(C.peek()&&C.peek().t==='w'&&['*','/','DIV','MOD'].includes(C.peek().u)){const op=C.next().u;l={t:'bin',op,l,r:parseFactor(C)}}
+  return l;
+}
+function parseFactor(C){
+  const x=C.peek();
+  if(!x)C.fail('값이 빠졌어');
+  if(x.t==='p'&&x.v==='('){C.i++;const e=parseExpr(C);C.expectP(')');return e}
+  if(x.t==='lit'){C.i++;return{t:'lit',v:x.v}}
+  if(x.t==='str'){C.i++;return{t:'str',v:x.v}}
+  if(x.t==='w'){
+    if(/^-?\d+$/.test(x.v)){C.i++;return{t:'num',v:parseInt(x.v,10)}}
+    if(x.v==='-'){C.i++;return{t:'neg',e:parseFactor(C)}}
+    const nx=C.peek(1);
+    if(nx&&nx.t==='p'&&nx.v==='('&&!nx.sp){
+      if(!['LINES','STRLEN','ABS'].includes(x.u))C.fail(`${x.v}( ) 함수는 이 실습기에서 지원하지 않아`);
+      C.i+=2;const a=parseExpr(C);C.expectP(')');return{t:'fn',f:x.u,a};
+    }
+    if(RESERVED.has(x.u)||CMPOP[x.u]||['+','*','/'].includes(x.v))C.fail('값이 빠졌어');
+    C.i++;return mkPath(x,C);
+  }
+  C.fail(`'${tokText(x)}' 자리에는 값이 와야 해`);
+}
+function parseCond(C){let l=parseAnd(C);while(C.takeK('OR'))l={t:'or',l,r:parseAnd(C)};return l}
+function parseAnd(C){let l=parseNot(C);while(C.takeK('AND'))l={t:'and',l,r:parseNot(C)};return l}
+function parseNot(C){
+  if(C.takeK('NOT'))return{t:'not',e:parseNot(C)};
+  if(C.isP('(')){
+    const s=C.i;
+    try{C.i++;const c=parseCond(C);if(C.isP(')')){C.i++;return c}}catch(e){if(!(e instanceof AErr))throw e}
+    C.i=s;
+  }
+  return parseCmp(C);
+}
+function parseCmp(C){
+  const l=parseExpr(C);
+  if(C.takeK('IS')){
+    const neg=C.takeK('NOT');
+    if(C.takeK('INITIAL'))return{t:'initial',e:l,neg};
+    if(C.takeK('ASSIGNED'))return{t:'assigned',e:l,neg};
+    C.fail('IS 뒤에는 INITIAL이나 ASSIGNED가 와야 해');
+  }
+  let neg=false;
+  if(C.peekU()==='NOT'&&C.peekU(1)==='BETWEEN'){C.i++;neg=true}
+  if(C.takeK('BETWEEN')){const a=parseExpr(C);C.expectK('AND');const b=parseExpr(C);return{t:'between',e:l,a,b,neg}}
+  const o=C.peek();
+  const op=o&&o.t==='w'?CMPOP[o.u]:null;
+  if(!op)C.fail(o?`'${tokText(o)}' 자리에는 비교 연산자(=, <>, <, >, <=, >=)가 와야 해`:'조건이 중간에 끝났어. 비교할 값을 적어줘');
+  C.i++;
+  return{t:'cmp',op,l,r:parseExpr(C)};
+}
+
+function parseTypeSpec(C){
+  let how;
+  if(C.takeK('TYPE'))how='type';else if(C.takeK('LIKE'))how='like';else C.fail('여기에는 TYPE이나 LIKE가 와야 해');
+  const s={how};
+  let kind=null;
+  if(C.isK('STANDARD','SORTED','HASHED')&&C.peekU(1)==='TABLE')kind=C.next().u;
+  if(C.peekU()==='TABLE'&&C.peekU(1)==='OF'){
+    C.i+=2;s.table={kind:kind||'STANDARD',key:null};s.of=C.name('타입 이름');
+    while(C.isK('WITH','INITIAL')){
+      if(C.takeK('INITIAL')){C.expectK('SIZE');C.next();continue}
+      C.i++;
+      if(C.takeK('HEADER')){C.expectK('LINE');s.header=true;continue}
+      let uq=null;
+      if(C.takeK('UNIQUE'))uq=true;else if(C.takeK('NON-UNIQUE'))uq=false;
+      if(C.takeK('DEFAULT')){C.expectK('KEY');s.table.key={def:true,uq};continue}
+      if(C.takeK('EMPTY')){C.expectK('KEY');s.table.key={empty:true,uq};continue}
+      C.expectK('KEY','WITH 뒤에는 KEY, DEFAULT KEY, HEADER LINE 중 하나가 와야 해');
+      const f=[];
+      while(!C.done&&C.peek().t==='w'&&!C.isK('WITH','INITIAL','VALUE'))f.push(C.name('키 필드 이름'));
+      if(!f.length)C.fail('KEY 뒤에 키 필드를 적어줘');
+      s.table.key={fields:f,uq};
+    }
+    return s;
+  }
+  if(kind)C.fail(`${kind} 뒤에는 TABLE OF가 와야 해`);
+  if(C.takeSeq('LINE','OF')){s.lineOf=C.name('테이블 이름');return s}
+  if(C.isK('REF'))C.fail('TYPE REF TO는 이 실습기에서 지원하지 않아');
+  if(C.isK('RANGE'))C.fail('TYPE RANGE OF는 이 실습기에서 지원하지 않아');
+  s.name=C.name('타입 이름');
+  if(C.takeK('LENGTH'))s.len=numArg(C);
+  if(C.takeK('DECIMALS'))s.dec=numArg(C);
+  if(C.takeSeq('WITH','HEADER','LINE'))s.header=true;
+  return s;
+}
+function kwOf(s){const t=s.toks[0];return t&&t.t==='w'?t.u:''}
+function parseProgram(src){
+  const stmts=splitStatements(lex(src));
+  const P={i:0,stmts};
+  return parseBlock(P,null,null);
+}
+function parseBlock(P,enders,opener){
+  const out=[];
+  while(P.i<P.stmts.length){
+    const s=P.stmts[P.i],k=kwOf(s);
+    if(enders&&enders.includes(k))return out;
+    if(['ENDLOOP','ENDIF','ENDDO','ELSE','ELSEIF'].includes(k)){
+      const o=k==='ENDLOOP'?'LOOP':k==='ENDDO'?'DO':'IF';
+      throw new AErr(`${k}: 짝이 맞는 ${o} 문장이 없어`,s.line,'syntax');
+    }
+    P.i++;
+    out.push(parseStmt(s,P));
+  }
+  if(enders)throw new AErr(`${opener.kw}를 닫는 ${opener.close}가 없어`,opener.line,'syntax');
+  return out;
+}
+function checkEnd(e){if(e.toks.length>1)throw new AErr(`${kwOf(e)} 뒤에는 아무것도 쓰지 않아`,e.line,'syntax')}
+function parseDecl(s,P,which){
+  const C=new Cur(s.toks,s.line);C.i=1;
+  const base={line:s.line,text:stmtText(s.toks)};
+  if(C.takeK('BEGIN')){
+    C.expectK('OF');const name=C.name('구조 이름');
+    if(C.isK('OCCURS'))C.fail('OCCURS는 이 실습기에서 지원하지 않아');
+    C.end();
+    const comps=[];let endS=null;
+    for(;;){
+      if(P.i>=P.stmts.length)throw new AErr(`${which} END OF ${name}. 문장이 없어. 구조 정의를 닫아줘`,s.line,'syntax');
+      const t=P.stmts[P.i++];const D=new Cur(t.toks,t.line);
+      if(D.peekU()!==which)D.fail(`구조 ${name} 정의가 아직 안 끝났어. ${which} END OF ${name}로 먼저 닫아줘`);
+      D.i++;
+      if(D.takeK('END')){D.expectK('OF');const en=D.name('구조 이름');if(en!==name)D.fail(`END OF ${en}: BEGIN OF ${name}와 이름이 달라`);D.end();endS=t;break}
+      if(D.isK('BEGIN'))D.fail('구조 안의 구조(중첩 구조)는 이 실습기에서 지원하지 않아');
+      if(D.isK('INCLUDE'))D.fail('INCLUDE TYPE은 이 실습기에서 지원하지 않아');
+      const cn=D.name('필드 이름');const spec=parseTypeSpec(D);D.end();
+      if(spec.header)D.fail('구조 필드에는 WITH HEADER LINE을 쓸 수 없어');
+      comps.push({name:cn,spec,line:t.line});
+    }
+    if(!comps.length)throw new AErr(`구조 ${name}에 필드가 하나도 없어`,s.line,'syntax');
+    return Object.assign(base,{op:which==='TYPES'?'typestruct':'datastruct',name,comps,endLine:endS.line,text:`${which}: BEGIN OF ${name}, … END OF ${name}.`});
+  }
+  const name=C.name(which==='TYPES'?'타입 이름':'변수 이름');
+  let spec;
+  if(C.done){if(which==='TYPES')C.fail('TYPES에는 TYPE이나 LIKE가 필요해');spec={how:'type',name:'c'}}
+  else spec=parseTypeSpec(C);
+  let value=null;
+  if(which==='DATA'&&C.takeK('VALUE')){if(C.takeK('IS'))C.expectK('INITIAL');else value=parseFactor(C)}
+  C.end();
+  return Object.assign(base,{op:which==='TYPES'?'typedef':'data',name,spec,value});
+}
+function parseAppend(C){
+  C.i++;
+  if(C.takeSeq('INITIAL','LINE')){C.expectK('TO');const itab=tblArg(C);let assigning=null;if(C.takeK('ASSIGNING'))assigning=fsArg(C);C.end();return{op:'append',src:'initial',itab,assigning}}
+  if(C.takeSeq('LINES','OF')){
+    const from=tblArg(C);let fi=null,ti=null;
+    if(C.takeK('FROM'))fi=parseExpr(C);
+    C.expectK('TO');
+    const x=parseExpr(C);let itab;
+    if(C.takeK('TO')){ti=x;itab=tblArg(C)}
+    else{if(x.t!=='path'||x.comps.length)C.fail('TO 뒤에는 인터널 테이블 이름이 와야 해');itab=x}
+    C.end();return{op:'append',src:'lines',from,fi,ti,itab};
+  }
+  const first=pathArg(C,'WA 이름');
+  if(C.takeK('TO')){
+    const itab=tblArg(C);let assigning=null;
+    if(C.takeK('ASSIGNING'))assigning=fsArg(C);
+    if(C.isK('SORTED'))C.fail('APPEND ... SORTED BY는 이 실습기에서 지원하지 않아');
+    C.end();return{op:'append',src:'wa',wa:first,itab,assigning};
+  }
+  C.end();
+  return{op:'append',src:'header',itab:first};
+}
+function parseInsert(C){
+  C.i++;
+  if(C.takeSeq('LINES','OF')){
+    const from=tblArg(C);let fi=null,ti=null;
+    if(C.takeK('FROM'))fi=parseExpr(C);
+    if(C.takeK('TO'))ti=parseExpr(C);
+    C.expectK('INTO');
+    if(C.takeK('TABLE')){const itab=tblArg(C);C.end();return{op:'insert',form:'lines-table',from,fi,ti,itab}}
+    const itab=tblArg(C);let idx=null;if(C.takeK('INDEX'))idx=parseExpr(C);C.end();
+    return{op:'insert',form:'lines-index',from,fi,ti,itab,idx};
+  }
+  let src='wa',wa=null;
+  if(C.takeSeq('INITIAL','LINE'))src='initial';
+  else{
+    wa=pathArg(C,'WA 이름');
+    if(C.isK('FROM'))C.fail('INSERT dbtab FROM wa는 DB 테이블 문법이야. 인터널 테이블은 INSERT wa INTO itab ... 형태로 써줘');
+    if(C.takeK('INDEX')){const idx=parseExpr(C);C.end();return{op:'insert',form:'index',src:'header',itab:wa,idx,assigning:null}}
+  }
+  C.expectK('INTO','여기에는 INTO가 와야 해. 예: INSERT wa INTO itab INDEX 1.');
+  if(C.takeK('TABLE')){const itab=tblArg(C);let assigning=null;if(C.takeK('ASSIGNING'))assigning=fsArg(C);C.end();return{op:'insert',form:'table',src,wa,itab,assigning}}
+  const itab=tblArg(C);let idx=null,assigning=null;
+  if(C.takeK('INDEX'))idx=parseExpr(C);
+  if(C.takeK('ASSIGNING'))assigning=fsArg(C);
+  C.end();
+  return{op:'insert',form:'index',src,wa,itab,idx,assigning};
+}
+function parseModify(C){
+  C.i++;
+  if(C.takeK('TABLE')){
+    const itab=tblArg(C);let wa=null,trans=null;
+    if(C.takeK('FROM'))wa=pathArg(C,'WA 이름');
+    if(C.takeK('TRANSPORTING'))trans=fieldList(C);
+    if(C.isK('WHERE'))C.fail('MODIFY TABLE에는 WHERE를 쓸 수 없어');
+    C.end();return{op:'modify',form:'table',itab,wa,trans};
+  }
+  const itab=tblArg(C);let wa=null,idx=null,trans=null,where=null;
+  if(C.takeK('FROM'))wa=pathArg(C,'WA 이름');
+  if(C.takeK('INDEX'))idx=parseExpr(C);
+  if(C.takeK('TRANSPORTING'))trans=fieldList(C);
+  if(C.takeK('WHERE')){
+    if(!trans)C.fail('MODIFY ... WHERE를 쓸 때는 TRANSPORTING으로 바꿀 필드를 꼭 적어야 해');
+    if(idx)C.fail('INDEX와 WHERE는 같이 쓸 수 없어');
+    where=parseCond(C);
+  }
+  C.end();
+  return{op:'modify',form:where?'where':'index',itab,wa,idx,trans,where};
+}
+function keyPairs(C){
+  const out=[];
+  while(!C.done&&C.peek().t==='w'&&!['INTO','ASSIGNING','BINARY','TRANSPORTING','INDEX'].includes(C.peekU())){
+    const f=C.name('키 필드 이름');const eq=C.next();
+    if(eq.t!=='w'||CMPOP[eq.u]!=='=')C.fail('WITH KEY에서는 필드 = 값 형태로 써줘');
+    out.push({f,e:parseExpr(C)});
+  }
+  if(!out.length)C.fail('WITH KEY 뒤에 필드 = 값을 적어줘');
+  return out;
+}
+function parseDelete(C){
+  C.i++;
+  if(C.takeSeq('ADJACENT','DUPLICATES')){
+    C.expectK('FROM');const itab=tblArg(C);let cmp=null;
+    if(C.takeK('COMPARING')){if(C.takeSeq('ALL','FIELDS'))cmp='all';else cmp=fieldList(C)}
+    C.end();return{op:'delete',form:'adjacent',itab,cmp};
+  }
+  if(C.takeK('TABLE')){
+    const itab=tblArg(C);
+    if(C.takeK('FROM')){const wa=pathArg(C,'WA 이름');C.end();return{op:'delete',form:'table',itab,wa}}
+    if(C.takeSeq('WITH','TABLE','KEY')){const pairs=keyPairs(C);C.end();return{op:'delete',form:'table',itab,pairs}}
+    C.end();return{op:'delete',form:'table',itab,wa:null};
+  }
+  if(C.isK('FROM'))C.fail('DELETE FROM dbtab은 DB 테이블 문법이야. 인터널 테이블은 DELETE itab ... 형태로 써줘');
+  const itab=tblArg(C);let idx=null,from=null,to=null,where=null;
+  if(C.takeK('INDEX'))idx=parseExpr(C);
+  if(C.takeK('FROM'))from=parseExpr(C);
+  if(C.takeK('TO'))to=parseExpr(C);
+  if(C.takeK('WHERE'))where=parseCond(C);
+  C.end();
+  if(idx&&(from||to||where))C.fail('INDEX와 FROM, TO, WHERE는 같이 쓸 수 없어');
+  return{op:'delete',form:(idx||(!from&&!to&&!where))?'index':'range',itab,idx,from,to,where};
+}
+function parseRead(C){
+  C.i++;C.expectK('TABLE','READ 뒤에는 TABLE이 와야 해. 예: READ TABLE itab INTO wa INDEX 1.');
+  const itab=tblArg(C);
+  const n={op:'read',itab,into:null,assigning:null,idx:null,pairs:null,binary:false,trans:null,noFields:false};
+  while(!C.done){
+    if(C.takeK('INTO'))n.into=pathArg(C,'WA 이름');
+    else if(C.takeK('ASSIGNING'))n.assigning=fsArg(C);
+    else if(C.takeK('INDEX'))n.idx=parseExpr(C);
+    else if(C.takeK('WITH')){C.takeK('TABLE');C.expectK('KEY');n.pairs=keyPairs(C)}
+    else if(C.takeSeq('BINARY','SEARCH'))n.binary=true;
+    else if(C.takeK('TRANSPORTING')){if(C.takeSeq('NO','FIELDS'))n.noFields=true;else n.trans=fieldList(C)}
+    else C.fail(`'${tokText(C.peek())}' 부분을 해석할 수 없어`);
+  }
+  if(!n.idx&&!n.pairs)C.fail('READ TABLE에는 INDEX나 WITH KEY가 필요해');
+  if(n.idx&&n.pairs)C.fail('INDEX와 WITH KEY는 같이 쓸 수 없어');
+  if(n.into&&n.assigning)C.fail('INTO와 ASSIGNING은 같이 쓸 수 없어');
+  if(n.binary&&!n.pairs)C.fail('BINARY SEARCH는 WITH KEY와 같이 써야 해');
+  return n;
+}
+function parseLoop(C){
+  C.i++;C.expectK('AT','LOOP 뒤에는 AT이 와야 해. 예: LOOP AT itab INTO wa.');
+  const itab=tblArg(C);
+  const n={op:'loop',itab,into:null,assigning:null,from:null,to:null,where:null,noFields:false};
+  while(!C.done){
+    if(C.takeK('INTO'))n.into=pathArg(C,'WA 이름');
+    else if(C.takeK('ASSIGNING'))n.assigning=fsArg(C);
+    else if(C.takeK('FROM'))n.from=parseExpr(C);
+    else if(C.takeK('TO'))n.to=parseExpr(C);
+    else if(C.takeK('WHERE'))n.where=parseCond(C);
+    else if(C.takeSeq('TRANSPORTING','NO','FIELDS'))n.noFields=true;
+    else C.fail(`'${tokText(C.peek())}' 부분을 해석할 수 없어`);
+  }
+  if(n.into&&n.assigning)C.fail('INTO와 ASSIGNING은 같이 쓸 수 없어');
+  return n;
+}
+function parseSort(C){
+  C.i++;const itab=tblArg(C);let stable=false,gdir='A',by=null;
+  while(!C.done){
+    if(C.takeK('STABLE'))stable=true;
+    else if(C.takeK('ASCENDING'))gdir='A';
+    else if(C.takeK('DESCENDING'))gdir='D';
+    else if(C.takeSeq('AS','TEXT')){}
+    else if(C.takeK('BY')){
+      by=[];
+      while(!C.done){
+        const f=C.name('정렬 필드 이름');let dir=null;
+        for(;;){if(C.takeK('ASCENDING'))dir='A';else if(C.takeK('DESCENDING'))dir='D';else if(C.takeSeq('AS','TEXT')){}else break}
+        by.push({f,dir});
+      }
+      if(!by.length)C.fail('BY 뒤에 정렬할 필드를 적어줘');
+    }
+    else C.fail(`'${tokText(C.peek())}' 부분을 해석할 수 없어`);
+  }
+  return{op:'sort',itab,stable,gdir,by};
+}
+function parseWrite(C){
+  C.i++;let nl=false;
+  const x=C.peek();
+  if(x&&x.t==='w'&&x.v.startsWith('/')){
+    nl=true;
+    if(x.v==='/')C.i++;
+    else{C.t=C.t.slice();C.t[C.i]=Object.assign({},x,{v:x.v.slice(1),u:x.u.slice(1)})}
+  }
+  let e=null;
+  if(!C.done)e=parseExpr(C);
+  if(!C.done)C.fail('WRITE의 위치나 서식 옵션(AT, COLOR 등)은 이 실습기에서 지원하지 않아');
+  return{op:'write',nl,e};
+}
+function parseIf(s,P,C,node){
+  C.i++;let c=parseCond(C);C.end();
+  const n=node({op:'if',branches:[],elseBody:null});
+  let line=s.line,text=stmtText(s.toks);
+  for(;;){
+    const body=parseBlock(P,['ELSEIF','ELSE','ENDIF'],{kw:'IF',close:'ENDIF',line:s.line});
+    n.branches.push({c,body,line,text});
+    const e=P.stmts[P.i++],ek=kwOf(e);
+    if(ek==='ELSEIF'){const D=new Cur(e.toks,e.line);D.i++;c=parseCond(D);D.end();line=e.line;text=stmtText(e.toks);continue}
+    if(ek==='ELSE'){
+      checkEnd(e);
+      n.elseLine=e.line;
+      n.elseBody=parseBlock(P,['ENDIF','ELSE','ELSEIF'],{kw:'IF',close:'ENDIF',line:s.line});
+      const e2=P.stmts[P.i++];
+      if(kwOf(e2)!=='ENDIF')throw new AErr('ELSE 다음에는 ELSEIF나 ELSE를 또 쓸 수 없어. ENDIF로 닫아줘',e2.line,'syntax');
+      checkEnd(e2);n.endLine=e2.line;return n;
+    }
+    checkEnd(e);n.endLine=e.line;return n;
+  }
+}
+function parseStmt(s,P){
+  const C=new Cur(s.toks,s.line);
+  const node=o=>Object.assign(o,{line:s.line,text:stmtText(s.toks)});
+  const t0=s.toks[0],t1=s.toks[1];
+  if(t0.t==='w'&&t1&&t1.t==='w'&&t1.v==='='){const lhs=pathArg(C,'변수 이름');C.i++;const e=parseExpr(C);C.end();return node({op:'assign',lhs,e})}
+  const k=C.peekU();
+  switch(k){
+    case 'REPORT':case 'PROGRAM':case 'START-OF-SELECTION':case 'END-OF-SELECTION':case 'INITIALIZATION':return node({op:'nop'});
+    case 'TYPES':case 'DATA':return parseDecl(s,P,k);
+    case 'FIELD-SYMBOLS':{C.i++;const nm=fsArg(C);let spec=null;if(!C.done)spec=parseTypeSpec(C);C.end();return node({op:'fsdecl',name:nm,spec})}
+    case 'APPEND':return node(parseAppend(C));
+    case 'INSERT':return node(parseInsert(C));
+    case 'COLLECT':{C.i++;const a=pathArg(C,'WA 이름');if(C.takeK('INTO')){const itab=tblArg(C);C.end();return node({op:'collect',wa:a,itab})}C.end();return node({op:'collect',wa:null,itab:a})}
+    case 'MODIFY':return node(parseModify(C));
+    case 'DELETE':return node(parseDelete(C));
+    case 'READ':return node(parseRead(C));
+    case 'SORT':return node(parseSort(C));
+    case 'CLEAR':case 'REFRESH':case 'FREE':{C.i++;const p=pathArg(C,'변수 이름');if(C.isK('WITH'))C.fail('CLEAR ... WITH는 이 실습기에서 지원하지 않아');C.end();return node({op:k.toLowerCase(),target:p})}
+    case 'LOOP':{const n=node(parseLoop(C));n.body=parseBlock(P,['ENDLOOP'],{kw:'LOOP',close:'ENDLOOP',line:s.line});const e=P.stmts[P.i++];checkEnd(e);n.endLine=e.line;return n}
+    case 'DO':{C.i++;let times=null;if(!C.done){times=parseExpr(C);C.expectK('TIMES')}C.end();const n=node({op:'do',times});n.body=parseBlock(P,['ENDDO'],{kw:'DO',close:'ENDDO',line:s.line});const e=P.stmts[P.i++];checkEnd(e);n.endLine=e.line;return n}
+    case 'IF':return parseIf(s,P,C,node);
+    case 'EXIT':case 'CONTINUE':{C.i++;C.end();return node({op:k.toLowerCase()})}
+    case 'CHECK':{C.i++;const c=parseCond(C);C.end();return node({op:'check',c})}
+    case 'WRITE':return node(parseWrite(C));
+    case 'ULINE':return node({op:'uline'});
+    case 'SKIP':return node({op:'skip'});
+    case 'ASSIGN':{C.i++;const p=pathArg(C,'변수 이름');C.expectK('TO');const f=fsArg(C);C.end();return node({op:'assignfs',src:p,fs:f})}
+    case 'UNASSIGN':{C.i++;const f=fsArg(C);C.end();return node({op:'unassign',fs:f})}
+    case 'MOVE':{C.i++;const e=parseExpr(C);C.expectK('TO');const lhs=pathArg(C,'변수 이름');C.end();return node({op:'assign',lhs,e})}
+    case 'SELECT':throw new AErr('SELECT(DB 조회)는 이 실습기에서 지원하지 않아. APPEND로 데이터를 직접 넣어줘',s.line,'syntax');
+    case 'UPDATE':throw new AErr('UPDATE는 DB 테이블 전용이라 인터널 테이블에는 쓸 수 없어. 인터널 테이블 수정은 MODIFY를 써줘',s.line,'syntax');
+  }
+  const w=tokText(t0),sug=t0.t==='w'?suggestKw(t0.u):null;
+  if(sug)throw new AErr(`'${w}': 알 수 없는 문장이야. 혹시 ${sug}를 쓰려던 거야?`,s.line,'syntax');
+  if(t0.t==='w'&&/[=<>+*]/.test(t0.v))throw new AErr(`'${w}': ABAP에서는 =, <, >, + 같은 연산자 앞뒤를 띄어 써야 해. 예: gs_flight-price = 500.`,s.line,'syntax');
+  if(t0.t==='w'&&t1&&t1.t!=='p')throw new AErr(`'${w}': 알 수 없는 문장이야. 값을 넣으려던 거라면 ${w} = 값. 형태로 써줘`,s.line,'syntax');
+  throw new AErr(`'${w}': 알 수 없는 문장이야. 철자를 확인해줘. 지원하는 문장 목록은 페이지 맨 아래에 있어`,s.line,'syntax');
+}
+const STMT_KW=['APPEND','INSERT','COLLECT','MODIFY','DELETE','READ','LOOP','ENDLOOP','SORT','CLEAR','REFRESH','FREE','IF','ELSEIF','ELSE','ENDIF','DO','ENDDO','EXIT','CONTINUE','CHECK','WRITE','ULINE','SKIP','TYPES','DATA','FIELD-SYMBOLS','ASSIGN','UNASSIGN','MOVE'];
+function lev(a,b){
+  const d=Array.from({length:a.length+1},(_,i)=>[i]);
+  for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];
+}
+function suggestKw(u){
+  if(u.length<3)return null;
+  let best=null,bd=3;
+  for(const k of STMT_KW){const d=lev(u,k);if(d<bd){bd=d;best=k}}
+  return bd<=(u.length>=5?2:1)?best:null;
+}
+
+const DDIC_E={s_carr_id:{k:'c',len:3},s_conn_id:{k:'n',len:4},s_date:{k:'d'},s_price:{k:'p',len:8,dec:2},s_currcode:{k:'c',len:5},s_planetye:{k:'c',len:10},s_seatsmax:{k:'i'},s_seatsocc:{k:'i'},s_carrname:{k:'c',len:20},s_city:{k:'c',len:20},s_fltime:{k:'i'},int4:{k:'i'},int2:{k:'i'},int1:{k:'i'},datum:{k:'d'},dats:{k:'d'},uzeit:{k:'t'},tims:{k:'t'}};
+const DDIC_S={
+  sflight:[['carrid','s_carr_id'],['connid','s_conn_id'],['fldate','s_date'],['price','s_price'],['currency','s_currcode'],['planetype','s_planetye'],['seatsmax','s_seatsmax'],['seatsocc','s_seatsocc']],
+  scarr:[['carrid','s_carr_id'],['carrname','s_carrname'],['currcode','s_currcode']],
+  spfli:[['carrid','s_carr_id'],['connid','s_conn_id'],['cityfrom','s_city'],['cityto','s_city'],['fltime','s_fltime']]
+};
+const DDIC_CACHE={};
+function ddicStruct(nm){return DDIC_CACHE[nm]||(DDIC_CACHE[nm]={k:'struct',name:nm,comps:DDIC_S[nm].map(([n,e])=>({name:n,t:DDIC_E[e]}))})}
+
+function tlabel(t){
+  switch(t.k){
+    case 'c':return`c(${t.len})`;
+    case 'n':return`n(${t.len})`;
+    case 'p':return t.dec?`p dec ${t.dec}`:'p';
+    case 'struct':return t.name;
+    case 'table':return`${t.kind} TABLE OF ${t.line.name}`;
+    case 'any':return 'any';
+    case 'num':return '계산값';
+    default:return t.k;
+  }
+}
+function compT(L,f){const c=L.comps.find(x=>x.name===f);return c?c.t:null}
+function rnd(x,d){const f=Math.pow(10,d);const a=Math.round(+(Math.abs(x)*f).toFixed(6))/f;return x<0&&a!==0?-a:a}
+function fmtNum(v){return Number.isInteger(v)?String(v):String(+v.toFixed(10))}
+function disp(v,t){if(!t)return String(v);if(t.k==='p')return Number(v).toFixed(t.dec);if(t.k==='num')return fmtNum(v);return String(v)}
+function dispQ(v,t){return t&&CHARLIKE.includes(t.k)?`'${v}'`:disp(v,t)}
+function initVal(t){
+  switch(t.k){
+    case 'c':case 'string':return '';
+    case 'n':return '0'.repeat(t.len);
+    case 'i':case 'p':return 0;
+    case 'd':return '00000000';
+    case 't':return '000000';
+    case 'struct':{const o={};for(const c of t.comps)o[c.name]=initVal(c.t);return o}
+    case 'table':return{rows:[],mem:'none'};
+    default:return null;
+  }
+}
+function memLabel(m){return m==='kept'?'행은 비었고 초기 메모리는 유지':m==='freed'?'메모리 해제됨':m==='alloc'?'메모리 사용 중':'아직 메모리 할당 전'}
+
+class Interp{
+  constructor(){this.types=new Map();this.vars=new Map();this.fs=new Map();this.sy={subrc:0,tabix:0,index:0};this.out=[];this.steps=[];this.loops=[];this.iter=0;this.nid=1;this.declared=new Set();this.curLine=0;this.curText='';this.error=null}
+  fail(m,line,kind){throw new AErr(m,line||this.curLine,kind||'runtime')}
+  sfail(m){this.fail(m,null,'syntax')}
+  run(nodes){
+    this.steps.push({line:0,text:'',desc:'프로그램 시작. 아직 아무것도 선언되지 않았다.',snap:this.snap()});
+    try{this.block(nodes)}
+    catch(e){
+      if(e instanceof StopProg||e instanceof LoopExit||e instanceof LoopCont){}
+      else if(e instanceof AErr){this.error=e;this.steps.push({line:e.line,text:this.curText,desc:e.message,err:true,snap:this.snap()})}
+      else{this.error=new AErr('실습기 내부 오류: '+e.message,this.curLine,'runtime');this.steps.push({line:this.curLine,text:this.curText,desc:this.error.message,err:true,snap:this.snap()})}
+    }
+    return{steps:this.steps,error:this.error};
+  }
+  block(ns){for(const n of ns)this.exec(n)}
+  exec(n){this.curLine=n.line;this.curText=n.text||'';const f=this['x_'+n.op];if(!f)this.sfail('지원하지 않는 문장이야');f.call(this,n)}
+  step(n,desc,focus){
+    if(this.steps.length>=MAX_STEPS)throw new AErr(`실행 단계가 ${MAX_STEPS}개를 넘어서 멈췄어. 끝나지 않는 반복(DO, LOOP)이 없는지 확인해줘`,n.line,'runtime');
+    this.steps.push({line:n.line,text:n.text||'',desc,focus:focus||null,snap:this.snap()});
+  }
+  snap(){
+    const vars=[];
+    for(const v of this.vars.values()){
+      let val;
+      if(v.t.k==='table')val={rows:v.value.rows.map(r=>({id:r.id,v:Object.assign({},r.v)})),mem:v.value.mem};
+      else if(v.t.k==='struct')val=Object.assign({},v.value);
+      else val=v.value;
+      vars.push({name:v.name,t:v.t,val,header:v.header?Object.assign({},v.header):null});
+    }
+    const fs=[...this.fs.values()].map(f=>({name:f.name,t:f.t,ref:f.ref?Object.assign({},f.ref):null}));
+    return{vars,fs,sy:Object.assign({},this.sy),out:this.out.slice(),types:[...this.types.entries()]};
+  }
+
+  elemType(nm,len,dec){
+    const base={c:'c',n:'n',i:'i',p:'p',d:'d',t:'t',string:'string'}[nm];
+    if(!base)return null;
+    if(len!=null&&!['c','n','p'].includes(base))this.sfail(`${nm} 타입에는 LENGTH를 쓸 수 없어`);
+    if(dec!=null&&base!=='p')this.sfail('DECIMALS는 p 타입에만 쓸 수 있어');
+    if(base==='c'||base==='n'){const L=len==null?1:len;if(L<1||L>65535)this.sfail('LENGTH 값이 너무 커');return{k:base,len:L}}
+    if(base==='p'){const L=len==null?8:len,D=dec==null?0:dec;if(L<1||L>16)this.sfail('p 타입 LENGTH는 1~16이어야 해');if(D>14||D>2*L-1)this.sfail('DECIMALS 값이 너무 커');return{k:'p',len:L,dec:D}}
+    return{k:base};
+  }
+  lookupType(name){
+    const nm=name.toLowerCase();
+    if(nm.includes('-')){
+      const parts=nm.split('-');let t=this.lookupType(parts[0]);
+      for(const c of parts.slice(1)){
+        if(t.k!=='struct')this.sfail(`${parts[0]}: 구조체 타입이 아니라서 '-${c}'를 쓸 수 없어`);
+        const comp=t.comps.find(x=>x.name===c);if(!comp)this.sfail(`${parts[0]}에는 ${c} 필드가 없어`);t=comp.t;
+      }
+      return t;
+    }
+    if(this.types.has(nm))return this.types.get(nm);
+    const e=this.elemType(nm);if(e)return e;
+    if(DDIC_E[nm])return DDIC_E[nm];
+    let m=nm.match(/^char(\d+)$/);if(m)return{k:'c',len:+m[1]};
+    m=nm.match(/^numc(\d+)$/);if(m)return{k:'n',len:+m[1]};
+    if(DDIC_S[nm])return ddicStruct(nm);
+    if(['any','data','simple'].includes(nm))return{k:'any'};
+    if(['f','x','xstring','decfloat16','decfloat34','int8'].includes(nm))this.sfail(`${nm} 타입은 이 실습기에서 지원하지 않아`);
+    this.sfail(`'${name}' 타입을 찾을 수 없어. TYPES로 먼저 정의했는지, 철자가 맞는지 확인해줘`);
+  }
+  likeTypeOf(name){
+    const parts=name.toLowerCase().split('-');
+    let t;
+    const v=this.vars.get(parts[0]);
+    if(v)t=v.t.k==='table'&&v.header&&parts.length>1?v.t.line:v.t;
+    else{const f=this.fs.get(parts[0]);if(f&&f.t)t=f.t;else this.sfail(`LIKE ${name}: '${parts[0]}' 이름은 아직 선언되지 않았어`)}
+    for(const c of parts.slice(1)){
+      if(t.k!=='struct')this.sfail(`LIKE ${name}: 구조체가 아니라서 '-${c}'를 쓸 수 없어`);
+      const comp=t.comps.find(x=>x.name===c);if(!comp)this.sfail(`LIKE ${name}: ${c} 필드가 없어`);t=comp.t;
+    }
+    return t;
+  }
+  defaultKey(L){return L.comps.filter(c=>CHARLIKE.includes(c.t.k)).map(c=>c.name)}
+  resolveSpec(spec){
+    const rb=name=>spec.how==='type'?this.lookupType(name):this.likeTypeOf(name);
+    if(spec.table){
+      const line=rb(spec.of);
+      if(line.k==='table')this.sfail('테이블의 테이블은 이 실습기에서 지원하지 않아');
+      if(line.k!=='struct')this.sfail('이 실습기는 구조체 라인을 가진 인터널 테이블만 지원해. 예: TYPE TABLE OF ty_flight');
+      const kind=spec.table.kind,ks=spec.table.key;
+      let key;
+      if(!ks){if(kind!=='STANDARD')this.sfail(`${kind} 테이블은 키를 꼭 지정해야 해. 예: WITH UNIQUE KEY carrid connid`);key={fields:this.defaultKey(line),def:true,unique:false}}
+      else{
+        if(kind==='STANDARD'&&ks.uq===true)this.sfail('STANDARD 테이블에는 UNIQUE KEY를 쓸 수 없어');
+        if(kind==='SORTED'&&ks.uq==null)this.sfail('SORTED 테이블은 UNIQUE KEY나 NON-UNIQUE KEY 중 하나를 지정해야 해');
+        if(kind==='HASHED'&&ks.uq!==true)this.sfail('HASHED 테이블은 UNIQUE KEY만 쓸 수 있어');
+        if(ks.def)key={fields:this.defaultKey(line),def:true,unique:!!ks.uq};
+        else if(ks.empty){if(kind!=='STANDARD')this.sfail('EMPTY KEY는 STANDARD 테이블에만 쓸 수 있어');key={fields:[],empty:true,unique:false}}
+        else{
+          for(const f of ks.fields)if(!line.comps.some(c=>c.name===f))this.sfail(`키 필드 ${f}: ${line.name} 구조에 없는 필드야`);
+          key={fields:ks.fields,unique:!!ks.uq};
+        }
+      }
+      return{t:{k:'table',kind,line,key},header:!!spec.header};
+    }
+    if(spec.lineOf){const t=rb(spec.lineOf);if(t.k!=='table')this.sfail(`LINE OF ${spec.lineOf}: 테이블이 아니라서 LINE OF를 쓸 수 없어`);return{t:t.line,header:false}}
+    let t;
+    if(spec.how==='type'){
+      const e=this.elemType(spec.name.toLowerCase(),spec.len,spec.dec);
+      if(e)t=e;
+      else{if(spec.len!=null||spec.dec!=null)this.sfail(`${spec.name} 타입에는 LENGTH나 DECIMALS를 쓸 수 없어`);t=this.lookupType(spec.name)}
+    }else t=this.likeTypeOf(spec.name);
+    return{t,header:!!spec.header};
+  }
+  structDesc(t){return t.comps.map(c=>`${c.name} ${tlabel(c.t)}`).join(', ')}
+  buildStruct(n){
+    const comps=[];
+    for(const c of n.comps){
+      this.curLine=c.line;
+      const r=this.resolveSpec(c.spec);
+      if(['struct','table','any'].includes(r.t.k))this.sfail(`필드 ${c.name}: 이 실습기는 구조 필드로 기본 타입(c, n, i, p, d, t, string)만 지원해`);
+      if(comps.some(x=>x.name===c.name))this.sfail(`필드 ${c.name}: 같은 이름의 필드가 이미 있어`);
+      comps.push({name:c.name,t:r.t});
+    }
+    this.curLine=n.line;
+    return comps;
+  }
+  x_nop(){}
+  x_typestruct(n){
+    if(this.declared.has(n))return;this.declared.add(n);
+    if(this.types.has(n.name))this.sfail(`타입 ${n.name}: 이미 정의된 이름이야`);
+    const t={k:'struct',name:n.name,comps:this.buildStruct(n)};
+    this.types.set(n.name,t);
+    this.step(n,`구조 타입 ${n.name} 정의. 필드 ${t.comps.length}개: ${this.structDesc(t)}. 아직 타입(설계도)일 뿐이고 데이터를 담을 변수는 DATA로 만든다.`);
+  }
+  x_typedef(n){
+    if(this.declared.has(n))return;this.declared.add(n);
+    if(this.types.has(n.name))this.sfail(`타입 ${n.name}: 이미 정의된 이름이야`);
+    const r=this.resolveSpec(n.spec);
+    if(r.header)this.sfail('WITH HEADER LINE은 DATA에만 쓸 수 있어');
+    this.types.set(n.name,r.t);
+    this.step(n,`타입 ${n.name} 정의: ${tlabel(r.t)}`);
+  }
+  declVar(n,t,header){
+    if(this.vars.has(n.name)||this.fs.has(n.name))this.sfail(`${n.name}: 이미 선언된 이름이야`);
+    const v={name:n.name,t,value:initVal(t),header:header?initVal(t.line):null};
+    if(n.value){if(t.k==='struct'||t.k==='table')this.sfail('VALUE는 기본 타입 변수에만 쓸 수 있어');v.value=this.conv(this.eval(n.value),t)}
+    this.vars.set(n.name,v);
+    let d;
+    if(t.k==='table'){
+      const key=t.key.empty?'키 없음':t.key.def?`기본 키 ${t.key.fields.join(', ')}`:`${t.key.unique?'UNIQUE':'NON-UNIQUE'} KEY ${t.key.fields.join(' ')}`;
+      d=`인터널 테이블 ${n.name} 선언: ${t.kind} TABLE OF ${t.line.name}, ${key}${header?', 헤더라인 있음':''}. 필드는 ${t.line.comps.map(c=>c.name).join(', ')}이고 행은 아직 0개.`;
+    }else if(t.k==='struct')d=`구조체(WA) ${n.name} 선언: ${t.name} 타입. 필드 ${t.comps.map(c=>c.name).join(', ')}가 초기값으로 만들어짐.`;
+    else d=`변수 ${n.name} 선언: ${tlabel(t)} 타입, 값 ${dispQ(v.value,t)}`;
+    this.step(n,d);
+  }
+  x_data(n){
+    if(this.declared.has(n))return;this.declared.add(n);
+    const r=this.resolveSpec(n.spec);
+    if(r.t.k==='any')this.sfail('DATA에는 구체적인 타입이 필요해');
+    if(r.header&&r.t.k!=='table')this.sfail('WITH HEADER LINE은 인터널 테이블에만 쓸 수 있어');
+    this.declVar(n,r.t,r.header);
+  }
+  x_datastruct(n){
+    if(this.declared.has(n))return;this.declared.add(n);
+    this.declVar(n,{k:'struct',name:n.name,comps:this.buildStruct(n)},false);
+  }
+  x_fsdecl(n){
+    if(this.declared.has(n))return;this.declared.add(n);
+    if(this.fs.has(n.name))this.sfail(`${n.name}: 이미 선언된 필드심볼이야`);
+    let t={k:'any'};
+    if(n.spec){const r=this.resolveSpec(n.spec);t=r.t}
+    if(t.k==='table')this.sfail('테이블 타입 필드심볼은 이 실습기에서 지원하지 않아');
+    this.fs.set(n.name,{name:n.name,t,ref:null});
+    this.step(n,`필드심볼 ${n.name} 선언 (${t.k==='any'?'아무 타입':tlabel(t)+' 타입'}). 아직 아무것도 가리키지 않는다.`);
+  }
+
+  num(x){
+    if(NUMK.includes(x.t.k))return x.v;
+    if(x.t.k==='struct'||x.t.k==='table')this.sfail('구조체나 테이블은 숫자 계산에 쓸 수 없어');
+    const s=String(x.v).trim();
+    if(s==='')return 0;
+    const m=s.match(/^([+-]?)(\d*)(?:\.(\d*))?([+-]?)$/);
+    if(!m||(m[2]===''&&!m[3]))this.fail(`'${s}' 값은 숫자로 바꿀 수 없어 (CONVT_NO_NUMBER)`);
+    let v=parseFloat((m[2]||'0')+'.'+(m[3]||'0'));
+    if(m[1]==='-'||m[4]==='-')v=-v;
+    return v;
+  }
+  cstr(x){const k=x.t.k;if(k==='p')return Number(x.v).toFixed(x.t.dec);if(k==='i')return String(x.v);if(k==='num')return fmtNum(x.v);if(k==='c')return String(x.v).replace(/\s+$/,'');return String(x.v)}
+  conv(x,dt){
+    if(x.t.k==='struct'||x.t.k==='table')this.sfail(`${x.t.k==='table'?'인터널 테이블':'구조체'} 전체를 ${tlabel(dt)} 타입 자리에 넣을 수 없어. 필드를 지정해줘`);
+    switch(dt.k){
+      case 'c':{const s=this.cstr(x);return s.length>dt.len?s.slice(0,dt.len).replace(/\s+$/,''):s}
+      case 'string':return this.cstr(x);
+      case 'n':{let d;if(NUMK.includes(x.t.k))d=String(Math.abs(rnd(x.v,0)));else d=String(x.v).replace(/\D/g,'');if(d.length>dt.len)d=d.slice(-dt.len);return d.padStart(dt.len,'0')}
+      case 'i':{const r=rnd(this.num(x),0);if(r>2147483647||r<-2147483648)this.fail('i 타입 범위(약 ±21억)를 넘었어 (CX_SY_ARITHMETIC_OVERFLOW)');return r}
+      case 'p':{const r=rnd(this.num(x),dt.dec);if(Math.abs(r)>=Math.pow(10,2*dt.len-1-dt.dec))this.fail('p 타입 자릿수를 넘었어 (CX_SY_CONVERSION_OVERFLOW)');return r}
+      case 'd':{if(NUMK.includes(x.t.k))this.fail('d 타입에는 날짜 문자열(예: \'20261216\')을 넣어줘');const s=String(x.v).trim();return s===''?'00000000':s.slice(0,8).padEnd(8,'0')}
+      case 't':{if(NUMK.includes(x.t.k))this.fail('t 타입에는 시간 문자열(예: \'093000\')을 넣어줘');const s=String(x.v).trim();return s===''?'000000':s.slice(0,6).padEnd(6,'0')}
+      case 'any':return x.v;
+    }
+    return x.v;
+  }
+  sameShape(a,b){
+    if(a===b)return true;
+    if(!a||!b||a.k!==b.k)return false;
+    if(a.k==='struct')return a.comps.length===b.comps.length&&a.comps.every((c,i)=>this.sameShape(c.t,b.comps[i].t));
+    if(a.k==='table')return this.sameShape(a.line,b.line);
+    return a.len===b.len&&a.dec===b.dec;
+  }
+  copyStruct(val,st,dt,what){
+    if(!this.sameShape(st,dt))this.sfail(`${what}: 구조가 달라서 옮길 수 없어 (${st.name}: ${this.structDesc(st)} / ${dt.name}: ${this.structDesc(dt)})`);
+    const o={};dt.comps.forEach((c,i)=>{o[c.name]=val[st.comps[i].name]});return o;
+  }
+  isInitial(x){
+    if(x.t.k==='table')return x.v.rows.length===0;
+    if(x.t.k==='struct')return x.t.comps.every(c=>this.isInitial({v:x.v[c.name],t:c.t}));
+    if(NUMK.includes(x.t.k))return x.v===0;
+    if(x.t.k==='c'||x.t.k==='string')return String(x.v).trim()==='';
+    return x.v===initVal(x.t);
+  }
+  cmp(a,b){
+    if(['struct','table'].includes(a.t.k)||['struct','table'].includes(b.t.k))this.sfail('구조체나 테이블 전체는 이 실습기에서 비교할 수 없어. 필드끼리 비교해줘');
+    if(NUMK.includes(a.t.k)||NUMK.includes(b.t.k)){const x=this.num(a),y=this.num(b);return x<y?-1:x>y?1:0}
+    if(a.t.k==='n'||b.t.k==='n'){const sa=String(a.v).trim(),sb=String(b.v).trim();if(/^\d+$/.test(sa)&&/^\d+$/.test(sb)){const x=Number(sa),y=Number(sb);return x<y?-1:x>y?1:0}}
+    const sa=String(a.v).replace(/\s+$/,''),sb=String(b.v).replace(/\s+$/,'');
+    return sa<sb?-1:sa>sb?1:0;
+  }
+  fsTarget(f){
+    const R=f.ref;
+    if(R.kind==='row'){
+      const v=this.vars.get(R.tbl);const row=v.value.rows.find(x=>x.id===R.id);
+      if(!row)this.fail(`${f.name}: 가리키던 행이 삭제돼서 더 이상 쓸 수 없어`);
+      return{t:v.t.line,get:()=>row.v,set:val=>{row.v=val},label:f.name};
+    }
+    const v=this.vars.get(R.name);
+    return{t:v.t,get:()=>v.value,set:val=>{v.value=val},label:f.name};
+  }
+  ref(p,ctx){
+    if(ctx&&ctx.row&&!p.base.startsWith('<')&&!p.body&&!p.comps.length){
+      const c=ctx.lineT.comps.find(x=>x.name===p.base);
+      if(c)return{t:c.t,get:()=>ctx.row.v[c.name],set:val=>{ctx.row.v[c.name]=val},label:c.name};
+    }
+    let r;
+    if(p.base==='sy'){
+      if(p.comps.length!==1)this.sfail('sy 필드는 sy-subrc처럼 써줘');
+      const f=p.comps[0];
+      if(['subrc','tabix','index'].includes(f))return{t:{k:'i'},get:()=>this.sy[f],set:val=>{this.sy[f]=val},label:'sy-'+f};
+      if(f==='datum'){const d=new Date();const s=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');return{t:{k:'d'},get:()=>s,set:()=>{},label:'sy-datum'}}
+      if(f==='uzeit'){const d=new Date();const s=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('');return{t:{k:'t'},get:()=>s,set:()=>{},label:'sy-uzeit'}}
+      this.sfail(`sy-${f}: 이 실습기는 sy-subrc, sy-tabix, sy-index, sy-datum, sy-uzeit만 지원해`);
+    }
+    if(p.base.startsWith('<')){
+      const f=this.fs.get(p.base);
+      if(!f)this.sfail(`${p.base}: 선언되지 않은 필드심볼이야. FIELD-SYMBOLS로 먼저 선언해줘`);
+      if(!f.ref)this.fail(`${p.base}: 아직 아무것도 가리키지 않는 필드심볼이야 (GETWA_NOT_ASSIGNED)`);
+      if(p.body)this.sfail(`${p.raw}: 필드심볼에는 []를 붙일 수 없어`);
+      r=this.fsTarget(f);
+    }else{
+      const v=this.vars.get(p.base);
+      if(!v)this.sfail(`'${p.base}': 선언되지 않은 이름이야. DATA로 먼저 선언했는지, 철자가 맞는지 확인해줘`);
+      if(v.t.k==='table'){
+        if(p.body||!v.header){
+          if(p.comps.length)this.sfail(`${p.raw}: ${p.base}는 헤더라인이 없는 인터널 테이블이라 '-필드'로 바로 접근할 수 없어. WA로 읽어서 써줘`);
+          return{t:v.t,get:()=>v.value,set:null,label:p.base,tvar:v};
+        }
+        r={t:v.t.line,get:()=>v.header,set:val=>{v.header=val},label:p.base,hdr:v};
+      }else{
+        if(p.body)this.sfail(`${p.raw}: 인터널 테이블이 아니라서 []를 붙일 수 없어`);
+        r={t:v.t,get:()=>v.value,set:val=>{v.value=val},label:p.base,var:v};
+      }
+    }
+    for(const c of p.comps){
+      const parent=r;
+      if(parent.t.k!=='struct')this.sfail(`${parent.label}: 구조체가 아니라서 '-${c}'를 쓸 수 없어`);
+      const comp=parent.t.comps.find(x=>x.name===c);
+      if(!comp)this.sfail(`${parent.label}에는 ${c} 필드가 없어. 있는 필드: ${parent.t.comps.map(x=>x.name).join(', ')}`);
+      r={t:comp.t,get:()=>parent.get()[c],set:val=>{parent.get()[c]=val},label:parent.label+'-'+c};
+    }
+    return r;
+  }
+  eval(e,ctx){
+    switch(e.t){
+      case 'lit':return{v:e.v,t:{k:'c',len:Math.max(1,e.v.length)}};
+      case 'str':return{v:e.v,t:{k:'string'}};
+      case 'num':return{v:e.v,t:{k:'i'}};
+      case 'path':{const r=this.ref(e,ctx);return{v:r.get(),t:r.t,r}}
+      case 'neg':return{v:-this.num(this.eval(e.e,ctx)),t:{k:'num'}};
+      case 'bin':{
+        const a=this.num(this.eval(e.l,ctx)),b=this.num(this.eval(e.r,ctx));let v;
+        if((e.op==='/'||e.op==='DIV'||e.op==='MOD')&&b===0)this.fail('0으로 나눌 수 없어 (CX_SY_ZERODIVIDE)');
+        switch(e.op){case '+':v=a+b;break;case '-':v=a-b;break;case '*':v=a*b;break;case '/':v=a/b;break;case 'DIV':v=Math.floor(a/b);break;case 'MOD':v=a-b*Math.floor(a/b);break}
+        return{v,t:{k:'num'}};
+      }
+      case 'fn':{
+        if(e.f==='LINES'){
+          let tv=null;
+          if(e.a.t==='path'&&!e.a.comps.length&&!e.a.base.startsWith('<')){const v=this.vars.get(e.a.base);if(v&&v.t.k==='table')tv=v.value}
+          if(!tv){const x=this.eval(e.a,ctx);if(x.t.k!=='table')this.sfail('lines( )에는 인터널 테이블 이름을 넣어줘');tv=x.v}
+          return{v:tv.rows.length,t:{k:'i'}};
+        }
+        const x=this.eval(e.a,ctx);
+        if(e.f==='STRLEN')return{v:this.cstr(x).length,t:{k:'i'}};
+        return{v:Math.abs(this.num(x)),t:{k:'num'}};
+      }
+    }
+  }
+  cond(c,ctx){
+    switch(c.t){
+      case 'and':return this.cond(c.l,ctx)&&this.cond(c.r,ctx);
+      case 'or':return this.cond(c.l,ctx)||this.cond(c.r,ctx);
+      case 'not':return!this.cond(c.e,ctx);
+      case 'cmp':{const r=this.cmp(this.eval(c.l,ctx),this.eval(c.r,ctx));switch(c.op){case '=':return r===0;case '<>':return r!==0;case '<':return r<0;case '>':return r>0;case '<=':return r<=0;case '>=':return r>=0}return false}
+      case 'initial':{const ini=this.isInitial(this.eval(c.e,ctx));return c.neg?!ini:ini}
+      case 'assigned':{
+        if(c.e.t!=='path'||!c.e.base.startsWith('<')||c.e.comps.length)this.sfail('IS ASSIGNED는 필드심볼에만 쓸 수 있어');
+        const f=this.fs.get(c.e.base);if(!f)this.sfail(`${c.e.base}: 선언되지 않은 필드심볼이야`);
+        let a=!!f.ref;
+        if(a&&f.ref.kind==='row'){const v=this.vars.get(f.ref.tbl);a=v.value.rows.some(x=>x.id===f.ref.id)}
+        return c.neg?!a:a;
+      }
+      case 'between':{const x=this.eval(c.e,ctx);const r=this.cmp(x,this.eval(c.a,ctx))>=0&&this.cmp(x,this.eval(c.b,ctx))<=0;return c.neg?!r:r}
+    }
+  }
+
+  tbl(p){
+    if(p.comps.length)this.sfail(`'${p.raw}': 이 자리에는 인터널 테이블 이름이 와야 해`);
+    if(p.base.startsWith('<'))this.sfail('필드심볼로 가리킨 테이블은 이 실습기에서 지원하지 않아');
+    const v=this.vars.get(p.base);
+    if(!v)this.sfail(`'${p.base}': 선언되지 않은 이름이야. DATA로 먼저 선언했는지 확인해줘 (DB 테이블 문법은 지원하지 않아)`);
+    if(v.t.k!=='table')this.sfail(`${p.base}: 인터널 테이블이 아니야 (${v.t.k==='struct'?'구조체':tlabel(v.t)})`);
+    return{v,T:v.value,t:v.t,L:v.t.line,name:p.base};
+  }
+  waVal(p,tb){
+    const x=this.eval(p);
+    if(x.t.k!=='struct')this.sfail(`${p.raw}: 구조체(WA)가 아니라서 ${tb.name}의 행으로 쓸 수 없어`);
+    return this.copyStruct(x.v,x.t,tb.L,`${p.raw} → ${tb.name}`);
+  }
+  hdrVal(tb){
+    if(!tb.v.header)this.sfail(`${tb.name}: 헤더라인이 없는 테이블이라 WA를 생략할 수 없어. FROM wa나 INTO wa를 적어줘`);
+    return Object.assign({},tb.v.header);
+  }
+  idxOf(e){return this.conv(this.eval(e),{k:'i'})}
+  keyCmp(tb,a,b){for(const f of tb.t.key.fields){const ct=compT(tb.L,f);const r=this.cmp({v:a[f],t:ct},{v:b[f],t:ct});if(r)return r}return 0}
+  keyEq(L,a,b,fields){return fields.every(f=>{const ct=compT(L,f);return this.cmp({v:a[f],t:ct},{v:b[f],t:ct})===0})}
+  keyDesc(L,val,fields){return fields.map(f=>`${f} = ${dispQ(val[f],compT(L,f))}`).join(', ')}
+  rowTxt(L,v){return L.comps.map(c=>disp(v[c.name],c.t)||'(공백)').join(' | ')}
+  curLoop(tb){for(let i=this.loops.length-1;i>=0;i--)if(this.loops[i].T===tb.T)return this.loops[i];return null}
+  insAt(tb,i0,v){
+    const row={id:this.nid++,v};
+    tb.T.rows.splice(i0,0,row);tb.T.mem='alloc';
+    for(const c of this.loops)if(c.T===tb.T&&i0<=c.pos)c.pos++;
+    return row;
+  }
+  delAt(tb,i0){
+    const[row]=tb.T.rows.splice(i0,1);
+    for(const c of this.loops)if(c.T===tb.T){if(i0<c.pos)c.pos--;else if(i0===c.pos)c.deleted=true}
+    return row;
+  }
+  appendRow(tb,val){
+    if(tb.t.kind==='HASHED')this.sfail('HASHED 테이블에는 APPEND를 쓸 수 없어. INSERT wa INTO TABLE itab을 써줘');
+    if(tb.t.kind==='SORTED'&&tb.T.rows.length){
+      const r=this.keyCmp(tb,tb.T.rows[tb.T.rows.length-1].v,val);
+      if(r>0)this.fail('SORTED 테이블에 APPEND하면 키 순서를 지켜야 해. 순서가 깨져서 덤프 (ITAB_ILLEGAL_SORT_ORDER). 키 위치에 넣으려면 INSERT ... INTO TABLE');
+      if(r===0&&tb.t.key.unique)this.fail('유니크 키가 중복돼서 덤프 (ITAB_DUPLICATE_KEY)');
+    }
+    return this.insAt(tb,tb.T.rows.length,val);
+  }
+  insTable(tb,val){
+    const rows=tb.T.rows;
+    if(tb.t.kind==='STANDARD'){const row=this.insAt(tb,rows.length,val);return{row,idx:rows.length}}
+    if(tb.t.key.unique&&rows.some(r=>this.keyCmp(tb,r.v,val)===0))return null;
+    if(tb.t.kind==='HASHED'){const row=this.insAt(tb,rows.length,val);return{row,idx:rows.length}}
+    let i=0;while(i<rows.length&&this.keyCmp(tb,rows[i].v,val)<0)i++;
+    const row=this.insAt(tb,i,val);return{row,idx:i+1};
+  }
+  bindFs(name,tb,row){
+    const f=this.fs.get(name);
+    if(!f)this.sfail(`${name}: 선언되지 않은 필드심볼이야. FIELD-SYMBOLS로 먼저 선언해줘`);
+    if(f.t.k!=='any'&&!this.sameShape(f.t,tb.L))this.sfail(`${name}: 필드심볼 타입(${tlabel(f.t)})이 ${tb.name}의 라인 타입과 달라`);
+    f.ref={kind:'row',tbl:tb.name,id:row.id};
+  }
+  pickRows(src,fi,ti,L,name){
+    const rows=src.T.rows;
+    const a=fi?this.idxOf(fi):1,b=ti?this.idxOf(ti):rows.length;
+    if(a<1)this.fail('FROM 값은 1 이상이어야 해');
+    if(!this.sameShape(src.L,L))this.sfail(`${src.name}와 ${name}의 라인 타입이 달라`);
+    return rows.slice(a-1,Math.max(a-1,Math.min(b,rows.length))).map(r=>Object.assign({},r.v));
+  }
+
+  x_append(n){
+    const tb=this.tbl(n.itab);
+    if(n.src==='lines'){
+      const src=this.tbl(n.from);
+      const pick=this.pickRows(src,n.fi,n.ti,tb.L,tb.name);
+      const ids=[];for(const v of pick)ids.push(this.appendRow(tb,v).id);
+      if(pick.length)this.sy.tabix=tb.T.rows.length;
+      this.step(n,pick.length?`${src.name}의 행 ${pick.length}개를 ${tb.name} 맨 끝에 한 번에 붙임. 이제 ${tb.name}는 ${tb.T.rows.length}행.`:`${src.name}에 붙일 행이 없어서 아무것도 추가되지 않음`);
+      return;
+    }
+    let val,how;
+    if(n.src==='initial'){val=initVal(tb.L);how='빈 행(모든 필드 초기값)을'}
+    else if(n.src==='header'){val=this.hdrVal(tb);how='헤더라인 값을 복사해서'}
+    else{val=this.waVal(n.wa,tb);how=`${n.wa.raw} 값을 복사해서`}
+    const row=this.appendRow(tb,val);const idx=tb.T.rows.length;this.sy.tabix=idx;
+    let extra='';
+    if(n.assigning){this.bindFs(n.assigning,tb,row);extra=` 그리고 ${n.assigning}에 이 행을 연결 (필드심볼로 값을 넣으면 행에 바로 들어감).`}
+    this.step(n,`${how} ${tb.name} 맨 끝(${idx}번째 행)에 추가. sy-tabix = ${idx}.${extra}`);
+  }
+  x_insert(n){
+    const tb=this.tbl(n.itab);
+    if(n.form==='lines-table'||n.form==='lines-index'){
+      const src=this.tbl(n.from);
+      const pick=this.pickRows(src,n.fi,n.ti,tb.L,tb.name);
+      if(n.form==='lines-table'){
+        for(const v of pick){if(!this.insTable(tb,v))this.fail('유니크 키가 중복된 행이 있어서 덤프 (ITAB_DUPLICATE_KEY)')}
+        this.step(n,`${src.name}의 행 ${pick.length}개를 ${tb.name}에 INTO TABLE 방식으로 추가. ${tb.t.kind==='STANDARD'?'STANDARD 테이블이라 맨 끝에 붙음.':'키 순서에 맞는 위치에 들어감.'}`);
+        return;
+      }
+      if(tb.t.kind==='HASHED')this.sfail('HASHED 테이블은 INDEX를 쓸 수 없어');
+      let i;
+      if(n.idx)i=this.idxOf(n.idx);
+      else{const c=this.curLoop(tb);if(!c)this.sfail('INDEX 없는 INSERT LINES OF ... INTO itab은 같은 테이블을 도는 LOOP 안에서만 쓸 수 있어');i=c.pos+1}
+      if(i<=0)this.fail(`INDEX ${i}: 행 번호는 1 이상이어야 해 (TABLE_INVALID_INDEX)`);
+      if(i>tb.T.rows.length+1){this.sy.subrc=4;this.step(n,`${tb.name}는 ${tb.T.rows.length}행이라 ${i}번째 위치에 넣을 수 없음. sy-subrc = 4`);return}
+      pick.forEach((v,k)=>this.insAt(tb,i-1+k,v));
+      this.sy.subrc=0;
+      this.step(n,`${src.name}의 행 ${pick.length}개를 ${tb.name}의 ${i}번째 위치부터 끼워 넣음. sy-subrc = 0`);
+      return;
+    }
+    let val,how;
+    if(n.src==='initial'){val=initVal(tb.L);how='빈 행을'}
+    else if(n.src==='header'){val=this.hdrVal(tb);how='헤더라인 값을'}
+    else{val=this.waVal(n.wa,tb);how=`${n.wa.raw} 값을`}
+    if(n.form==='table'){
+      const r=this.insTable(tb,val);
+      if(!r){this.sy.subrc=4;this.step(n,`${tb.name}에 키(${this.keyDesc(tb.L,val,tb.t.key.fields)})가 같은 행이 이미 있어서 추가하지 않음 (유니크 키). sy-subrc = 4`);return}
+      this.sy.subrc=0;if(tb.t.kind!=='HASHED')this.sy.tabix=r.idx;
+      if(n.assigning)this.bindFs(n.assigning,tb,r.row);
+      const where=tb.t.kind==='STANDARD'?`STANDARD 테이블이라 맨 끝(${r.idx}번째 행)에 추가`:tb.t.kind==='SORTED'?`SORTED 테이블이라 키(${tb.t.key.fields.join(', ')}) 순서에 맞는 ${r.idx}번째 위치에 추가`:'HASHED 테이블에 추가';
+      this.step(n,`${how} INTO TABLE로 넣음: ${where}. sy-subrc = 0`);
+      return;
+    }
+    if(tb.t.kind==='HASHED')this.sfail('HASHED 테이블은 INDEX를 쓸 수 없어. INSERT wa INTO TABLE itab을 써줘');
+    let i,viaLoop=false;
+    if(n.idx)i=this.idxOf(n.idx);
+    else{const c=this.curLoop(tb);if(!c)this.sfail('INDEX 없는 INSERT wa INTO itab은 같은 테이블을 도는 LOOP 안에서만 쓸 수 있어. INDEX n을 적어줘');i=c.pos+1;viaLoop=true}
+    if(i<=0)this.fail(`INDEX ${i}: 행 번호는 1 이상이어야 해 (TABLE_INVALID_INDEX)`);
+    const lines=tb.T.rows.length;
+    if(i>lines+1){this.sy.subrc=4;this.step(n,`${tb.name}는 ${lines}행이라 ${i}번째 위치에는 넣을 수 없음 (최대 ${lines+1}). 추가되지 않음. sy-subrc = 4`);return}
+    if(tb.t.kind==='SORTED'){
+      const prev=tb.T.rows[i-2],next=tb.T.rows[i-1];
+      const bad=(prev&&this.keyCmp(tb,prev.v,val)>(tb.t.key.unique?-1:0))||(next&&this.keyCmp(tb,val,next.v)>(tb.t.key.unique?-1:0));
+      if(bad)this.fail('SORTED 테이블은 키 순서가 깨지는 위치에 INSERT할 수 없어 (ITAB_ILLEGAL_SORT_ORDER)');
+    }
+    const row=this.insAt(tb,i-1,val);this.sy.subrc=0;this.sy.tabix=i;
+    if(n.assigning)this.bindFs(n.assigning,tb,row);
+    this.step(n,`${how} ${tb.name}의 ${i}번째 위치에 끼워 넣음${viaLoop?' (LOOP 현재 행 앞)':''}.${lines>=i?` 원래 ${i}~${lines}번째 행은 한 칸씩 뒤로 밀림.`:''} sy-subrc = 0`);
+  }
+  x_collect(n){
+    const tb=this.tbl(n.itab);
+    const val=n.wa?this.waVal(n.wa,tb):this.hdrVal(tb);
+    const keyF=tb.t.key.fields;
+    const non=tb.L.comps.filter(c=>!keyF.includes(c.name));
+    const bad=non.find(c=>!['i','p'].includes(c.t.k));
+    if(bad)this.sfail(`COLLECT를 쓰려면 키가 아닌 필드가 모두 숫자형(i, p)이어야 해. ${bad.name}(${tlabel(bad.t)}) 필드가 숫자형이 아니야`);
+    const i=tb.T.rows.findIndex(r=>this.keyEq(tb.L,r.v,val,keyF));
+    const kd=this.keyDesc(tb.L,val,keyF);
+    if(i>=0){
+      const row=tb.T.rows[i];const parts=[];
+      for(const c of non){const old=row.v[c.name];const nv=this.conv({v:old+val[c.name],t:{k:'num'}},c.t);row.v[c.name]=nv;parts.push(`${c.name} ${disp(old,c.t)} + ${disp(val[c.name],c.t)} = ${disp(nv,c.t)}`)}
+      this.sy.tabix=i+1;
+      this.step(n,`키(${kd})가 같은 ${i+1}번째 행이 있어서 새 행을 만들지 않고 숫자 필드끼리 더함: ${parts.join(', ')}. sy-tabix = ${i+1}`);
+    }else{
+      const r=tb.t.kind==='STANDARD'?{idx:(this.appendRow(tb,val),tb.T.rows.length)}:this.insTable(tb,val);
+      this.sy.tabix=r.idx;
+      this.step(n,`키(${kd})가 같은 행이 없어서 새 행으로 추가 (${r.idx}번째 행). sy-tabix = ${r.idx}`);
+    }
+  }
+  applyFields(row,val,fields){const ch=[];for(const f of fields)if(row.v[f]!==val[f]){ch.push(f);row.v[f]=val[f]}return ch}
+  chDesc(ch){return ch.length?` 바뀐 필드: ${ch.join(', ')}.`:' (값이 같아서 실제로 바뀐 필드는 없음)'}
+  x_modify(n){
+    const tb=this.tbl(n.itab),L=tb.L,rows=tb.T.rows;
+    const val=n.wa?this.waVal(n.wa,tb):this.hdrVal(tb);
+    const src=n.wa?n.wa.raw:'헤더라인';
+    if(n.trans)for(const f of n.trans)if(!L.comps.some(c=>c.name===f))this.sfail(`TRANSPORTING ${f}: ${tb.name}에는 ${f} 필드가 없어`);
+    const keyF=tb.t.key.fields;
+    if(n.trans&&tb.t.kind!=='STANDARD'&&n.trans.some(f=>keyF.includes(f)))this.sfail('SORTED, HASHED 테이블의 키 필드는 TRANSPORTING에 넣을 수 없어');
+    if(n.form==='table'){
+      if(!keyF.length)this.sfail('키가 없는 테이블에는 MODIFY TABLE을 쓸 수 없어');
+      const kd=this.keyDesc(L,val,keyF);
+      const i=rows.findIndex(r=>this.keyEq(L,r.v,val,keyF));
+      if(i<0){this.sy.subrc=4;this.step(n,`${src}의 키(${kd})와 같은 행이 없어서 아무것도 수정하지 않음. sy-subrc = 4`);return}
+      const fields=n.trans||L.comps.map(c=>c.name).filter(f=>!keyF.includes(f));
+      const ch=this.applyFields(rows[i],val,fields);this.sy.subrc=0;
+      this.step(n,`${src}의 키 필드 값(${kd})을 검색 조건으로 써서 ${i+1}번째 행을 찾아 나머지 필드를 덮어씀.${this.chDesc(ch)} sy-subrc = 0`,[{tbl:tb.name,id:rows[i].id,label:'키로 찾은 행'}]);
+      return;
+    }
+    if(n.form==='where'){
+      let cnt=0;const focus=[],chg=new Set();
+      for(const row of rows)if(this.cond(n.where,{row,lineT:L})){this.applyFields(row,val,n.trans).forEach(f=>chg.add(f));cnt++;focus.push({tbl:tb.name,id:row.id,label:'WHERE 조건 일치'})}
+      this.sy.subrc=cnt?0:4;
+      this.step(n,cnt?`WHERE 조건에 맞는 ${cnt}개 행에서 ${n.trans.join(', ')} 필드만 ${src} 값으로 바꿈. 나머지 필드는 ${src} 값과 상관없이 그대로. sy-subrc = 0`:'WHERE 조건에 맞는 행이 없어서 아무것도 수정하지 않음. sy-subrc = 4',focus);
+      return;
+    }
+    if(tb.t.kind==='HASHED')this.sfail('HASHED 테이블은 INDEX를 쓸 수 없어. MODIFY TABLE itab FROM wa를 써줘');
+    let i,viaLoop=false;
+    if(n.idx)i=this.idxOf(n.idx);
+    else{
+      const c=this.curLoop(tb);
+      if(!c)this.sfail('INDEX를 생략한 MODIFY는 같은 테이블을 도는 LOOP 안에서만 쓸 수 있어. LOOP 밖에서는 INDEX n을 적어줘');
+      if(c.deleted)this.fail('LOOP 현재 행이 이미 삭제돼서 수정할 수 없어');
+      i=c.pos+1;viaLoop=true;
+    }
+    if(i<=0)this.fail(`INDEX ${i}: 행 번호는 1 이상이어야 해 (TABLE_INVALID_INDEX)`);
+    if(i>rows.length){this.sy.subrc=4;this.step(n,`${tb.name}에 ${i}번째 행이 없어서 (지금 ${rows.length}행) 수정하지 않음. sy-subrc = 4`);return}
+    const row=rows[i-1];
+    const fields=n.trans||L.comps.map(c=>c.name);
+    if(tb.t.kind==='SORTED'&&keyF.some(f=>fields.includes(f)&&this.cmp({v:row.v[f],t:compT(L,f)},{v:val[f],t:compT(L,f)})!==0))this.fail('SORTED 테이블의 키 필드 값은 MODIFY로 바꿀 수 없어 (덤프)');
+    const ch=this.applyFields(row,val,fields);this.sy.subrc=0;
+    this.step(n,`${viaLoop?`INDEX를 생략해서 LOOP 현재 행(${i}번째, sy-tabix = ${i})`:`${i}번째 행`}을 ${src} 값으로 덮어씀${n.trans?` (TRANSPORTING: ${n.trans.join(', ')}만)`:''}.${this.chDesc(ch)} sy-subrc = 0`);
+  }
+  x_delete(n){
+    const tb=this.tbl(n.itab),L=tb.L,rows=tb.T.rows;
+    if(n.form==='adjacent'){
+      let fields;
+      if(n.cmp==='all')fields=L.comps.map(c=>c.name);
+      else if(n.cmp){for(const f of n.cmp)if(!L.comps.some(c=>c.name===f))this.sfail(`COMPARING ${f}: ${tb.name}에는 ${f} 필드가 없어`);fields=n.cmp}
+      else fields=tb.t.key.fields;
+      let cnt=0,i=1;const gone=[];
+      while(i<rows.length){if(this.keyEq(L,rows[i].v,rows[i-1].v,fields)){gone.push(i+cnt+1);this.delAt(tb,i);cnt++}else i++}
+      this.sy.subrc=cnt?0:4;
+      this.step(n,cnt?`바로 위 행과 ${fields.join(', ')} 값이 같은 행 ${cnt}개 삭제 (원래 ${gone.join(', ')}번째 행). sy-subrc = 0`:`바로 위 행과 ${fields.join(', ')} 값이 같은 행이 없어서 삭제된 행 없음. 떨어져 있는 중복은 못 찾으니 먼저 SORT했는지 확인. sy-subrc = 4`);
+      return;
+    }
+    if(n.form==='table'){
+      let val,keyF=tb.t.key.fields,kd;
+      if(n.pairs){
+        val={};keyF=[];
+        for(const p of n.pairs){const ct=compT(L,p.f);if(!ct)this.sfail(`${tb.name}에는 ${p.f} 필드가 없어`);val[p.f]=this.conv(this.eval(p.e),ct);keyF.push(p.f)}
+      }else val=n.wa?this.waVal(n.wa,tb):this.hdrVal(tb);
+      if(!keyF.length)this.sfail('키가 없는 테이블에는 DELETE TABLE을 쓸 수 없어');
+      kd=this.keyDesc(L,val,keyF);
+      const i=rows.findIndex(r=>this.keyEq(L,r.v,val,keyF));
+      if(i<0){this.sy.subrc=4;this.step(n,`키(${kd})가 같은 행이 없어서 삭제하지 않음. sy-subrc = 4`);return}
+      this.delAt(tb,i);this.sy.subrc=0;
+      this.step(n,`${n.wa?n.wa.raw+'의 ':''}키 필드 값(${kd})과 같은 ${i+1}번째 행 삭제. 키가 아닌 필드 값은 비교하지 않음. sy-subrc = 0`);
+      return;
+    }
+    if(tb.t.kind==='HASHED'&&n.form==='index')this.sfail('HASHED 테이블은 INDEX를 쓸 수 없어. DELETE TABLE itab FROM wa를 써줘');
+    if(n.form==='index'){
+      let i,viaLoop=false;
+      if(n.idx)i=this.idxOf(n.idx);
+      else{const c=this.curLoop(tb);if(!c)this.sfail('DELETE itab에는 INDEX n이나 WHERE 조건을 적어줘');if(c.deleted)this.fail('LOOP 현재 행이 이미 삭제됐어');i=c.pos+1;viaLoop=true}
+      if(i<=0)this.fail(`INDEX ${i}: 행 번호는 1 이상이어야 해 (TABLE_INVALID_INDEX)`);
+      if(i>rows.length){this.sy.subrc=4;this.step(n,`${tb.name}에 ${i}번째 행이 없어서 (지금 ${rows.length}행) 삭제하지 않음. sy-subrc = 4`);return}
+      const lines=rows.length;this.delAt(tb,i-1);this.sy.subrc=0;
+      this.step(n,`${viaLoop?'LOOP 현재 행':`${i}번째 행`} 삭제.${i<lines?` 뒤에 있던 ${i+1}~${lines}번째 행이 한 칸씩 앞으로 당겨짐.`:''} sy-subrc = 0`);
+      return;
+    }
+    const fromE=n.from?this.eval(n.from):null;
+    if(fromE&&fromE.t.k==='struct')this.sfail('DELETE itab FROM wa는 DB 테이블 문법이야. 인터널 테이블에서 WA의 키로 지우려면 DELETE TABLE itab FROM wa');
+    const a=fromE?this.conv(fromE,{k:'i'}):1,b=n.to?this.idxOf(n.to):rows.length;
+    if(a<=0)this.fail(`FROM ${a}: 행 번호는 1 이상이어야 해 (TABLE_INVALID_INDEX)`);
+    const ids=[],last=Math.min(b,rows.length);
+    for(let i=a-1;i<last;i++){const row=rows[i];if(!n.where||this.cond(n.where,{row,lineT:L}))ids.push({id:row.id,idx:i+1})}
+    for(const x of ids){const k=rows.findIndex(r=>r.id===x.id);this.delAt(tb,k)}
+    this.sy.subrc=ids.length?0:4;
+    if(a>last){this.step(n,`${tb.name}는 ${rows.length}행이라 ${a}번째 행부터는 지울 행이 없음. sy-subrc = 4`);return}
+    const rng=(n.from||n.to)?`${a}~${last}번째 범위에서 `:'';
+    this.step(n,ids.length?`${rng}${n.where?'WHERE 조건에 맞는 ':''}행 ${ids.length}개 삭제 (원래 ${ids.map(x=>x.idx).join(', ')}번째 행). sy-subrc = 0`:`${rng}${n.where?'WHERE 조건에 맞는 ':'지울 '}행이 없어서 삭제된 행 없음. sy-subrc = 4`);
+  }
+  x_read(n){
+    const tb=this.tbl(n.itab),L=tb.L,rows=tb.T.rows;
+    let target;
+    if(n.into){const r=this.ref(n.into);if(r.t.k!=='struct')this.sfail(`${n.into.raw}: 구조체(WA)가 아니라서 행을 담을 수 없어`);if(!n.trans&&!this.sameShape(r.t,L))this.sfail(`${n.into.raw}의 구조가 ${tb.name}의 라인 타입과 달라`);target='into'}
+    else if(n.assigning)target='fs';
+    else if(n.noFields)target='none';
+    else if(tb.v.header)target='header';
+    else this.sfail('READ TABLE에는 INTO wa나 ASSIGNING <fs>가 필요해');
+    let i=-1,how,sub=4;
+    if(n.idx){
+      if(tb.t.kind==='HASHED')this.sfail('HASHED 테이블은 INDEX를 쓸 수 없어');
+      const k=this.idxOf(n.idx);how=`INDEX ${k}`;
+      if(k>=1&&k<=rows.length)i=k-1;
+    }else{
+      const pairs=n.pairs.map(p=>{const ct=compT(L,p.f);if(!ct)this.sfail(`WITH KEY ${p.f}: ${tb.name}에는 ${p.f} 필드가 없어`);return{f:p.f,t:ct,x:this.eval(p.e)}});
+      how=`WITH KEY ${pairs.map(p=>`${p.f} = ${dispQ(p.x.v,p.x.t)}`).join(' ')}`;
+      const tc=r=>{for(const p of pairs){const c=this.cmp({v:r.v[p.f],t:p.t},p.x);if(c)return c}return 0};
+      if(n.binary){
+        let lo=0,hi=rows.length;
+        while(lo<hi){const mid=(lo+hi)>>1;if(tc(rows[mid])<0)lo=mid+1;else hi=mid}
+        if(lo<rows.length&&tc(rows[lo])===0)i=lo;else{sub=lo>=rows.length?8:4;this.sy.tabix=lo+1}
+        how+=' BINARY SEARCH';
+      }else i=rows.findIndex(r=>tc(r)===0);
+    }
+    if(i<0){
+      this.sy.subrc=sub;
+      this.step(n,`${how}: 조건에 맞는 행이 없음. sy-subrc = ${sub}.${target==='into'?` ${n.into.raw} 값은 이전 그대로.`:''}${n.binary?' BINARY SEARCH는 정렬된 테이블에서만 제대로 찾는다.':''}`);
+      return;
+    }
+    const row=rows[i];this.sy.subrc=0;this.sy.tabix=i+1;
+    let d;
+    if(target==='into'){
+      const r=this.ref(n.into);
+      if(n.trans){for(const f of n.trans){const li=L.comps.findIndex(c=>c.name===f);if(li<0)this.sfail(`TRANSPORTING ${f}: ${tb.name}에는 ${f} 필드가 없어`);const wc=r.t.comps[li]||r.t.comps.find(c=>c.name===f);if(!wc)this.sfail(`${n.into.raw}에 ${f}에 해당하는 필드가 없어`);r.get()[wc.name]=row.v[f]}d=`${i+1}번째 행을 찾아서 ${n.trans.join(', ')} 필드만 ${n.into.raw}에 복사`}
+      else{r.set(this.copyStruct(row.v,L,r.t,''));d=`${i+1}번째 행을 찾아서 ${n.into.raw}에 복사 (복사본이라 ${n.into.raw}를 바꿔도 테이블은 그대로)`}
+    }else if(target==='fs'){this.bindFs(n.assigning,tb,row);d=`${i+1}번째 행을 찾아서 ${n.assigning}에 연결 (복사하지 않고 행을 직접 가리킴)`}
+    else if(target==='header'){tb.v.header=Object.assign({},row.v);d=`${i+1}번째 행을 찾아서 헤더라인에 복사`}
+    else d=`${i+1}번째 행이 있는지만 확인 (TRANSPORTING NO FIELDS)`;
+    this.step(n,`${how}: ${d}. sy-subrc = 0, sy-tabix = ${i+1}`,[{tbl:tb.name,id:row.id,label:'READ로 찾은 행'}]);
+  }
+  x_loop(n){
+    const tb=this.tbl(n.itab),L=tb.L;
+    let target;
+    if(n.into){const r=this.ref(n.into);if(r.t.k!=='struct'||!this.sameShape(r.t,L))this.sfail(`${n.into.raw}의 구조가 ${tb.name}의 라인 타입과 달라`);target='into'}
+    else if(n.assigning){const f=this.fs.get(n.assigning);if(!f)this.sfail(`${n.assigning}: 선언되지 않은 필드심볼이야`);target='fs'}
+    else if(n.noFields)target='none';
+    else if(tb.v.header)target='header';
+    else this.sfail('LOOP AT에는 INTO wa나 ASSIGNING <fs>가 필요해');
+    if(tb.t.kind==='HASHED'&&(n.from||n.to))this.sfail('HASHED 테이블에는 FROM, TO를 쓸 수 없어');
+    const from=n.from?this.idxOf(n.from):1,to=n.to?this.idxOf(n.to):null;
+    const save=this.sy.tabix;
+    const c={T:tb.T,pos:Math.max(from,1)-1,deleted:false};
+    this.loops.push(c);this.iter++;
+    let count=0;
+    try{
+      while(c.pos<tb.T.rows.length&&(to==null||c.pos<to)){
+        const row=tb.T.rows[c.pos];
+        if(n.where&&!this.cond(n.where,{row,lineT:L})){c.pos++;continue}
+        count++;this.sy.tabix=c.pos+1;c.deleted=false;
+        let d;
+        if(target==='into'){const r=this.ref(n.into);r.set(this.copyStruct(row.v,L,r.t,''));d=`${c.pos+1}번째 행을 ${n.into.raw}에 복사`}
+        else if(target==='fs'){this.bindFs(n.assigning,tb,row);d=`${c.pos+1}번째 행을 ${n.assigning}에 연결`}
+        else if(target==='header'){tb.v.header=Object.assign({},row.v);d=`${c.pos+1}번째 행을 헤더라인에 복사`}
+        else d=`${c.pos+1}번째 행`;
+        this.curLine=n.line;this.curText=n.text;
+        this.step(n,`LOOP ${count}회차: ${d}. sy-tabix = ${c.pos+1}`,[{tbl:tb.name,id:row.id,label:'LOOP 현재 행'}]);
+        let brk=false;
+        try{this.block(n.body)}
+        catch(e){if(e instanceof LoopCont){}else if(e instanceof LoopExit)brk=true;else throw e}
+        if(brk)break;
+        if(c.deleted)c.deleted=false;else c.pos++;
+      }
+    }finally{this.loops.splice(this.loops.indexOf(c),1);this.iter--}
+    this.sy.tabix=save;this.sy.subrc=count?0:4;
+    this.curLine=n.endLine;
+    this.step({line:n.endLine,text:'ENDLOOP.'},`LOOP 종료: ${count}번 반복${n.where?' (WHERE 조건에 맞는 행만)':''}. sy-subrc = ${count?0:4}, sy-tabix는 LOOP 전 값(${save})으로 돌아감`);
+  }
+  x_sort(n){
+    const tb=this.tbl(n.itab),L=tb.L;
+    if(tb.t.kind==='SORTED')this.sfail('SORTED 테이블은 이미 키 순서로 정렬돼 있어서 SORT할 수 없어');
+    if(this.loops.some(c=>c.T===tb.T))this.fail('LOOP 중인 테이블은 SORT할 수 없어');
+    let crit;
+    if(n.by)crit=n.by.map(b=>{const t=compT(L,b.f);if(!t)this.sfail(`BY ${b.f}: ${tb.name}에는 ${b.f} 필드가 없어`);return{f:b.f,t,dir:b.dir||n.gdir}});
+    else{const kf=tb.t.key.fields;if(!kf.length)this.sfail('키가 없는 테이블은 BY로 정렬 필드를 적어줘');crit=kf.map(f=>({f,t:compT(L,f),dir:n.gdir}))}
+    const before=tb.T.rows.map(r=>r.id);
+    const pos=new Map(tb.T.rows.map((r,i)=>[r.id,i]));
+    tb.T.rows.sort((a,b)=>{for(const c of crit){let r=this.cmp({v:a.v[c.f],t:c.t},{v:b.v[c.f],t:c.t});if(c.dir==='D')r=-r;if(r)return r}return pos.get(a.id)-pos.get(b.id)});
+    const moved=tb.T.rows.filter((r,i)=>r.id!==before[i]).length;
+    this.step(n,`${crit.map(c=>`${c.f} ${c.dir==='D'?'내림차순':'오름차순'}`).join(', 같으면 ')} 기준으로 정렬${n.by?'':' (BY가 없어서 테이블 키 기준)'}. ${moved?`${moved}개 행의 위치가 바뀜.`:'이미 그 순서라 바뀐 행 없음.'}`);
+  }
+  clearBody(v,mem){
+    if(this.loops.some(c=>c.T===v.value))this.fail('LOOP 중인 테이블은 비울 수 없어');
+    const k=v.value.rows.length;
+    v.value.rows.splice(0);
+    v.value.mem=mem==='freed'?'freed':(v.value.mem==='none'?'none':'kept');
+    return k;
+  }
+  tableVarOf(p){if(p.base.startsWith('<')||p.base==='sy'||p.comps.length)return null;const v=this.vars.get(p.base);return v&&v.t.k==='table'?v:null}
+  x_clear(n){
+    const p=n.target,v=this.tableVarOf(p);
+    if(v){
+      if(v.header&&!p.body){v.header=initVal(v.t.line);this.step(n,`${p.base}에는 헤더라인이 있어서 헤더라인만 초기화. 테이블 본문의 ${v.value.rows.length}개 행은 그대로 남음 (본문을 지우려면 CLEAR ${p.base}[]. 또는 REFRESH ${p.base}.)`);return}
+      const k=this.clearBody(v,'kept');
+      this.step(n,`${p.base}의 모든 행(${k}개) 삭제. 처음 잡은 메모리 영역은 유지${v.header?'. 헤더라인은 그대로':''}.`);
+      return;
+    }
+    const r=this.ref(p);
+    if(r.t.k==='table')this.sfail('이 자리의 테이블은 비울 수 없어');
+    const iv=initVal(r.t);r.set(iv);
+    if(r.t.k==='struct')this.step(n,`${p.raw}의 모든 필드를 초기값으로: ${r.t.comps.map(c=>`${c.name} = ${dispQ(iv[c.name],c.t)}`).join(', ')}`);
+    else this.step(n,`${p.raw} 값을 초기값 ${dispQ(iv,r.t)}로 되돌림`);
+  }
+  x_refresh(n){
+    const v=this.tableVarOf(n.target);
+    if(!v)this.sfail('REFRESH는 인터널 테이블에만 쓸 수 있어. WA나 변수는 CLEAR를 써줘');
+    const k=this.clearBody(v,'kept');
+    this.step(n,`${n.target.base}의 모든 행(${k}개) 삭제. REFRESH는 항상 본문(행)에만 적용${v.header?'돼서 헤더라인은 그대로':''}. 처음 잡은 메모리 영역은 유지.`);
+  }
+  x_free(n){
+    const v=this.tableVarOf(n.target);
+    if(!v){this.x_clear(n);return}
+    const k=this.clearBody(v,'freed');
+    this.step(n,`${n.target.base}의 모든 행(${k}개) 삭제하고 테이블이 쓰던 메모리까지 해제${v.header?'. 본문에만 적용돼서 헤더라인은 그대로':''}.`);
+  }
+  x_assign(n){
+    const r=this.ref(n.lhs);const x=this.eval(n.e);
+    if(r.t.k==='table'){
+      if(x.t.k!=='table'||!this.sameShape(r.t.line,x.t.line))this.sfail(`${n.lhs.raw}에는 같은 라인 타입의 인터널 테이블만 대입할 수 있어`);
+      const T=r.tvar.value;
+      if(this.loops.some(c=>c.T===T))this.fail('LOOP 중인 테이블에는 대입할 수 없어');
+      const copy=x.v.rows.map(row=>Object.assign({},row.v));
+      T.rows.splice(0);for(const v of copy)T.rows.push({id:this.nid++,v});
+      if(copy.length)T.mem='alloc';
+      this.step(n,`테이블 전체(${copy.length}행)를 ${n.lhs.raw}에 복사`);
+      return;
+    }
+    if(r.t.k==='struct'){
+      if(x.t.k!=='struct')this.sfail(`${n.lhs.raw}: 구조체라서 값 하나를 바로 넣을 수 없어. ${n.lhs.raw}-필드 = 값 형태로 써줘`);
+      r.set(this.copyStruct(x.v,x.t,r.t,`${n.lhs.raw} = ...`));
+      this.step(n,`구조체 값 전체를 ${n.lhs.raw}에 복사`);
+      return;
+    }
+    if(r.t.k==='any'){r.set(x.v);this.step(n,`${n.lhs.raw} ← ${dispQ(x.v,x.t)}`);return}
+    const nv=this.conv(x,r.t);r.set(nv);
+    let note='';
+    if(r.t.k==='c'&&this.cstr(x).length>r.t.len)note=` (${tlabel(r.t)}라서 ${r.t.len}글자까지만 들어감)`;
+    else if(r.t.k==='n'&&!NUMK.includes(x.t.k)&&String(x.v)!==nv)note=` (n 타입이라 숫자만 남기고 앞을 0으로 채움)`;
+    else if(r.t.k==='n'&&NUMK.includes(x.t.k)&&String(x.v)!==nv)note=' (n 타입이라 앞을 0으로 채움)';
+    else if((r.t.k==='i'||r.t.k==='p')&&NUMK.includes(x.t.k)&&x.v!==nv)note=' (반올림됨)';
+    this.step(n,`${n.lhs.raw} ← ${dispQ(nv,r.t)}${note}`);
+  }
+  x_assignfs(n){
+    const f=this.fs.get(n.fs);if(!f)this.sfail(`${n.fs}: 선언되지 않은 필드심볼이야`);
+    if(n.src.comps.length||n.src.base.startsWith('<')||n.src.body)this.sfail('이 실습기의 ASSIGN은 변수 이름 전체만 지원해. 예: ASSIGN gs_flight TO <fs>.');
+    const v=this.vars.get(n.src.base);if(!v)this.sfail(`'${n.src.base}': 선언되지 않은 이름이야`);
+    if(v.t.k==='table')this.sfail('테이블 전체는 ASSIGN할 수 없어');
+    if(f.t.k!=='any'&&!this.sameShape(f.t,v.t))this.sfail(`${n.fs}의 타입과 ${n.src.base}의 타입이 달라`);
+    f.ref={kind:'var',name:v.name};this.sy.subrc=0;
+    this.step(n,`${n.fs}에 ${v.name}를 연결`);
+  }
+  x_unassign(n){const f=this.fs.get(n.fs);if(!f)this.sfail(`${n.fs}: 선언되지 않은 필드심볼이야`);f.ref=null;this.step(n,`${n.fs} 연결 해제`)}
+  wstr(x){if(x.t.k==='struct'||x.t.k==='table')this.sfail('구조체나 테이블 전체는 WRITE할 수 없어. 필드를 하나씩 적어줘');return this.cstr(x)}
+  x_write(n){
+    const s=n.e?this.wstr(this.eval(n.e)):null;
+    if(n.nl||!this.out.length)this.out.push('');
+    if(n.e){const L=this.out.length-1;this.out[L]+=(this.out[L]?' ':'')+s;this.step(n,`화면에 출력: ${s}`)}
+    else this.step(n,'출력 줄바꿈');
+  }
+  x_uline(n){this.out.push('─'.repeat(40));this.step(n,'가로줄 출력')}
+  x_skip(n){this.out.push('');this.step(n,'빈 줄 출력')}
+  x_if(n){
+    for(const b of n.branches){
+      this.curLine=b.line;this.curText=b.text;
+      const r=this.cond(b.c);
+      this.step({line:b.line,text:b.text},r?'조건이 참이라 이 블록을 실행':'조건이 거짓이라 이 블록을 건너뜀');
+      if(r){this.block(b.body);return}
+    }
+    if(n.elseBody){this.step({line:n.elseLine,text:'ELSE.'},'위 조건이 모두 거짓이라 ELSE 블록을 실행');this.block(n.elseBody)}
+  }
+  x_do(n){
+    const times=n.times?this.conv(this.eval(n.times),{k:'i'}):null;
+    const save=this.sy.index;let k=0;this.iter++;
+    try{
+      while(times==null||k<times){
+        k++;this.sy.index=k;this.curLine=n.line;this.curText=n.text;
+        this.step(n,`DO ${k}번째 반복. sy-index = ${k}`);
+        let brk=false;
+        try{this.block(n.body)}catch(e){if(e instanceof LoopCont){}else if(e instanceof LoopExit)brk=true;else throw e}
+        if(brk)break;
+      }
+    }finally{this.iter--}
+    this.sy.index=save;
+    this.step({line:n.endLine,text:'ENDDO.'},`DO 종료: ${k}번 반복`);
+  }
+  x_exit(n){if(this.iter){this.step(n,'EXIT: 반복을 바로 끝냄');throw new LoopExit()}this.step(n,'EXIT: 반복 밖이라 프로그램을 끝냄');throw new StopProg()}
+  x_continue(n){if(!this.iter)this.sfail('CONTINUE는 LOOP나 DO 안에서만 쓸 수 있어');this.step(n,'CONTINUE: 이번 반복의 나머지를 건너뜀');throw new LoopCont()}
+  x_check(n){
+    const r=this.cond(n.c);
+    this.step(n,r?'CHECK 조건이 참이라 계속 진행':this.iter?'CHECK 조건이 거짓이라 이번 반복의 나머지를 건너뜀':'CHECK 조건이 거짓이라 프로그램을 끝냄');
+    if(!r)throw this.iter?new LoopCont():new StopProg();
+  }
+}
+function runProgram(src){
+  let nodes;
+  try{nodes=parseProgram(src)}
+  catch(e){
+    if(e instanceof AErr)return{steps:[{line:0,text:'',desc:'문법 검사에서 멈췄다. 오류를 고치면 다시 실행된다.',err:true,snap:{vars:[],fs:[],sy:{subrc:0,tabix:0,index:0},out:[],types:[]}}],error:e,parse:true};
+    throw e;
+  }
+  return new Interp().run(nodes);
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const BUILTIN=new Set('C N P I D T F STRING XSTRING X DECFLOAT16 DECFLOAT34 INT8'.split(' '));
+const SAPNAMES=new Set(['sflight','scarr','spfli','lines']);
+function hl(line){
+  if(/^\*/.test(line))return`<span class="t-cmt">${esc(line)}</span>`;
+  const re=/("[^\n]*$)|('(?:[^']|'')*'?)|(`(?:[^`]|``)*`?)|(<[A-Za-z_][A-Za-z0-9_]*>(?:-[A-Za-z0-9_]+)*)|([A-Za-z_][A-Za-z0-9_\-]*(?:\[\])?)|(\d+)|([^"'`<A-Za-z_\d]+|.)/g;
+  let out='',m,prevW='';
+  while((m=re.exec(line))){
+    if(m[1])out+=`<span class="t-cmt">${esc(m[1])}</span>`;
+    else if(m[2]||m[3])out+=`<span class="t-lit">${esc(m[0])}</span>`;
+    else if(m[4])out+=`<span class="t-my">${esc(m[4])}</span>`;
+    else if(m[5]){const u=m[5].toUpperCase();if(KW.has(u)&&!(prevW==='TYPE'&&BUILTIN.has(u)))out+=`<span class="t-kw">${esc(m[5])}</span>`;else if(/^sy-/i.test(m[5])||(prevW==='TYPE'&&BUILTIN.has(u))||SAPNAMES.has(m[5].toLowerCase().split('-')[0]))out+=`<span class="t-sap">${esc(m[5])}</span>`;else out+=`<span class="t-my">${esc(m[5])}</span>`;prevW=u}
+    else if(m[6])out+=`<span class="t-num">${m[6]}</span>`;
+    else out+=esc(m[0]);
+  }
+  return out;
+}
+function hlTpl(s){return s.split(/(\{[^}]+\})/).map(p=>p.startsWith('{')?`<i class="ph">${esc(p.slice(1,-1))}</i>`:hl(p)).join('')}
+function plainTpl(s){return s.replace(/[{}]/g,'')}
+
+function objDiff(o,n){let m=null;for(const k in n)if(o[k]!==n[k])(m||(m={}))[k]=o[k];return m}
+function refKey(r){return!r?'':r.kind==='row'?r.tbl+'#'+r.id:'v:'+r.name}
+const EMPTY_TD={added:new Set(),mod:new Map(),del:[],moved:new Map(),hdr:null,mem:null};
+function diffSnap(a,b){
+  const d={vars:{},sy:{},fs:new Set(),newVars:new Set()};
+  if(!a)return d;
+  const am=new Map(a.vars.map(v=>[v.name,v]));
+  for(const v of b.vars){
+    const p=am.get(v.name);
+    if(!p){d.newVars.add(v.name);continue}
+    if(v.t.k==='table'){
+      const x={added:new Set(),mod:new Map(),del:[],moved:new Map(),hdr:null,mem:null};
+      const pi=new Map(p.val.rows.map(r=>[r.id,r]));const ci=new Set(v.val.rows.map(r=>r.id));
+      for(const r of v.val.rows){const o=pi.get(r.id);if(!o){x.added.add(r.id);continue}const m=objDiff(o.v,r.v);if(m)x.mod.set(r.id,m)}
+      p.val.rows.forEach((r,i)=>{if(ci.has(r.id))return;let after=null;for(let j=i-1;j>=0;j--)if(ci.has(p.val.rows[j].id)){after=p.val.rows[j].id;break}x.del.push({row:r,oldIdx:i,after})});
+      const ps=p.val.rows.filter(r=>ci.has(r.id)).map(r=>r.id),cs=v.val.rows.filter(r=>pi.has(r.id)).map(r=>r.id);
+      if(ps.some((id,i)=>id!==cs[i])){const old=new Map(p.val.rows.map((r,i)=>[r.id,i+1]));cs.forEach((id,i)=>{if(id!==ps[i])x.moved.set(id,old.get(id))})}
+      if(v.header&&p.header)x.hdr=objDiff(p.header,v.header);
+      if(v.val.mem!==p.val.mem)x.mem=p.val.mem;
+      if(x.added.size||x.mod.size||x.del.length||x.moved.size||x.hdr||x.mem)d.vars[v.name]=x;
+    }else if(v.t.k==='struct'){const m=objDiff(p.val,v.val);if(m)d.vars[v.name]={mod:m}}
+    else if(v.val!==p.val)d.vars[v.name]={old:p.val};
+  }
+  for(const k in b.sy)if(a.sy[k]!==b.sy[k])d.sy[k]=a.sy[k];
+  const af=new Map(a.fs.map(f=>[f.name,f]));
+  for(const f of b.fs){const o=af.get(f.name);if(o&&refKey(o.ref)!==refKey(f.ref))d.fs.add(f.name)}
+  return d;
+}
+function fsDesc(f,snap){
+  if(!f.ref)return'아무것도 가리키지 않음';
+  if(f.ref.kind==='var')return`${f.ref.name} 변수를 가리킴`;
+  const v=snap.vars.find(x=>x.name===f.ref.tbl);
+  const i=v?v.val.rows.findIndex(r=>r.id===f.ref.id):-1;
+  return i<0?`${f.ref.tbl}의 삭제된 행을 가리킴 (사용하면 오류)`:`${f.ref.tbl} ${i+1}번째 행을 가리킴`;
+}
+function changeLines(prev,snap,d){
+  const out=[];
+  if(!prev)return out;
+  for(const v of snap.vars){
+    if(d.newVars.has(v.name)){out.push(['a',`${v.name} 새로 선언 (${v.t.k==='table'?'인터널 테이블':v.t.k==='struct'?'구조체':tlabel(v.t)})`]);continue}
+    const x=d.vars[v.name];if(!x)continue;
+    if(v.t.k==='table'){
+      const L=v.t.line,rt=r=>L.comps.map(c=>disp(r.v[c.name],c.t)||'(공백)').join(' | ');
+      v.val.rows.forEach((r,i)=>{
+        if(x.added.has(r.id))out.push(['a',`${v.name} ${i+1}행 추가: ${rt(r)}`]);
+        const m=x.mod.get(r.id);
+        if(m)for(const f in m){const t=compT(L,f);out.push(['m',`${v.name} ${i+1}행 ${f}: ${dispQ(m[f],t)} → ${dispQ(r.v[f],t)}`])}
+      });
+      x.del.forEach(g=>out.push(['d',`${v.name} ${g.oldIdx+1}행 삭제: ${rt(g.row)}`]));
+      if(x.moved.size)out.push(['m',`${v.name} 행 순서 바뀜 (${x.moved.size}개 행 이동)`]);
+      if(x.hdr)for(const f in x.hdr){const t=compT(L,f);out.push(['m',`${v.name} 헤더라인 ${f}: ${dispQ(x.hdr[f],t)} → ${dispQ(v.header[f],t)}`])}
+      if(x.mem)out.push(['m',`${v.name} 메모리: ${memLabel(v.val.mem)}`]);
+    }else if(v.t.k==='struct'){
+      for(const f in x.mod){const t=compT(v.t,f);out.push(['m',`${v.name}-${f}: ${dispQ(x.mod[f],t)} → ${dispQ(v.val[f],t)}`])}
+    }else out.push(['m',`${v.name}: ${dispQ(x.old,v.t)} → ${dispQ(v.val,v.t)}`]);
+  }
+  for(const k in d.sy)out.push(['m',`sy-${k}: ${d.sy[k]} → ${snap.sy[k]}`]);
+  for(const f of snap.fs)if(d.fs.has(f.name))out.push(['m',`${f.name}: ${fsDesc(f,snap)}`]);
+  return out;
+}
+function cellVal(v,t){const s=disp(v,t);return s===''?'<span class="nil">(공백)</span>':esc(s)}
+function renderStepInfo(st,prev,d){
+  const ch=changeLines(prev,st.snap,d);
+  const more=ch.length>14?`<li>외 ${ch.length-14}건</li>`:'';
+  const top=[st.line?`${st.line}행`:'',st.err?'오류':''].filter(Boolean).join(', ')||'&nbsp;';
+  return`<div class="si-top">${top}</div>${st.text?`<pre class="si-stmt">${hl(st.text)}</pre>`:''}<p class="si-desc">${esc(st.desc)}</p>${ch.length?`<ul class="si-chg">${ch.slice(0,14).map(([k,t])=>`<li class="${k}">${esc(t)}</li>`).join('')}${more}</ul>`:''}`;
+}
+function renderTableVar(v,d,fsMap,focus){
+  const L=v.t.line,x=d.vars[v.name]||EMPTY_TD,isNew=d.newVars.has(v.name),key=v.t.key;
+  const keyTxt=key.empty?'키 없음':key.def?`기본 키: ${key.fields.join(', ')||'없음'}`:`${key.unique?'UNIQUE':'NON-UNIQUE'} KEY ${key.fields.join(' ')}`;
+  const mem=v.val.mem==='kept'?'초기 메모리 유지':v.val.mem==='freed'?'메모리 해제됨':'';
+  const head=`<div class="var-head"><code class="vname">${esc(v.name)}</code><span class="vtype">${v.t.kind} TABLE OF ${esc(L.name)}${v.header?' + 헤더라인':''}</span><span class="vkey">${esc(keyTxt)}</span><span class="vcount">${v.val.rows.length}행</span>${mem?`<span class="vmem">${mem}</span>`:''}${isNew?'<span class="vnew">방금 선언</span>':''}</div>`;
+  const ths=L.comps.map(c=>`<th${key.fields.includes(c.name)?' class="k" title="키 필드"':''}>${esc(c.name)}<small>${esc(tlabel(c.t))}</small></th>`).join('');
+  const th=`<tr><th class="ix">행</th>${ths}<th class="st">변화</th></tr>`;
+  const dAfter=new Map();
+  x.del.forEach(g=>{const k=g.after==null?'top':g.after;if(!dAfter.has(k))dAfter.set(k,[]);dAfter.get(k).push(g)});
+  const ghost=g=>`<tr class="r-del"><td class="ix"><span class="mk">−</span>${g.oldIdx+1}</td>${L.comps.map(c=>`<td>${cellVal(g.row.v[c.name],c.t)}</td>`).join('')}<td class="st">삭제됨</td></tr>`;
+  const rows=[];
+  (dAfter.get('top')||[]).forEach(g=>rows.push(ghost(g)));
+  v.val.rows.forEach((r,i)=>{
+    const add=x.added.has(r.id),mod=x.mod.get(r.id),mv=x.moved.get(r.id);
+    const fk=v.name+'#'+r.id,fsn=fsMap.get(fk),foc=focus.get(fk);
+    const tags=[];
+    if(add)tags.push('추가됨');
+    if(mod)tags.push('수정됨');
+    if(mv!=null)tags.push(`원래 ${mv}행`);
+    if(foc)tags.push(foc);
+    if(fsn)tags.push(fsn.join(', ')+' 연결');
+    const cls=[add?'r-add':mod?'r-mod':'',foc?'r-focus':''].filter(Boolean).join(' ');
+    const mk=add?'+':mod?'~':mv!=null?'↕':'';
+    const cells=L.comps.map(c=>{const changed=mod&&(c.name in mod);return`<td${changed?' class="c-mod"':''}>${changed?`<s>${esc(disp(mod[c.name],c.t)||'(공백)')}</s>`:''}${cellVal(r.v[c.name],c.t)}</td>`}).join('');
+    rows.push(`<tr${cls?` class="${cls}"`:''}><td class="ix"><span class="mk">${mk}</span>${i+1}</td>${cells}<td class="st">${esc(tags.join(', '))}</td></tr>`);
+    (dAfter.get(r.id)||[]).forEach(g=>rows.push(ghost(g)));
+  });
+  if(!rows.length)rows.push(`<tr class="r-empty"><td colspan="${L.comps.length+2}">행 없음</td></tr>`);
+  let hdr='';
+  if(v.header){
+    const hm=x.hdr||{};
+    hdr=`<div class="hdr"><span>헤더라인</span><div class="gridwrap"><table class="grid"><tr>${L.comps.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr><tr>${L.comps.map(c=>{const ch=c.name in hm;return`<td${ch?' class="c-mod"':''}>${ch?`<s>${esc(disp(hm[c.name],c.t)||'(공백)')}</s>`:''}${cellVal(v.header[c.name],c.t)}</td>`}).join('')}</tr></table></div></div>`;
+  }
+  return`<section class="var">${head}${hdr}<div class="gridwrap"><table class="grid">${th}${rows.join('')}</table></div></section>`;
+}
+function renderStructVar(v,d){
+  const L=v.t,x=d.vars[v.name],m=x?x.mod:null,isNew=d.newVars.has(v.name);
+  return`<section class="var"><div class="var-head"><code class="vname">${esc(v.name)}</code><span class="vtype">구조체(WA), ${esc(L.name)} 타입</span>${isNew?'<span class="vnew">방금 선언</span>':''}</div><div class="gridwrap"><table class="grid"><tr>${L.comps.map(c=>`<th>${esc(c.name)}<small>${esc(tlabel(c.t))}</small></th>`).join('')}</tr><tr>${L.comps.map(c=>{const ch=m&&(c.name in m);return`<td${ch?' class="c-mod"':''}>${ch?`<s>${esc(disp(m[c.name],c.t)||'(공백)')}</s>`:''}${cellVal(v.val[c.name],c.t)}</td>`}).join('')}</tr></table></div></section>`;
+}
+function renderState(st,d){
+  const snap=st.snap,h=[];
+  const SYT={subrc:'방금 문장의 결과 코드. 0 = 성공, 4 = 못 찾음이나 실패',tabix:'방금 다룬 행 번호. LOOP 안에서는 지금 행 번호',index:'DO 반복 횟수'};
+  const subrcTxt=v=>v===0?'성공':'못 찾음, 실패';
+  if(!(st.err&&!snap.vars.length))h.push(`<div class="sy-row">${['subrc','tabix','index'].map(k=>`<span class="sy${k in d.sy?' chg':''}" title="${SYT[k]}"><span>sy-${k}</span><b>${snap.sy[k]}</b>${k==='subrc'?`<em>${subrcTxt(snap.sy[k])}</em>`:''}</span>`).join('')}</div>`);
+  if(snap.types.length)h.push(`<div class="types"><h5>선언된 타입</h5>${snap.types.map(([n,t])=>`<div class="ty"><code>${esc(n)}</code>${t.k==='struct'?t.comps.map(c=>`<span>${esc(c.name)} <em>${esc(tlabel(c.t))}</em></span>`).join(''):`<em>${esc(tlabel(t))}</em>`}</div>`).join('')}</div>`);
+  const fsMap=new Map();
+  for(const f of snap.fs)if(f.ref&&f.ref.kind==='row'){const k=f.ref.tbl+'#'+f.ref.id;if(!fsMap.has(k))fsMap.set(k,[]);fsMap.get(k).push(f.name)}
+  const focus=new Map();
+  (st.focus||[]).forEach(f=>focus.set(f.tbl+'#'+f.id,f.label));
+  if(!snap.vars.length&&!snap.fs.length)h.push('<p class="empty-state">아직 선언된 변수가 없다. DATA로 인터널 테이블과 WA를 선언하면 여기에 필드 구조가 나타난다.</p>');
+  const elems=[];
+  for(const v of snap.vars){if(v.t.k==='table')h.push(renderTableVar(v,d,fsMap,focus));else if(v.t.k==='struct')h.push(renderStructVar(v,d));else elems.push(v)}
+  if(elems.length)h.push(`<section class="var elems"><h5>변수</h5><div class="gridwrap"><table class="grid"><tr><th>이름</th><th>타입</th><th>값</th></tr>${elems.map(v=>{const x=d.vars[v.name];return`<tr><td>${esc(v.name)}</td><td>${esc(tlabel(v.t))}</td><td${x?' class="c-mod"':''}>${x?`<s>${esc(disp(x.old,v.t))}</s>`:''}${cellVal(v.val,v.t)}</td></tr>`}).join('')}</table></div></section>`);
+  if(snap.fs.length)h.push(`<section class="var"><h5>필드심볼</h5><ul class="fslist">${snap.fs.map(f=>`<li${d.fs.has(f.name)?' class="chg"':''}>${esc(f.name)} <span>${esc(fsDesc(f,snap))}</span></li>`).join('')}</ul></section>`);
+  if(snap.out.length)h.push(`<section class="var out"><h5>WRITE 출력</h5><pre>${esc(snap.out.join('\n'))}</pre></section>`);
+  return h.join('');
+}
+
+const HEAD_TYPES=`TYPES: BEGIN OF ty_flight,
+         carrid   TYPE sflight-carrid,
+         connid   TYPE sflight-connid,
+         fldate   TYPE sflight-fldate,
+         price    TYPE sflight-price,
+         seatsocc TYPE sflight-seatsocc,
+       END OF ty_flight.`;
+const HEAD=HEAD_TYPES+`
+
+DATA: gt_flight TYPE TABLE OF ty_flight,
+      gs_flight TYPE ty_flight.`;
+const SETUP=`gs_flight-carrid = 'AA'. gs_flight-connid = '0017'. gs_flight-fldate = '20260528'. gs_flight-price = '422.94'. gs_flight-seatsocc = 375.
+APPEND gs_flight TO gt_flight.
+gs_flight-carrid = 'AA'. gs_flight-connid = '0064'. gs_flight-fldate = '20261208'. gs_flight-price = '422.94'. gs_flight-seatsocc = 320.
+APPEND gs_flight TO gt_flight.
+gs_flight-carrid = 'AZ'. gs_flight-connid = '0555'. gs_flight-fldate = '20260528'. gs_flight-price = '185.00'. gs_flight-seatsocc = 111.
+APPEND gs_flight TO gt_flight.
+gs_flight-carrid = 'AA'. gs_flight-connid = '0017'. gs_flight-fldate = '20270208'. gs_flight-price = '422.94'. gs_flight-seatsocc = 73.
+APPEND gs_flight TO gt_flight.
+gs_flight-carrid = 'AA'. gs_flight-connid = '0064'. gs_flight-fldate = '20270415'. gs_flight-price = '422.94'. gs_flight-seatsocc = 0.
+APPEND gs_flight TO gt_flight.
+gs_flight-carrid = 'AZ'. gs_flight-connid = '0555'. gs_flight-fldate = '20260731'. gs_flight-price = '185.00'. gs_flight-seatsocc = 115.
+APPEND gs_flight TO gt_flight.`;
+const FS_DECL='FIELD-SYMBOLS <fs_flight> TYPE ty_flight.';
+function compose(ex){
+  const pre=[HEAD+(ex.decl?'\n'+ex.decl:''),SETUP].join('\n\n')+'\n\n';
+  const start=pre.split('\n').length;
+  let focus=null;
+  const body=ex.body.split('\n').map((l,i)=>{if(l.startsWith('>>')){if(focus==null)focus=start+i;return l.slice(2)}return l}).join('\n');
+  return{code:pre+body+'\n',focus,common:start-2};
+}
+
+const PAGES=[
+{key:'add',n:1,name:'추가',kws:'APPEND INSERT',
+ title:'행 추가: APPEND, INSERT',
+ lead:`인터널 테이블에 새 행을 넣는 문장이다. APPEND는 항상 맨 끝에 붙이고, INSERT ... INDEX는 원하는 행 번호에 끼워 넣는다.`,
+ repDesc:`WA에 값을 채운 뒤 APPEND하면 그 값이 복사돼서 맨 끝 행이 된다. 행을 하나씩 쌓을 때 가장 기본으로 쓰는 문장이다.`,
+ notes:[
+  `WA의 값은 행으로 <b>복사</b>된다. APPEND한 뒤에 WA를 바꿔도 이미 들어간 행은 그대로다. 예제의 마지막 줄로 확인할 수 있다.`,
+  `새 값을 채우기 전에 <code>CLEAR gs_flight.</code>로 WA를 비우면, 앞 행의 값이 남아서 섞이는 실수를 막을 수 있다.`,
+  `새 행의 번호는 <code>sy-tabix</code>에 들어간다. INSERT의 n이 (행 수 + 1)보다 크면 행이 들어가지 않고 <code>sy-subrc</code>가 4가 된다.`
+ ],
+ syntax:[
+  {tpl:'APPEND {wa} TO {itab}.',rep:true,desc:`WA 값을 복사해서 맨 끝에 한 행으로 추가한다.`,
+   ex:{body:`CLEAR gs_flight.
+gs_flight-carrid = 'AA'. gs_flight-connid = '0017'. gs_flight-fldate = '20260731'. gs_flight-price = '422.94'. gs_flight-seatsocc = 369.
+>>APPEND gs_flight TO gt_flight.
+
+gs_flight-seatsocc = 999.`}},
+  {tpl:'INSERT {wa} INTO {itab} INDEX {n}.',desc:`n번째 자리에 끼워 넣는다. 원래 n번째부터 있던 행은 한 칸씩 뒤로 밀린다.`,
+   ex:{body:`CLEAR gs_flight.
+gs_flight-carrid = 'AA'. gs_flight-connid = '0017'. gs_flight-fldate = '20260629'. gs_flight-price = '422.94'. gs_flight-seatsocc = 368.
+>>INSERT gs_flight INTO gt_flight INDEX 1.`}}
+ ]},
+{key:'modify',n:2,name:'수정',kws:'MODIFY ASSIGNING',
+ title:'행 수정: MODIFY, 필드심볼',
+ lead:`이미 있는 행의 값을 바꾸는 문장이다. 행 하나를 고칠 때는 WA에 값을 담아 MODIFY로 덮어쓰고, 여러 행을 한 번에 고칠 때는 LOOP와 필드심볼로 행을 직접 바꾼다.`,
+ repDesc:`WA 값으로 n번째 행을 덮어쓴다. 몇 번째 행인지 모를 때는 READ TABLE로 먼저 찾고, 찾은 행 번호 <code>sy-tabix</code>를 INDEX 자리에 넣는다.`,
+ notes:[
+  `READ TABLE ... INTO wa로 읽은 값은 <b>복사본</b>이다. WA만 바꾸고 MODIFY를 하지 않으면 테이블은 그대로다. 예제에서 MODIFY 줄을 지워 보면 확인할 수 있다.`,
+  `MODIFY가 행을 고치면 <code>sy-subrc</code>가 0, 그 번호의 행이 없으면 4다.`,
+  `필드심볼은 쓰기 전에 <code>FIELD-SYMBOLS &lt;fs_flight&gt; TYPE ty_flight.</code>로 먼저 선언한다. 필드심볼이 무엇인지는 맨 위 용어 설명에 있다.`
+ ],
+ syntax:[
+  {tpl:'MODIFY {itab} FROM {wa} INDEX {n}.',rep:true,desc:`n번째 행을 WA 값으로 덮어쓴다. 예제는 READ TABLE로 AA 0017의 2027년 2월 8일 편을 찾은 뒤 예약 수를 바꾼다.`,
+   ex:{body:`READ TABLE gt_flight INTO gs_flight WITH KEY carrid = 'AA' connid = '0017' fldate = '20270208'.
+IF sy-subrc = 0.
+  gs_flight-seatsocc = 80.
+>>  MODIFY gt_flight FROM gs_flight INDEX sy-tabix.
+ENDIF.`}},
+  {tpl:'LOOP AT {itab} ASSIGNING {<fs>} WHERE {조건}. … ENDLOOP.',desc:`필드심볼이 행 자체를 가리켜서, 값을 넣는 순간 테이블이 바뀐다. MODIFY가 필요 없다. WHERE를 빼면 모든 행을 돈다.`,
+   ex:{decl:FS_DECL,body:`>>LOOP AT gt_flight ASSIGNING <fs_flight> WHERE carrid = 'AA'.
+  <fs_flight>-price = <fs_flight>-price - 20.
+ENDLOOP.`}}
+ ]},
+{key:'delete',n:3,name:'삭제',kws:'DELETE',
+ title:'행 삭제: DELETE',
+ lead:`인터널 테이블에서 행을 지우는 문장이다. 조건에 맞는 행을 한 번에 지우거나, 정렬된 테이블에서 바로 붙어 있는 중복 행을 지운다.`,
+ repDesc:`조건에 맞는 행을 모두 지운다. 지운 뒤에는 뒤쪽 행이 앞으로 당겨져서 행 번호가 바뀐다.`,
+ notes:[
+  `한 행이라도 지우면 <code>sy-subrc</code>가 0, 지운 행이 없으면 4다.`,
+  `DELETE ADJACENT DUPLICATES는 <b>바로 위 행</b>과만 비교한다. 그래서 먼저 SORT해야 한다. 예제에서 SORT 줄을 지우고 실행하면, 떨어져 있던 AA 행이 지워지지 않고 남는다.`,
+  `같은 값 묶음에서는 맨 위 행이 남는다. 그래서 어떤 행을 남길지는 SORT 순서로 정한다.`
+ ],
+ syntax:[
+  {tpl:'DELETE {itab} WHERE {조건}.',rep:true,desc:`조건에 맞는 행을 전부 지운다.`,
+   ex:{body:`>>DELETE gt_flight WHERE seatsocc = 0.`}},
+  {tpl:'DELETE ADJACENT DUPLICATES FROM {itab} COMPARING {f1}.',desc:`바로 위 행과 f1 값이 같은 행을 지운다. 결과적으로 f1 값마다 한 행만 남는다.`,
+   ex:{body:`SORT gt_flight BY carrid.
+>>DELETE ADJACENT DUPLICATES FROM gt_flight COMPARING carrid.`}}
+ ]},
+{key:'sort',n:4,name:'정렬',kws:'SORT',
+ title:'정렬: SORT',
+ lead:`행 순서를 필드 값 기준으로 다시 배열한다. 기본은 오름차순(작은 값에서 큰 값)이고, DESCENDING을 붙이면 내림차순(큰 값에서 작은 값)이다.`,
+ repDesc:`f1 값 오름차순으로 정렬한다. ASCENDING은 기본값이라 생략해도 된다. 문자는 알파벳 순, 숫자는 작은 수부터, 날짜는 이른 날부터다.`,
+ notes:[
+  `필드를 여러 개 쓰면 앞에 쓴 필드가 먼저 기준이고, 그 값이 같은 행끼리만 다음 필드로 정렬한다.`,
+  `DESCENDING은 바로 앞 필드 하나에만 붙는다. <code>SORT gt_flight BY carrid fldate DESCENDING.</code>은 carrid 오름차순, fldate 내림차순이다.`,
+  `STABLE 없이 정렬하면 실제 SAP에서는 값이 같은 행끼리의 순서가 보장되지 않는다. 실습기는 원래 순서를 그대로 유지해서 보여 준다.`
+ ],
+ syntax:[
+  {tpl:'SORT {itab} BY {f1}.',rep:true,desc:`f1 오름차순.`,
+   ex:{body:`>>SORT gt_flight BY seatsocc.`}},
+  {tpl:'SORT {itab} BY {f1} {f2} DESCENDING.',desc:`f1 오름차순, f1이 같은 행끼리는 f2 내림차순.`,
+   ex:{body:`>>SORT gt_flight BY carrid fldate DESCENDING.`}}
+ ]},
+{key:'quiz',n:5,name:'문제',kws:'6문제',quiz:true,
+ title:'실전 문제',
+ lead:`SFLIGHT에서 읽어 온 항공편 6건이 gt_flight에 들어 있다. 실제 프로그램이라면 SELECT로 읽어 오는 부분을 대입문으로 대신했다. 이 표를 문제에서 시키는 대로 바꿔 보자. 선언과 준비 데이터는 이미 들어 있다. 맨 아래 빈 줄부터 코드를 쓰고 <b>채점</b>을 누르면, 내 결과 표가 기대 결과와 같은지 알려 준다. 방법은 달라도 표가 같으면 정답이다.`}
+];
+
+const PROBLEMS=[
+ {t:'새 항공편 넣기',area:'추가',
+  task:`SFLIGHT에 있는 두 편을 표에 더한다. <b>AZ 0555, 2026년 6월 29일</b>(가격 185.00, 예약 105석)은 맨 끝에, <b>AA 0064, 2026년 5월 30일</b>(가격 422.94, 예약 319석)은 맨 앞(1번째 행)에 넣어라.`,
+  hints:[`맨 끝은 APPEND, 원하는 자리는 INSERT ... INDEX다.`,`행마다 CLEAR gs_flight로 WA를 비우고 다섯 필드를 모두 채운 다음 넣는다. 날짜는 '20260629'처럼 쓰고, 소수가 있는 가격은 '185.00'처럼 따옴표로 감싼다.`],
+  answer:`CLEAR gs_flight.
+gs_flight-carrid = 'AZ'. gs_flight-connid = '0555'. gs_flight-fldate = '20260629'. gs_flight-price = '185.00'. gs_flight-seatsocc = 105.
+APPEND gs_flight TO gt_flight.
+
+CLEAR gs_flight.
+gs_flight-carrid = 'AA'. gs_flight-connid = '0064'. gs_flight-fldate = '20260530'. gs_flight-price = '422.94'. gs_flight-seatsocc = 319.
+INSERT gs_flight INTO gt_flight INDEX 1.`},
+ {t:'예약 수 고치기',area:'수정',
+  task:`<b>AA 0064, 2027년 4월 15일</b> 편에 예약이 18석 들어왔다. 그 행의 seatsocc를 18 늘려라. 다른 행은 바뀌면 안 된다.`,
+  hints:[`몇 번째 행인지 모르니 READ TABLE ... WITH KEY로 먼저 찾는다. 같은 편명이 날짜별로 여러 행이라 carrid, connid, fldate 세 필드로 찾아야 한 행이 정해진다.`,`찾았는지 IF sy-subrc = 0.으로 확인한다.`,`WA 값을 바꾼 뒤 MODIFY ... INDEX sy-tabix로 테이블에 다시 써야 반영된다.`],
+  answer:`READ TABLE gt_flight INTO gs_flight WITH KEY carrid = 'AA' connid = '0064' fldate = '20270415'.
+IF sy-subrc = 0.
+  gs_flight-seatsocc = gs_flight-seatsocc + 18.
+  MODIFY gt_flight FROM gs_flight INDEX sy-tabix.
+ENDIF.`},
+ {t:'가격 한꺼번에 올리기',area:'수정',decl:FS_DECL,
+  task:`AZ(Alitalia) 항공편의 가격을 모두 20.00씩 올려라. 다른 항공사는 그대로 둔다.`,
+  hints:[`여러 행을 고치니 LOOP AT ... ASSIGNING &lt;fs_flight&gt;를 쓴다. 필드심볼 선언은 이미 들어 있다.`,`항공사 조건은 LOOP의 WHERE에 쓴다.`],
+  answer:`LOOP AT gt_flight ASSIGNING <fs_flight> WHERE carrid = 'AZ'.
+  <fs_flight>-price = <fs_flight>-price + 20.
+ENDLOOP.`},
+ {t:'예약 적은 편 지우기',area:'삭제',
+  task:`예약이 100석 미만인 항공편을 표에서 모두 지워라.`,
+  hints:[`조건에 맞는 행을 한 번에 지우는 문장은 DELETE ... WHERE다. 미만은 <code>&lt;</code>다.`],
+  answer:`DELETE gt_flight WHERE seatsocc < 100.`},
+ {t:'보고서 순서로 정렬',area:'정렬',
+  task:`항공사(carrid) 알파벳 순으로 정렬하고, 같은 항공사 안에서는 <b>예약이 많은 편이 위</b>로 오게 하라.`,
+  hints:[`기준 필드가 두 개다. 앞에 쓴 필드가 먼저 기준이 된다.`,`DESCENDING은 바로 앞 필드 하나에만 붙는다.`],
+  answer:`SORT gt_flight BY carrid seatsocc DESCENDING.`},
+ {t:'편명별 최다 예약일만 남기기',area:'종합',
+  task:`편명(carrid + connid)마다 <b>예약이 가장 많았던 날 한 건</b>만 남기고 나머지는 지워라. 결과는 항공사, 편명 순이어야 한다.`,
+  hints:[`DELETE ADJACENT DUPLICATES는 같은 값 묶음에서 맨 위 행을 남긴다. COMPARING 뒤에 필드를 두 개 쓸 수 있다.`,`그러면 같은 편명 안에서 예약이 가장 많은 행이 맨 위에 오도록 먼저 SORT하면 된다. 기준 필드는 세 개다.`],
+  answer:`SORT gt_flight BY carrid connid seatsocc DESCENDING.
+DELETE ADJACENT DUPLICATES FROM gt_flight COMPARING carrid connid.`}
+];
+const QUIZ_TARGET='gt_flight';
+function quizStarter(p){return compose({decl:p.decl,body:''}).code}
+function finalTable(src){
+  const r=runProgram(src);
+  if(r.error)return{error:r.error};
+  const last=r.steps[r.steps.length-1].snap;
+  const v=last.vars.find(x=>x.name===QUIZ_TARGET);
+  if(!v||v.t.k!=='table')return{error:{message:`${QUIZ_TARGET} 테이블을 찾을 수 없어`}};
+  return{v};
+}
+function rowText(v,row){return v.t.line.comps.map(c=>disp(row.v[c.name],c.t)||'(공백)').join(' | ')}
+function gradeQuiz(p,src){
+  const mine=finalTable(src);
+  if(mine.error)return{ok:false,msg:`코드를 끝까지 실행하지 못했다. ${esc(mine.error.message)}`};
+  const exp=finalTable(quizStarter(p)+p.answer+'\n').v;
+  const a=mine.v.val.rows,b=exp.val.rows;
+  if(a.length!==b.length)return{ok:false,msg:`행 수가 다르다. 기대 결과는 ${b.length}행인데 지금은 ${a.length}행이다.`};
+  for(let i=0;i<b.length;i++){
+    const x=rowText(mine.v,a[i]),y=rowText(exp,b[i]);
+    if(x!==y)return{ok:false,msg:`${i+1}번째 행이 다르다.<br>기대: <code>${esc(y)}</code><br>지금: <code>${esc(x)}</code>`};
+  }
+  return{ok:true,msg:`정답. ${QUIZ_TARGET}이 기대 결과와 같다.`};
+}
+function expectTable(p){
+  const v=finalTable(quizStarter(p)+p.answer+'\n').v,L=v.t.line;
+  return`<table class="grid exp"><tr><th class="ix">행</th>${L.comps.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr>${v.val.rows.map((r,i)=>`<tr><td class="ix">${i+1}</td>${L.comps.map(c=>`<td>${cellVal(r.v[c.name],c.t)}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+
+function buildQuiz(P,main){
+  const sec=document.createElement('section');
+  sec.className='page';sec.id='p-'+P.key;sec.setAttribute('role','tabpanel');sec.setAttribute('aria-labelledby','tab-'+P.key);sec.hidden=true;
+  sec.innerHTML=`<div class="quiz"><div class="quiz-side"><h2>${esc(P.title)}</h2><p class="lead">${P.lead}</p>
+<ol class="qlist">${PROBLEMS.map((p,i)=>`<li><button type="button" data-q="${i}"><span class="qn">${i+1}</span><span class="qt">${esc(p.t)}</span><span class="qa">${esc(p.area)}</span><span class="qok" aria-label="정답"></span></button></li>`).join('')}</ol></div>
+<div class="quiz-card"></div></div><div class="pg"></div>`;
+  main.appendChild(sec);
+  const card=sec.querySelector('.quiz-card'),pgEl=sec.querySelector('.pg');
+  const pg=new Playground(pgEl);
+  const codes=PROBLEMS.map(quizStarter);
+  let cur=-1;
+  function open(i){
+    if(cur>=0)codes[cur]=pg.ta.value;
+    cur=i;const p=PROBLEMS[i];
+    sec.querySelectorAll('.qlist button').forEach((b,j)=>b.classList.toggle('is-active',j===i));
+    card.innerHTML=`<p class="qhead"><span class="qa">${esc(p.area)}</span>문제 ${i+1}</p><h3>${esc(p.t)}</h3><p class="qtask">${p.task}</p>
+<h4>완성되면 ${QUIZ_TARGET}가 이렇게 돼야 한다</h4><div class="gridwrap">${expectTable(p)}</div>
+<details class="qd"><summary>힌트 (막히면 하나씩 열어 보기)</summary><ol>${p.hints.map(h=>`<li>${h}</li>`).join('')}</ol></details>
+<details class="qd"><summary>정답 예시 (먼저 풀어 본 뒤 열기)</summary><pre class="qans">${p.answer.split('\n').map(l=>hl(l)).join('\n')}</pre></details>
+<div class="qact"><button type="button" class="btn primary" data-grade>채점</button><button type="button" class="btn" data-reset>처음 코드로</button></div>
+<div class="qres" role="status" hidden></div>`;
+    pg.reloadFn=()=>{codes[i]=quizStarter(p);pg.loadCode(codes[i],`문제 ${i+1}. ${esc(p.t)}`)};
+    pg.loadCode(codes[i],`문제 ${i+1}. ${esc(p.t)}`);
+  }
+  sec.querySelector('.qlist').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)open(+b.dataset.q)});
+  card.addEventListener('click',e=>{
+    if(e.target.closest('[data-reset]')){pg.reloadFn();card.querySelector('.qres').hidden=true;return}
+    if(!e.target.closest('[data-grade]'))return;
+    const r=gradeQuiz(PROBLEMS[cur],pg.ta.value);
+    const box=card.querySelector('.qres');box.hidden=false;box.className='qres '+(r.ok?'ok':'no');box.innerHTML=r.msg;
+    if(r.ok)sec.querySelectorAll('.qlist button')[cur].classList.add('is-done');
+  });
+  open(0);
+  return pg;
+}
+
+const LH=20,PAD=10;
+class Playground{
+  constructor(root){
+    this.root=root;this.trace=null;this.i=0;this.curLine=0;this.errLine=0;this.timer=0;this.item=null;this.focusLine=null;this.escTab=false;
+    root.innerHTML=`<div class="pg-bar"><div class="pg-title"><h3>실습</h3><p class="pg-ex"></p></div><div class="pg-actions"><button type="button" class="btn primary" data-act="run" title="Ctrl+Enter">실행</button><button type="button" class="btn" data-act="reload">예제 되돌리기</button></div></div>
+<p class="pg-guide"></p>
+<div class="pg-grid"><div class="pg-left"><div class="editor"><div class="gutter"><div class="gutter-inner"></div></div><div class="code"><pre aria-hidden="true"></pre><textarea spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="ABAP 코드 편집기"></textarea></div></div>
+<p class="hint">코드를 고치면 잠시 뒤 자동으로 다시 실행된다. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 바로 실행, <kbd>Esc</kbd> 다음 <kbd>Tab</kbd>으로 편집기 밖으로 이동.</p>
+<div class="err" role="alert" hidden></div>
+<div class="log-wrap"><h4>실행 기록 (누르면 그 단계로 이동)</h4><ol class="log"></ol></div></div>
+<div class="pg-right"><div class="nav"><button type="button" class="btn small" data-act="first">처음</button><button type="button" class="btn small" data-act="prev">이전</button><input type="range" min="0" value="0" aria-label="실행 단계"><button type="button" class="btn small" data-act="next">다음</button><button type="button" class="btn small" data-act="last">끝</button><span class="pos"></span></div>
+<div class="legend"><span class="la">추가된 행</span><span class="lm">바뀐 값</span><span class="ld">삭제된 행</span><span class="lf">지금 다루는 행</span><span class="lk">키 필드</span></div>
+<div class="stepinfo" aria-live="polite"></div><div class="state"></div></div></div>`;
+    const q=s=>root.querySelector(s);
+    this.ta=q('textarea');this.pre=q('.code pre');this.gut=q('.gutter-inner');this.range=q('input[type=range]');this.posEl=q('.pos');this.info=q('.stepinfo');this.state=q('.state');this.log=q('.log');this.errEl=q('.err');this.exEl=q('.pg-ex');
+    this.ta.addEventListener('input',()=>{this.renderCode();clearTimeout(this.timer);this.timer=setTimeout(()=>this.run('edit'),550)});
+    this.ta.addEventListener('scroll',()=>this.sync());
+    this.ta.addEventListener('keydown',e=>this.key(e));
+    root.addEventListener('click',e=>{
+      const b=e.target.closest('[data-act]');if(!b)return;
+      const a=b.dataset.act;
+      if(a==='run')this.run('run');
+      else if(a==='reload'){if(this.reloadFn)this.reloadFn();else if(this.item)this.load(this.item)}
+      else if(a==='first')this.go(0);
+      else if(a==='prev')this.go(this.i-1);
+      else if(a==='next')this.go(this.i+1);
+      else if(a==='last')this.go(Infinity);
+    });
+    this.range.addEventListener('input',()=>this.go(+this.range.value));
+    this.log.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)this.go(+b.dataset.i)});
+    q('.pg-right').addEventListener('keydown',e=>{
+      if(e.target===this.range)return;
+      if(e.key==='ArrowRight'){this.go(this.i+1);e.preventDefault()}
+      else if(e.key==='ArrowLeft'){this.go(this.i-1);e.preventDefault()}
+    });
+  }
+  key(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();this.run('run');return}
+    if(e.key==='Escape'){this.escTab=true;return}
+    if(e.key==='Tab'){
+      if(this.escTab||e.shiftKey){this.escTab=false;return}
+      e.preventDefault();this.insert('  ');return;
+    }
+    this.escTab=false;
+    if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){
+      const v=this.ta.value,p=this.ta.selectionStart;
+      const ls=v.lastIndexOf('\n',p-1)+1;
+      const ind=v.slice(ls,p).match(/^ */)[0];
+      if(ind){e.preventDefault();this.insert('\n'+ind)}
+    }
+  }
+  insert(s){
+    let ok=false;
+    try{ok=document.execCommand('insertText',false,s)}catch(_){ok=false}
+    if(!ok){this.ta.setRangeText(s,this.ta.selectionStart,this.ta.selectionEnd,'end');this.ta.dispatchEvent(new Event('input'))}
+  }
+  loadCode(code,label){
+    this.item=null;this.focusLine=null;
+    this.ta.value=code;this.ta.scrollTop=0;this.ta.scrollLeft=0;
+    const n=code.replace(/\n+$/,'').split('\n').length;
+    this.exEl.innerHTML=label;
+    this.root.querySelector('[data-act=reload]').textContent='처음 코드로';
+    this.root.querySelector('.pg-guide').innerHTML=`1~${n}행은 선언과 SFLIGHT 준비 데이터(6행)다. <b>${n+2}행부터</b> 코드를 쓰면 된다. 코드를 고치면 바로 다시 실행되고, 오른쪽에서 문장 하나씩 결과를 볼 수 있다.`;
+    this.renderCode();
+    this.run('example');
+  }
+  load(item){
+    this.item=item;this.reloadFn=null;
+    const c=compose(item.ex);
+    this.focusLine=c.focus;
+    this.ta.value=c.code;this.ta.scrollTop=0;this.ta.scrollLeft=0;
+    this.exEl.innerHTML=`불러온 예제: <code>${hlTpl(item.tpl)}</code>`;
+    this.root.querySelector('.pg-guide').innerHTML=`왼쪽 코드를 고치면 바로 다시 실행된다. 오른쪽은 왼쪽에 <b>파란 줄로 표시된 문장을 실행한 직후</b>의 상태다. 이전, 다음 버튼으로 한 문장씩 넘겨 보자. ${item.ex.bare?`1~${c.common}행은 타입과 헤더라인 테이블 선언이고, 그 아래가 이 예제의 핵심이다.`:`1~${c.common}행은 모든 예제에 공통인 선언과 SFLIGHT 준비 데이터(6행)이고, 그 아래가 이 예제의 핵심이다.`}`;
+    this.renderCode();
+    this.run('example');
+  }
+  renderCode(){
+    const L=this.ta.value.split('\n');
+    this.pre.innerHTML=L.map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+    this.gut.innerHTML=L.map((_,i)=>`<div>${i+1}</div>`).join('');
+    this.markLines();this.sync();
+  }
+  markLines(){
+    const a=this.pre.children,b=this.gut.children;
+    for(let i=0;i<a.length;i++){
+      const cur=i+1===this.curLine,bad=i+1===this.errLine;
+      a[i].classList.toggle('cur',cur&&!bad);a[i].classList.toggle('bad',bad);
+      b[i].classList.toggle('cur',cur&&!bad);b[i].classList.toggle('bad',bad);
+    }
+  }
+  sync(){
+    const x=this.ta.scrollLeft,y=this.ta.scrollTop;
+    this.pre.style.transform=`translate(${-x}px,${-y}px)`;
+    this.gut.style.transform=`translateY(${-y}px)`;
+  }
+  scrollToLine(line){
+    const h=this.ta.clientHeight;if(!h||!line)return;
+    const top=(line-1)*LH+PAD,st=this.ta.scrollTop;
+    if(top<st+PAD||top+LH>st+h-PAD){this.ta.scrollTop=Math.max(0,top-h/3);this.sync()}
+  }
+  run(reason){
+    clearTimeout(this.timer);
+    const res=runProgram(this.ta.value);
+    this.trace=res;
+    const S=res.steps;
+    this.range.max=S.length-1;
+    if(res.error){
+      this.errLine=res.error.line||0;
+      this.errEl.hidden=false;
+      this.errEl.innerHTML=`<b>${res.error.kind==='syntax'?'문법 오류':'런타임 오류'}</b>${this.errLine?`${this.errLine}행: `:''}${esc(res.error.message)}`;
+    }else{this.errLine=0;this.errEl.hidden=true;this.errEl.textContent=''}
+    this.log.innerHTML='<li class="head" aria-hidden="true"><span>단계</span><span>줄</span><span>문장</span></li>'+S.map((s,i)=>`<li><button type="button" data-i="${i}"${s.err?' class="e"':''}><span class="n">${i+1}</span><span class="l">${s.line||''}</span><span class="x">${esc(s.text||s.desc)}</span></button></li>`).join('');
+    let idx=S.length-1;
+    if(!res.error){
+      if(reason==='example'&&this.focusLine){const k=S.findIndex(s=>s.line===this.focusLine);if(k>=0)idx=k}
+      else if(reason==='edit'){
+        const caret=this.ta.value.slice(0,this.ta.selectionStart).split('\n').length;
+        let k=-1;S.forEach((s,j)=>{if(s.line===caret)k=j});
+        if(k>=0)idx=k;
+      }
+    }
+    this.go(idx);
+  }
+  go(i){
+    if(!this.trace)return;
+    const S=this.trace.steps;
+    i=Math.max(0,Math.min(S.length-1,i));this.i=i;
+    const st=S[i],prev=i>0?S[i-1].snap:null;
+    const d=diffSnap(prev,st.snap);
+    this.curLine=st.line||0;this.markLines();
+    if(this.root.offsetParent)this.scrollToLine(st.err?this.errLine:st.line);
+    this.range.value=i;
+    this.posEl.textContent=`${i+1} / ${S.length}`;
+    this.info.className='stepinfo'+(st.err?' is-err':'');
+    this.info.innerHTML=renderStepInfo(st,prev,d);
+    this.state.innerHTML=renderState(st,d);
+    const bs=this.log.querySelectorAll('button');
+    bs.forEach((b,j)=>b.classList.toggle('cur',j===i));
+    const cur=bs[i];
+    if(cur){const li=cur.parentElement,c=this.log;if(li.offsetTop<c.scrollTop||li.offsetTop+li.offsetHeight>c.scrollTop+c.clientHeight)c.scrollTop=li.offsetTop-c.clientHeight/2}
+    this.root.querySelector('[data-act=first]').disabled=i===0;
+    this.root.querySelector('[data-act=prev]').disabled=i===0;
+    this.root.querySelector('[data-act=next]').disabled=i===S.length-1;
+    this.root.querySelector('[data-act=last]').disabled=i===S.length-1;
+  }
+  refresh(){if(this.trace)this.scrollToLine(this.curLine)}
+}
+
+function init(){
+  const nav=document.querySelector('.tabs'),main=document.getElementById('pages');
+  const pgs={};
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  PAGES.forEach((P,pi)=>{
+    const rep=P.syntax?P.syntax.find(s=>s.rep):null;
+    const b=document.createElement('button');
+    b.type='button';b.className='tab';b.setAttribute('role','tab');b.id='tab-'+P.key;b.setAttribute('aria-controls','p-'+P.key);b.dataset.k=P.key;
+    b.innerHTML=`<span class="tn">${P.n}</span><span class="tl">${P.name}</span><span class="tk">${esc(P.kws)}</span>`;
+    nav.appendChild(b);
+    if(P.quiz){pgs[P.key]=buildQuiz(P,main);return}
+    const sec=document.createElement('section');
+    sec.className='page';sec.id='p-'+P.key;sec.setAttribute('role','tabpanel');sec.setAttribute('aria-labelledby','tab-'+P.key);sec.hidden=true;
+    sec.innerHTML=`<div class="intro"><div class="intro-main"><h2>${esc(P.title)}</h2><p class="lead">${P.lead}</p>
+<figure class="rep"><figcaption>대표 문장</figcaption><code class="rep-code">${hlTpl(rep.tpl)}</code><p>${P.repDesc}</p></figure>
+<ul class="notes">${P.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="intro-list"><h3>오늘 쓸 문장 2개</h3><p class="howto"><b class="t-kw">파란 굵은 글자</b>는 그대로 쓰는 ABAP 문법, <span class="t-sap">초록 글자</span>는 SAP이 만든 이름(sy-subrc, 기본 타입 c n p i), <span class="t-my">주황 음영</span>은 내가 정하는 이름이다. <i class="ph">기울어진 글자</i>는 내 이름이나 값으로 바꿔 쓰는 자리다. itab은 인터널 테이블, wa는 WA, n은 행 번호.</p><ul class="syn">${P.syntax.map((s,i)=>`<li data-i="${i}"><code>${hlTpl(s.tpl)}${s.rep?'<span class="tag">대표</span>':''}${s.tag?`<span class="tag">${esc(s.tag)}</span>`:''}</code><p>${s.desc}</p><button type="button" class="btn small" data-try="${i}">실습해 보기</button></li>`).join('')}</ul></div></div>
+<div class="pg"></div>`;
+    main.appendChild(sec);
+    const pgEl=sec.querySelector('.pg');
+    const pg=new Playground(pgEl);
+    pgs[P.key]=pg;
+    const mark=i=>sec.querySelectorAll('.syn li').forEach((li,j)=>li.classList.toggle('is-active',j===i));
+    sec.querySelector('.syn').addEventListener('click',e=>{
+      const t=e.target.closest('[data-try]');if(!t)return;
+      const i=+t.dataset.try;mark(i);pg.load(P.syntax[i]);
+      pgEl.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    });
+    const ri=P.syntax.indexOf(rep);mark(ri);pg.load(rep);
+  });
+  const tabs=[...nav.querySelectorAll('.tab')];
+  function select(k,focus){
+    if(!PAGES.some(p=>p.key===k))k=PAGES[0].key;
+    tabs.forEach(t=>{const on=t.dataset.k===k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
+    document.querySelectorAll('.page').forEach(s=>{s.hidden=s.id!=='p-'+k});
+    if(history.replaceState)history.replaceState(null,'','#'+k);
+    pgs[k].refresh();
+  }
+  nav.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)select(t.dataset.k)});
+  nav.addEventListener('keydown',e=>{
+    const i=tabs.indexOf(document.activeElement);if(i<0)return;
+    let j=null;
+    if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;
+    if(j!=null){e.preventDefault();select(tabs[j].dataset.k,true)}
+  });
+  select(location.hash.slice(1));
+}
+if(typeof document!=='undefined')init();
+</script>
+</body>
+</html>
