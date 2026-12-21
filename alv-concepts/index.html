@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ALV 개념 정리</title>
-<meta name="claude:search" content="ABAP ALV Grid를 처음 배우는 사람을 위한 개념 설명 페이지. Class와 객체, 메서드, Container와 Grid, Field Catalog, Layout, Variant, 셀 색, 이벤트와 Handler Class를 그림과 짧은 코드로 설명하고, 자주 쓰는 ALV 이벤트 네 가지는 버튼을 누르면 팝업으로 4B 과제 코드를 보여준다. 흰 바탕에 검정 글자와 빨간 강조색을 쓴 강의 노트 형식.">
+<meta name="claude:search" content="ABAP ALV Grid를 처음 배우는 사람을 위한 개념 설명 페이지. Class와 객체, 메서드, Container와 Grid, Field Catalog, Layout, Variant, 셀 색, 이벤트와 Handler Class를 그림과 짧은 코드로 설명하고, 자주 쓰는 ALV 이벤트 네 가지는 버튼을 누르면 팝업으로 4B 과제 코드를 보여준다. 아무 곳에나 접었다 펼 수 있는 메모지를 붙일 수 있다. 흰 바탕에 검정 글자와 빨간 강조색을 쓴 강의 노트 형식.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -84,6 +84,27 @@ dialog p{font-size:15px}
 .ntt .hc{background:light-dark(#fff4f6,#2a1015);border-left:3px solid var(--red)}
 .ntt.in{border:2px solid var(--red);background:var(--bg);width:auto}.ntt.in th,.ntt.in td{padding:3px 8px}
 .okev{display:grid;gap:10px;margin:12px 0}.okrow{border:2px solid var(--soft2);border-radius:10px;padding:10px 12px}.okrow .flow{margin:8px 0 0}
+section{position:relative}
+.memo-bar{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.memo-bar button{font:700 14px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.memo-bar button.on{background:#ffd84d;color:#111;border-color:#111}
+.memo-bar button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.memo-tip{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#111;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;display:none}
+body.memo-adding .memo-tip{display:block}
+body.memo-adding main{cursor:crosshair}
+body.memo-hide .memo{display:none}
+.memo{position:absolute;z-index:40;width:240px;max-width:80vw;background:#fff6b0;color:#111;border:1px solid #d9c650;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.2);font-size:14px}
+.memo .mh{display:flex;align-items:center;gap:4px;padding:4px 6px;cursor:move;border-bottom:1px solid #e6d56a;touch-action:none}
+.memo .mh span{flex:1;font-weight:700;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.memo .mh button{border:0;background:transparent;font:700 12px "Noto Sans KR",sans-serif;color:#555;cursor:pointer;padding:4px 6px;border-radius:4px;min-height:28px}
+.memo .mh button:hover{background:#efe28a}
+.memo textarea{display:block;width:100%;min-height:90px;border:0;background:transparent;resize:vertical;padding:8px;font:16px/1.5 "Noto Sans KR",sans-serif;color:#111}
+.memo textarea:focus{outline:2px solid #c9a800}
+.memo.fold{width:auto;border-radius:6px 6px 6px 0}
+.memo.fold textarea{display:none}
+.memo.fold .mh{border-bottom:0}
+.memo.fold .mh span{max-width:120px}
+.memo-note{font-size:13px;color:var(--mute)}
 .kw{color:var(--kw);font-weight:700}.sap{color:var(--sap)}.mine{color:var(--mine);background:var(--mineb);border-radius:3px;padding:0 2px}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}
 th,td{border-bottom:1px solid var(--soft2);padding:9px 10px;text-align:left;vertical-align:top}
@@ -789,7 +810,7 @@ ENDMETHOD.
 
 SET HANDLER lcl_event_handler=&gt;on_double_click FOR go_alv_grid.</pre>
 <div class="note">받는 정보 이름이 hotspot_click과 조금 달라요. 줄은 <code>e_row-index</code>, 컬럼은 <code>e_column-fieldname</code> 이에요.</div></dialog>
-<div class="wrap"><footer>코드는 4B 과제 풀이에서 주석만 빼고 가져왔어요. SAP에서 직접 돌려본 건 아니고, <span class="mono">cl_gui_alv_grid</span> 메서드와 LVC 타입 정의 기준으로 정리했어요. 6번 예시만 SCUSTOM, SBOOK을 썼어요.</footer></div>
+<div class="wrap"><footer><p class="memo-note">오른쪽 아래 "메모 추가"로 아무 곳에나 메모를 붙일 수 있어요. 메모는 이 브라우저에만 저장돼요.</p>코드는 4B 과제 풀이에서 주석만 빼고 가져왔어요. SAP에서 직접 돌려본 건 아니고, <span class="mono">cl_gui_alv_grid</span> 메서드와 LVC 타입 정의 기준으로 정리했어요. 6번 예시만 SCUSTOM, SBOOK을 썼어요.</footer></div>
 
 <script>
 {
@@ -820,6 +841,61 @@ for(const pre of document.querySelectorAll('pre.abap')){
 }
 for(const b of document.querySelectorAll('.see'))b.addEventListener('click',()=>document.getElementById(b.dataset.d)?.showModal());
 for(const dl of document.querySelectorAll('dialog')){dl.querySelector('.x').addEventListener('click',()=>dl.close());dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});}
+}
+</script>
+<div class="memo-tip" role="status">메모할 곳을 누르세요 · Esc 취소</div>
+<div class="memo-bar"><button type="button" id="memoAdd" aria-pressed="false">메모 추가</button><button type="button" id="memoToggle" aria-pressed="false">메모 숨기기</button></div>
+<script>
+{
+const KEY='alv-concepts-memos-v1';
+let memos=[];
+try{memos=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){memos=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(memos))}catch(e){}};
+const addBtn=document.getElementById('memoAdd');
+const togBtn=document.getElementById('memoToggle');
+const host=id=>document.getElementById(id)||document.querySelector('main');
+const place=(el,m)=>{const h=host(m.sec);el.style.left=Math.min(m.x,0.95)*h.clientWidth+'px';el.style.top=m.y+'px'};
+const title=m=>(m.text||'').trim().split('\n')[0].slice(0,20)||'메모';
+function render(m){
+  const el=document.createElement('div');
+  el.className='memo'+(m.fold?' fold':'');
+  el.dataset.id=m.id;
+  el.innerHTML='<div class="mh"><span></span><button type="button" class="mf"></button><button type="button" class="md" aria-label="메모 삭제">삭제</button></div><textarea aria-label="메모 내용" placeholder="메모를 적으세요"></textarea>';
+  const t=el.querySelector('textarea'),sp=el.querySelector('.mh span'),fb=el.querySelector('.mf');
+  t.value=m.text||'';
+  const sync=()=>{sp.textContent=m.fold?title(m):'메모';fb.textContent=m.fold?'펴기':'접기';fb.setAttribute('aria-label',m.fold?'메모 펴기':'메모 접기')};
+  sync();
+  t.addEventListener('input',()=>{m.text=t.value;m.t=Date.now();save()});
+  fb.addEventListener('click',e=>{e.stopPropagation();m.fold=!m.fold;el.classList.toggle('fold',m.fold);sync();save();if(!m.fold)t.focus()});
+  el.querySelector('.md').addEventListener('click',e=>{e.stopPropagation();if(m.text&&m.text.trim()&&!el.dataset.ask){el.dataset.ask='1';e.target.textContent='한 번 더';setTimeout(()=>{delete el.dataset.ask;e.target.textContent='삭제'},2500);return}memos=memos.filter(x=>x!==m);el.remove();save()});
+  const mh=el.querySelector('.mh');
+  mh.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    e.preventDefault();mh.setPointerCapture(e.pointerId);
+    const h=host(m.sec),r=h.getBoundingClientRect(),sx=e.clientX-el.offsetLeft-r.left,sy=e.clientY-el.offsetTop-r.top;
+    const mv=ev=>{const rr=h.getBoundingClientRect();const x=Math.max(0,ev.clientX-rr.left-sx),y=Math.max(0,ev.clientY-rr.top-sy);el.style.left=x+'px';el.style.top=y+'px';m.x=x/h.clientWidth;m.y=y};
+    const up=()=>{mh.removeEventListener('pointermove',mv);mh.removeEventListener('pointerup',up);save()};
+    mh.addEventListener('pointermove',mv);mh.addEventListener('pointerup',up);
+  });
+  el.addEventListener('click',e=>e.stopPropagation());
+  host(m.sec).appendChild(el);place(el,m);
+  return el;
+}
+memos.forEach(render);
+let adding=false;
+const setAdding=v=>{adding=v;document.body.classList.toggle('memo-adding',v);addBtn.classList.toggle('on',v);addBtn.setAttribute('aria-pressed',String(v));addBtn.textContent=v?'추가 취소':'메모 추가'};
+addBtn.addEventListener('click',e=>{e.stopPropagation();setAdding(!adding)});
+togBtn.addEventListener('click',()=>{const h=document.body.classList.toggle('memo-hide');togBtn.classList.toggle('on',h);togBtn.setAttribute('aria-pressed',String(h));togBtn.textContent=h?'메모 보이기':'메모 숨기기'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&adding)setAdding(false)});
+document.querySelector('main').addEventListener('click',e=>{
+  if(!adding||e.target.closest('.memo,a,button,dialog'))return;
+  const sec=e.target.closest('section');const h=sec||document.querySelector('main');const r=h.getBoundingClientRect();
+  const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sec:sec?sec.id:'',x:Math.max(0,e.clientX-r.left)/h.clientWidth,y:Math.max(0,e.clientY-r.top),text:'',fold:false,t:Date.now()};
+  memos.push(m);save();setAdding(false);
+  if(document.body.classList.contains('memo-hide'))togBtn.click();
+  render(m).querySelector('textarea').focus();
+});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>document.querySelectorAll('.memo').forEach(el=>{const m=memos.find(x=>x.id===el.dataset.id);if(m)place(el,m)}),150)});
 }
 </script>
 </body>
