@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALV 개념 정리</title>
+<meta name="claude:search" content="ABAP ALV Grid를 처음 배우는 사람을 위한 개념 설명 페이지. Class와 객체, 메서드, Container와 Grid, Field Catalog, Layout, Variant, 셀 색, 이벤트와 Handler Class를 그림과 짧은 코드로 설명하고, 자주 쓰는 ALV 이벤트 네 가지는 버튼을 누르면 팝업으로 4B 과제 코드를 보여준다. 흰 바탕에 검정 글자와 빨간 강조색을 쓴 강의 노트 형식.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#111,#eee);--soft:light-dark(#f2f2f2,#1b1b1b);--soft2:light-dark(#e6e6e6,#262626);--red:#e4002b;--kw:light-dark(#0b4fd6,#6ea3ff);--sap:light-dark(#0a7a3c,#4fd38a);--mine:light-dark(#b35300,#ffab5c);--mineb:light-dark(#ffe9d2,#4a2a0c);--code:light-dark(#fafafa,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-top:10px solid var(--red);padding:40px 0 28px}
+h1{font:800 clamp(34px,6vw,52px)/1.05 "Archivo","Noto Sans KR",sans-serif;font-stretch:112%;margin:0 0 14px;letter-spacing:-.01em}
+h1 b{font-weight:900}
+.lede{font-size:17px;max-width:60ch;margin:0}
+nav{position:static;background:var(--bg);border-top:3px solid var(--line);border-bottom:1px solid var(--soft2);z-index:5}
+nav .scroll{display:flex;gap:4px;white-space:nowrap;padding:8px 0}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+nav a span{color:var(--red);font-weight:700;margin-right:4px}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:18px 0 0}
+.legend i{font-style:normal;font-family:"JetBrains Mono",monospace;padding:1px 6px;border-radius:4px}
+section{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:24px;padding:48px 0;border-top:3px solid var(--line)}
+section>.num{font:800 72px/0.9 "Archivo",sans-serif;font-stretch:112%;color:var(--red)}
+@media(max-width:720px){section{grid-template-columns:minmax(0,1fr);gap:8px}section>.num{font-size:48px}}
+h2{font:900 clamp(24px,3.4vw,34px)/1.15 "Noto Sans KR",sans-serif;margin:0 0 8px}
+h3{font-size:18px;margin:30px 0 10px}
+.def{font-size:18px;margin:0 0 20px;max-width:62ch}
+.def b{background:linear-gradient(transparent 60%,light-dark(#ffd2da,#5a1020) 60%)}
+p{max-width:68ch}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:16px 0}
+.card{border:2px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h4{margin:0 0 8px;font-size:16px}
+.card p{margin:4px 0;font-size:15px}
+.card.red{border-color:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ink);color:var(--bg);margin-bottom:8px}
+.tag.r{background:var(--red);color:#fff}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:16px 0}
+.flow .st{flex:1 1 180px;border:2px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.flow .st b{display:block;font-size:13px;color:var(--red);margin-bottom:4px}
+.flow .ar{align-self:center;font-weight:900;color:var(--red);font-size:22px}
+@media(max-width:600px){.flow .ar{transform:rotate(90deg);width:100%;text-align:center}}
+.note{border-left:5px solid var(--red);background:var(--soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:15px;max-width:72ch}
+.note b{color:var(--red)}
+.mono,code{font-family:"JetBrains Mono",monospace;font-size:.92em}
+code{background:var(--soft);padding:1px 5px;border-radius:4px}
+pre.abap{position:relative;background:var(--code);border:1px solid var(--soft2);border-radius:10px;padding:16px 18px;font:14px/1.6 "JetBrains Mono",monospace;margin:14px 0;color:var(--ink)}
+.st pre.abap{font-size:12px;padding:8px 10px}
+pre.abap:has(.copy){padding-top:44px}
+@media(min-width:900px){.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.see{font:600 13px "Noto Sans KR",sans-serif;border:2px solid var(--red);color:var(--red);background:var(--bg);border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer}
+.see:hover{background:var(--red);color:#fff}
+.see:focus-visible,.x:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+dialog{border:3px solid var(--line);border-radius:12px;padding:0 20px 16px;width:min(760px,94vw);max-height:88vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .dh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 6px;border-bottom:3px solid var(--red)}
+dialog h3{margin:0;font-size:18px}
+dialog p{font-size:15px}
+.x{font:600 14px "Noto Sans KR",sans-serif;border:1px solid var(--mute);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 12px;min-height:40px;cursor:pointer}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.sp{border:2px solid;border-radius:10px;padding:12px 14px}
+.sp h4{margin:0;font-size:16px}.sp p{margin:2px 0 8px;font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips code{font-size:13px}
+.kwb{border-color:var(--kw)}.kwb h4,.kwb code{color:var(--kw);font-weight:700}
+.sapb{border-color:var(--sap)}.sapb h4,.sapb code{color:var(--sap)}
+.mineb2{border-color:var(--mine)}.mineb2 h4{color:var(--mine)}.mineb2 code{color:var(--mine);background:var(--mineb)}
+.se24{font-family:"JetBrains Mono",monospace;font-size:13px;background:light-dark(#eef3f9,#18202a);min-width:560px}
+.se24 th{background:light-dark(#d9e3ee,#24303d)}
+.se24 tr.use td{background:light-dark(#fff3c4,#3a3410);font-weight:700}
+.go{color:var(--red);font-weight:700}
+.link7{margin:-12px 0 18px;font-size:14px;color:var(--mute)}.link7 a{color:var(--red)}
+.src{font:600 12px "JetBrains Mono",monospace;color:var(--mute);margin:18px 0 -8px}
+.fl3 .st{flex:1 1 230px}.fl3 pre.abap{margin:6px 0;white-space:pre-wrap}.sm{display:block;font-size:13px;color:var(--mute)}
+.nt{border:3px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+.ntl{font-size:14px;margin-bottom:6px}.ntl b{color:var(--red)}.ntl.in{margin-top:2px}
+.ntt{font-size:12px;margin:0}.ntt td{vertical-align:middle}
+.ntt .hc{background:light-dark(#fff4f6,#2a1015);border-left:3px solid var(--red)}
+.ntt.in{border:2px solid var(--red);background:var(--bg);width:auto}.ntt.in th,.ntt.in td{padding:3px 8px}
+.okev{display:grid;gap:10px;margin:12px 0}.okrow{border:2px solid var(--soft2);border-radius:10px;padding:10px 12px}.okrow .flow{margin:8px 0 0}
+.kw{color:var(--kw);font-weight:700}.sap{color:var(--sap)}.mine{color:var(--mine);background:var(--mineb);border-radius:3px;padding:0 2px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}
+th,td{border-bottom:1px solid var(--soft2);padding:9px 10px;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--line);font-size:14px}
+td:first-child{font-weight:500}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--soft2)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+.cls{border:3px solid var(--line);border-radius:12px;overflow:hidden;max-width:280px}
+.cls .h{background:var(--ink);color:var(--bg);padding:8px 14px;font-weight:700}
+.cls .b{padding:10px 14px;font-size:14px}
+.cls .b div{padding:2px 0}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.obj{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.obj .n{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mine);background:var(--mineb);padding:0 4px;border-radius:3px}
+.studio{display:grid;grid-template-columns:minmax(0,280px) auto minmax(0,1fr);gap:16px;align-items:center;margin:16px 0}
+.studio .ar{font-size:15px;font-weight:700;color:var(--red);text-align:center}
+@media(max-width:720px){.studio{grid-template-columns:minmax(0,1fr)}.studio .ar{transform:none}}
+.ref{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.box{border:2px solid var(--line);border-radius:8px;padding:8px 12px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.box.empty{border-style:dashed;color:var(--mute)}
+.box.obj2{background:var(--soft)}
+.nest{border:3px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+.nest>.lb{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nest>.lb small{font-weight:400;color:var(--mute)}
+.nest .nest{border-width:2px;margin-top:4px}
+.nest.cc{border-style:dashed}
+.nest.gr{border-color:var(--red)}
+.grid-mock{border:2px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+.grid-mock .tb{background:var(--soft2);padding:5px 8px;display:flex;gap:6px;flex-wrap:wrap}
+.grid-mock .tb span{background:var(--bg);border:1px solid var(--mute);border-radius:4px;padding:0 6px;font-size:12px}
+.grid-mock .tb span.new{border-color:var(--red);color:var(--red);font-weight:700}
+.grid-mock table{margin:0;font-size:13px}
+.grid-mock th{background:light-dark(#dfe7f1,#24303d);border-bottom:1px solid var(--mute);font-weight:500}
+.grid-mock td{border-bottom:1px solid var(--soft2);font-weight:400}
+.grid-mock.zebra tbody tr:nth-child(even) td{background:light-dark(#f1f5fa,#1a2028)}
+.grid-mock .ttl{padding:6px 8px;font-weight:700;border-bottom:1px solid var(--soft2)}
+.hl{outline:3px solid var(--red);outline-offset:-3px}
+.c3{background:#fff176;color:#111}.c5{background:#8bd17c;color:#111}.c6{background:#ff7b7b;color:#111}.c7{background:#ffb36b;color:#111}.c4{background:#9fd8d8;color:#111}.c1{background:#b9cde5;color:#111}.c2{background:#f4f4f4;color:#111}
+.c6l{background:#ffc9c9;color:#111}.c6t{color:#d00000;font-weight:700}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pal div{width:86px;border-radius:8px;padding:8px;font-size:13px;text-align:center;border:1px solid var(--soft2)}
+.pal div b{display:block;font-size:22px;font-family:"Archivo",sans-serif}
+.minitab{font-family:"JetBrains Mono",monospace;font-size:12px;border:2px solid var(--red);border-radius:6px;padding:4px 6px;display:inline-block;line-height:1.5}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start}
+.qa{font-weight:900;font-size:20px;margin:0 0 12px}
+.pill{display:inline-block;border:2px solid var(--line);border-radius:99px;padding:4px 12px;margin:4px 6px 4px 0;font-size:14px}
+.pill b{color:var(--red)}
+.stack-cards{position:relative;height:150px;max-width:300px}
+.stack-cards .sc{position:absolute;inset:0 auto auto 0;width:240px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;font-size:13px;font-family:"JetBrains Mono",monospace}
+.copy{position:absolute;top:8px;right:8px;font:600 13px "Noto Sans KR",sans-serif;border:1px solid var(--mute);background:var(--bg);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:32px}
+.copy:focus-visible,nav a:focus-visible{outline:3px solid var(--red)}
+footer{border-top:3px solid var(--line);padding:24px 0 48px;font-size:14px;color:var(--mute)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>ALV, 왜 이렇게 생겼을까</h1>
+<p class="lede">객체에서 출발해서 Field Catalog, Layout, Variant, 셀 색, 이벤트까지. ALV 코드에 나오는 낯선 줄들이 각각 무슨 일을 하는지 정리했어요.</p>
+<div class="legend"><span><i class="kw">DATA</i> 문법(예약어)</span><span><i class="sap">cl_gui_alv_grid</i> SAP이 만든 이름</span><span><i class="mine">go_alv_grid</i> 내가 정하는 이름</span></div>
+</header>
+</div>
+<nav><div class="wrap scroll">
+<a href="#s1"><span>1</span>Class와 객체</a><a href="#s2"><span>2</span>참조 변수</a><a href="#s3"><span>3</span>메서드</a><a href="#s4"><span>4</span>Static · Instance</a><a href="#s5"><span>5</span>Container · Grid</a><a href="#s6"><span>6</span>객체 두 개</a><a href="#s7"><span>7</span>입력 칸</a><a href="#s8"><span>8</span>Field Catalog</a><a href="#s9"><span>9</span>Layout</a><a href="#s10"><span>10</span>Variant</a><a href="#s11"><span>11</span>셀 색</a><a href="#s12"><span>12</span>이벤트</a>
+</div></nav>
+<main class="wrap">
+
+<section id="s1"><div class="num">1</div><div>
+<h2>Class와 객체</h2>
+<p class="def"><b>Class</b>는 데이터와 그 데이터를 다루는 기능을 묶어 정의한 타입이고, <b>객체</b>는 그 정의대로 실행 중에 메모리에 실제로 만들어진 것이에요.</p>
+<div class="flow">
+<div class="st"><b>이미 아는 것</b><code>TYPES</code> 구조 정의 → <code>DATA</code> 로 변수 만들기</div>
+<div class="ar">=</div>
+<div class="st"><b>새로 배우는 것</b><code>CLASS</code> 정의 → <code>CREATE OBJECT</code> 로 객체 만들기</div>
+</div>
+<table class="stack"><thead><tr><th></th><th>TYPES (구조)</th><th>CLASS</th></tr></thead><tbody>
+<tr><td>정의하는 것</td><td>데이터 모양만</td><td>데이터 모양 <b>+ 메서드(기능)</b></td></tr>
+<tr><td>실제로 만들기</td><td><code>DATA gs_x TYPE ...</code> → 바로 생김</td><td><code>DATA go_x TYPE REF TO ...</code> 후 <code>CREATE OBJECT</code></td></tr>
+<tr><td>변수에 들어가는 것</td><td>값 자체</td><td>객체의 위치 (2번)</td></tr>
+<tr><td>그 밖에</td><td></td><td>데이터를 밖에서 못 건드리게 숨기기 (<b>캡슐화</b>, <code>PRIVATE SECTION</code>), 이벤트 알리기</td></tr>
+</tbody></table>
+<h3>학생 1000명을 다룬다면</h3>
+<div class="studio">
+<div class="cls"><div class="h">학생 Class (정의 한 번)</div><div class="b"><div>데이터: 이름, 점수</div><div>기능: 학점 계산</div></div></div>
+<div class="ar">CREATE OBJECT<br>→ 필요한 만큼</div>
+<div class="objs">
+<div class="obj"><span class="n">go_s1</span><br>김민수 · 92점</div>
+<div class="obj"><span class="n">go_s2</span><br>이서연 · 78점</div>
+<div class="obj"><span class="n">go_s3</span><br>박지훈 · 85점</div>
+<div class="obj" style="border-style:dotted;color:var(--mute)">… 1000번째까지</div>
+</div>
+</div>
+<div class="row">
+<div class="card"><span class="tag">Internal Table + FORM</span><p>데이터는 테이블에, 기능은 FORM에 <b>따로</b></p><p>부를 때마다 "몇 번째 학생인지" 넘겨야 함</p><pre class="abap">PERFORM get_grade USING 3.</pre></div>
+<div class="card red"><span class="tag r">Class + 객체</span><p>데이터와 기능이 객체 하나에 <b>같이</b></p><p>누구인지 안 넘기고 그 객체에게 바로 시킴</p><pre class="abap">go_s3->get_grade( ).</pre></div>
+</div>
+</div></section>
+
+<section id="s2"><div class="num">2</div><div>
+<h2>참조 변수: 객체가 아니라 객체의 위치</h2>
+<p class="def"><code>TYPE REF TO</code> 로 선언한 변수에는 객체가 아니라 <b>객체가 있는 위치</b>가 들어가요. 선언만 하면 비어 있어요.</p>
+<div class="flow">
+<div class="st"><b>① 선언</b><pre class="abap" style="margin:6px 0">DATA go_alv_grid TYPE REF TO cl_gui_alv_grid.</pre><div class="ref"><span class="box">go_alv_grid</span><span class="box empty">비어 있음 (INITIAL)</span></div></div>
+<div class="ar">→</div>
+<div class="st"><b>② 생성</b><pre class="abap" style="margin:6px 0">CREATE OBJECT go_alv_grid ...</pre><div class="ref"><span class="box">go_alv_grid</span>●──→<span class="box obj2">Grid 객체</span></div></div>
+<div class="ar">→</div>
+<div class="st"><b>③ 사용</b><pre class="abap" style="margin:6px 0">go_alv_grid->refresh_table_display( ).</pre>그 객체에게 일 시키기</div>
+</div>
+<div class="row">
+<div class="note"><b>①에서 바로 ③을 하면 덤프.</b> 가리키는 객체가 없으니까요.</div>
+<div class="note"><b>PBO는 화면이 뜰 때마다 실행돼요.</b> 그래서 <code>IF go_container IS INITIAL.</code> 로 "아직 안 만들었을 때만" 만들어요.</div>
+</div>
+</div></section>
+
+<section id="s3"><div class="num">3</div><div>
+<h2>메서드</h2>
+<p class="def"><b>메서드</b>는 Class 안에 정의된 서브루틴이에요. <b>자기 객체의 데이터</b>를 바로 써요.</p>
+<table class="stack"><thead><tr><th></th><th>FORM</th><th>메서드</th></tr></thead><tbody>
+<tr><td>어디에</td><td>프로그램에</td><td>Class 안에</td></tr>
+<tr><td>부르는 법</td><td><code>PERFORM 이름.</code></td><td><code>객체->이름( ).</code></td></tr>
+<tr><td>다룰 데이터</td><td>전역 변수나 파라미터로 받음</td><td>자기 객체 데이터를 바로 씀</td></tr>
+</tbody></table>
+<div class="note"><code>CALL METHOD go_alv_grid->set_table_for_first_display</code> (4B) 와 <code>go_alv_grid->set_table_for_first_display( )</code> 는 <b>같은 뜻</b>이에요. 쓰는 모양만 달라요.</div>
+</div></section>
+
+<section id="s4"><div class="num">4</div><div>
+<h2>Static 메서드와 Instance 메서드</h2>
+<p class="def">기준은 하나예요. <b>특정 객체의 데이터가 필요한가?</b></p>
+<div class="flow">
+<div class="st"><b>필요하다</b>Instance (<code>METHODS</code>)<br>예: "이 표를 다시 그려" → 어느 표인지 알아야 함</div>
+<div class="st"><b>필요 없다</b>Static (<code>CLASS-METHODS</code>)<br>예: 계산만 하는 공통 기능 → 객체를 만들 필요 없음</div>
+</div>
+<table class="stack"><thead><tr><th></th><th>Instance</th><th>Static</th></tr></thead><tbody>
+<tr><td>선언</td><td><code>METHODS</code></td><td><code>CLASS-METHODS</code></td></tr>
+<tr><td>객체</td><td>먼저 만들어야 함</td><td>필요 없음</td></tr>
+<tr><td>부르는 법</td><td><code>go_obj->m( )</code></td><td><code>lcl_cls=>m( )</code></td></tr>
+<tr><td>쓸 수 있는 데이터</td><td><code>DATA</code> + <code>CLASS-DATA</code></td><td><code>CLASS-DATA</code> 만</td></tr>
+<tr><td>데이터 개수</td><td><code>DATA</code>: 객체마다 한 벌</td><td><code>CLASS-DATA</code>: 프로그램에 한 벌</td></tr>
+</tbody></table>
+<div class="note">4B의 이벤트 받는 Class(12번)는 Static이라서 객체 없이 <code>SET HANDLER lcl_event_handler=>on_hotspot_click FOR go_alv_grid.</code> 로 연결할 수 있어요.</div>
+</div></section>
+
+<section id="s5"><div class="num">5</div><div>
+<h2>Container와 Grid는 왜 따로 만들까</h2>
+<p class="def">하는 일이 달라요. <b>Container</b>는 화면의 영역(위치, 크기)을, <b>Grid</b>는 그 안에 그리는 표(정렬, 필터, 이벤트)를 맡아요.</p>
+<div class="nest"><div class="lb">Screen 0100 <small>Layout 편집기에서 그린 화면</small></div>
+ <div class="nest cc"><div class="lb">Custom Control 'CCON' <small>자리만 잡아 둔 빈 영역</small></div>
+  <div class="nest"><div class="lb">Container 객체 <span class="mine mono">go_container</span> <small class="sap mono">cl_gui_custom_container</small></div>
+   <div class="nest gr"><div class="lb">Grid 객체 <span class="mine mono">go_alv_grid</span> <small class="sap mono">cl_gui_alv_grid</small></div>
+    <div class="grid-mock"><table><thead><tr><th>CARRID</th><th>CONNID</th><th>CITYFROM</th><th>CITYTO</th></tr></thead><tbody><tr><td>AA</td><td>0017</td><td>NEW YORK</td><td>SAN FRANCISCO</td></tr><tr><td>LH</td><td>0400</td><td>FRANKFURT</td><td>NEW YORK</td></tr></tbody></table></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="src">4B · F01 · create_object_0100</div>
+<pre class="abap">FORM create_object_0100.
+  CREATE OBJECT go_container
+    EXPORTING
+      container_name = 'CCON'
+    EXCEPTIONS
+      OTHERS         = 1.
+  IF sy-subrc &lt;&gt; 0.
+    MESSAGE a011.
+  ENDIF.
+
+  CREATE OBJECT go_alv_grid
+    EXPORTING
+      i_parent = go_container
+    EXCEPTIONS
+      OTHERS   = 1.
+  IF sy-subrc &lt;&gt; 0.
+    MESSAGE a012.
+  ENDIF.
+ENDFORM.</pre>
+<div class="row">
+<div class="card"><span class="tag">container_name</span><p>Container를 화면의 어느 영역(CCON)에 붙일지</p></div>
+<div class="card"><span class="tag">i_parent</span><p>Grid를 어느 Container 안에 그릴지</p></div>
+<div class="card red"><span class="tag r">EXCEPTIONS</span><p>만들다 실패하면 <code>sy-subrc</code> 가 0이 아니게 돼요. 그래서 바로 아래 IF로 검사해요.</p></div>
+</div>
+</div></section>
+
+<section id="s6"><div class="num">6</div><div>
+<h2>같은 Class로 객체 두 개</h2>
+<p class="def">SAP이 <b>한 번</b> 정의해 둔 <code>cl_gui_alv_grid</code> 로 Grid 객체를 두 개 만들면, 각자 <b>자기 데이터</b>를 가져요.</p>
+<div class="two wide">
+<pre class="abap">DATA: go_con_cust  TYPE REF TO cl_gui_custom_container,
+      go_con_book  TYPE REF TO cl_gui_custom_container,
+      go_grid_cust TYPE REF TO cl_gui_alv_grid,
+      go_grid_book TYPE REF TO cl_gui_alv_grid.
+
+CREATE OBJECT go_con_cust EXPORTING container_name = 'CCON_CUST'.
+CREATE OBJECT go_con_book EXPORTING container_name = 'CCON_BOOK'.
+
+CREATE OBJECT go_grid_cust EXPORTING i_parent = go_con_cust.
+CREATE OBJECT go_grid_book EXPORTING i_parent = go_con_book.
+
+go_grid_cust->set_table_for_first_display(
+  EXPORTING i_structure_name = 'SCUSTOM'
+  CHANGING  it_outtab        = gt_cust ).
+
+go_grid_book->set_table_for_first_display(
+  EXPORTING i_structure_name = 'SBOOK'
+  CHANGING  it_outtab        = gt_book ).
+
+go_grid_book->refresh_table_display( ).</pre>
+<div>
+<div class="grid-mock" style="margin-bottom:10px"><div class="ttl"><span class="mine mono">go_grid_cust</span> · 고객</div><table><thead><tr><th>ID</th><th>NAME</th></tr></thead><tbody><tr><td>00000001</td><td>SAP AG</td></tr></tbody></table></div>
+<div class="grid-mock hl"><div class="ttl"><span class="mine mono">go_grid_book</span> · 예약 <span style="color:var(--red)">← 이것만 다시 그려짐</span></div><table><thead><tr><th>CARRID</th><th>CONNID</th><th>BOOKID</th></tr></thead><tbody><tr><td>AA</td><td>0017</td><td>00000001</td></tr></tbody></table></div>
+<p style="font-size:15px">마지막 줄은 "어느 표인지"를 넘기지 않았는데 예약 표만 다시 그려져요. 메서드가 자기 객체 데이터를 쓰기 때문이에요.</p>
+</div>
+</div>
+</div></section>
+
+<section id="s7"><div class="num">7</div><div>
+<h2>ALV에 넘길 수 있는 정보는 정해져 있다</h2>
+<p class="def"><code>set_table_for_first_display</code> 는 표를 그릴 때 <b>받을 수 있는 정보(입력 칸)</b>를 정해 두었고, 우리는 그 칸에 넣을 내용을 변수에 코딩해서 넘겨줘요.</p>
+<div class="flow">
+<div class="st"><b>① 내 변수 채우기</b><code>gt_field_cat</code> · <code>gs_layout</code> · <code>gs_variant</code></div><div class="ar">→</div>
+<div class="st"><b>② 입력 칸에 넘기기</b><code>it_fieldcatalog</code> · <code>is_layout</code> · <code>is_variant</code></div><div class="ar">→</div>
+<div class="st" style="border-color:var(--red)"><b>③ ALV가 그림</b>받은 정보대로 표를 출력</div>
+</div>
+<h3>SE24에서 보는 입력 칸</h3>
+<p style="font-size:14px;color:var(--mute);margin:0">SE24 → <span class="mono">CL_GUI_ALV_GRID</span> → Methods → <span class="mono">SET_TABLE_FOR_FIRST_DISPLAY</span> → Parameters (일부만)</p>
+<div class="scroll"><table class="se24"><thead><tr><th>Parameter</th><th>Type</th><th>Optional</th><th>Associated Type</th><th>이 페이지</th></tr></thead><tbody><tr class="use"><td>I_STRUCTURE_NAME</td><td>Importing</td><td>☑</td><td>DD02L-TABNAME</td><td><a class="go" href="#s8">8번</a></td></tr><tr class="use"><td>IS_VARIANT</td><td>Importing</td><td>☑</td><td>DISVARIANT</td><td><a class="go" href="#s10">10번</a></td></tr><tr class="use"><td>I_SAVE</td><td>Importing</td><td>☑</td><td>CHAR01</td><td><a class="go" href="#s10">10번</a></td></tr><tr class="use"><td>IS_LAYOUT</td><td>Importing</td><td>☑</td><td>LVC_S_LAYO</td><td><a class="go" href="#s9">9번</a></td></tr><tr><td>IS_PRINT</td><td>Importing</td><td>☑</td><td>LVC_S_PRNT</td><td></td></tr><tr><td>IT_TOOLBAR_EXCLUDING</td><td>Importing</td><td>☑</td><td>UI_FUNCTIONS</td><td></td></tr><tr class="use"><td>IT_OUTTAB</td><td>Changing</td><td>☐</td><td>STANDARD TABLE</td><td><b style="color:var(--red)">필수</b></td></tr><tr class="use"><td>IT_FIELDCATALOG</td><td>Changing</td><td>☑</td><td>LVC_T_FCAT</td><td><a class="go" href="#s8">8번</a></td></tr><tr><td>IT_SORT</td><td>Changing</td><td>☑</td><td>LVC_T_SORT</td><td></td></tr><tr><td>IT_FILTER</td><td>Changing</td><td>☑</td><td>LVC_T_FILT</td><td></td></tr></tbody></table></div>
+<h3>한눈에 보기</h3>
+<table class="stack"><thead><tr><th></th><th>Field Catalog</th><th>Layout</th><th>Variant</th></tr></thead><tbody>
+<tr><td>TOP 변수</td><td><code>gt_field_cat</code> + <code>gs_field_cat</code></td><td><code>gs_layout</code></td><td><code>gs_variant</code> + <code>gv_save</code></td></tr>
+<tr><td>타입</td><td><code>lvc_t_fcat</code> (테이블) + <code>lvc_s_fcat</code> (한 줄)</td><td><code>lvc_s_layo</code> (한 장)</td><td><code>disvariant</code> + <code>c</code></td></tr>
+<tr><td>채우는 FORM</td><td><code>set_alv_fieldcat_0100</code></td><td><code>set_alv_layout_0100</code></td><td><code>set_alv_layout_0100</code></td></tr>
+<tr><td>넘기는 칸</td><td><code>it_fieldcatalog</code></td><td><code>is_layout</code></td><td><code>is_variant</code>, <code>i_save</code></td></tr>
+<tr><td>자세히</td><td><a class="go" href="#s8">8번</a></td><td><a class="go" href="#s9">9번</a></td><td><a class="go" href="#s10">10번</a></td></tr>
+</tbody></table>
+<div class="note"><b>PBO 순서.</b> <code>init_alv_0100</code> 에서 Layout, Fieldcat FORM으로 변수를 <b>먼저 채우고</b>, 맨 마지막 <code>set_alv_table_0100</code> 에서 한꺼번에 넘겨요.</div>
+<h3>4B에서 이 칸들을 채운 코드</h3>
+<div class="src">4B · F01 · set_alv_table_0100</div>
+<pre class="abap">FORM set_alv_table_0100.
+  CALL METHOD go_alv_grid-&gt;set_table_for_first_display
+    EXPORTING
+      i_structure_name = 'SPFLI'
+      is_layout        = gs_layout
+      is_variant       = gs_variant
+      i_save           = gv_save
+    CHANGING
+      it_outtab        = gt_pfli
+      it_fieldcatalog  = gt_field_cat
+    EXCEPTIONS
+      OTHERS           = 1.
+  IF sy-subrc &lt;&gt; 0.
+    MESSAGE a013.
+  ENDIF.
+ENDFORM.</pre>
+<div class="row">
+<div class="card"><span class="tag">Associated Type</span><p>변수를 <b>이 타입으로</b> 선언해야 그 칸에 넘길 수 있어요. 4B TOP에서 이렇게 선언했어요.</p><pre class="abap">DATA: gt_field_cat TYPE lvc_t_fcat,
+      gs_layout    TYPE lvc_s_layo,
+      gs_variant   TYPE disvariant.</pre></div>
+<div class="card"><span class="tag">이름 앞글자</span><p><b>I_</b> 값 하나 · <b>IS_</b> 구조 (Work Area) · <b>IT_</b> 테이블</p><p>그래서 Layout은 한 장, Field Catalog는 여러 줄이에요.</p></div>
+<div class="card"><span class="tag">Optional</span><p>체크 안 된 건 <code>IT_OUTTAB</code> 하나뿐. 나머지는 <b>필요할 때만</b> 넘기고, 안 넘기면 기본 모양으로 보여요.</p></div>
+<div class="card red"><span class="tag r">Importing인데 왜 EXPORTING?</span><p>표의 Type은 <b>메서드 입장</b>이에요. 메서드가 받으면(Importing) 우리는 보내요(EXPORTING). Changing은 양쪽 다 CHANGING.</p></div>
+</div>
+</div></section>
+
+<section id="s8"><div class="num">8</div><div>
+<h2>Field Catalog</h2>
+<p class="def">ALV에 보일 <b>컬럼마다 속성을 한 줄씩 적은 Internal Table</b>이에요. 한 줄 = 컬럼 하나.</p>
+<p class="link7">→ <code>it_fieldcatalog</code> 칸에 넘기는 정보 (<a href="#s7">7번</a>)</p>
+<div class="flow fl3">
+<div class="st"><b>① TOP · 변수 선언</b><pre class="abap">DATA: gt_field_cat TYPE lvc_t_fcat,
+      gs_field_cat TYPE lvc_s_fcat.</pre></div><div class="ar">→</div>
+<div class="st"><b>② F01 · 값 채우는 서브루틴</b><pre class="abap">FORM set_alv_fieldcat_0100.
+  ...
+ENDFORM.</pre><span class="sm">gs_field_cat 한 장을 채워 gt_field_cat 에 APPEND, 컬럼 수만큼 반복 (아래 코드)</span></div><div class="ar">→</div>
+<div class="st" style="border-color:var(--red)"><b>③ PBO · 호출하고 칸에 넘기기</b><pre class="abap">PERFORM set_alv_fieldcat_0100.</pre><span class="sm">set_alv_table_0100 에서<br><code>it_fieldcatalog = gt_field_cat</code></span></div>
+</div>
+<div class="two">
+<div><div class="tag">gt_field_cat (LVC_T_FCAT)</div>
+<table class="mono" style="font-size:13px"><thead><tr><th>FIELDNAME</th><th>COLTEXT</th><th>그 외</th></tr></thead><tbody>
+<tr><td>COUNTRYFR</td><td>출발국가</td><td></td></tr><tr><td>COUNTRYTO</td><td>도착국가</td><td></td></tr><tr><td>FLTYPE</td><td></td><td>tech</td></tr><tr class="hl"><td>CARRNAME</td><td>항공사명</td><td>col_pos 3</td></tr><tr class="hl"><td>ROUTE_ICON</td><td>구분</td><td>icon, col_pos 5</td></tr><tr><td>AIRPFROM</td><td></td><td>hotspot</td></tr><tr><td>AIRPTO</td><td></td><td>hotspot</td></tr></tbody></table></div>
+<div><div class="tag r">ALV에 보이는 모습 (일부)</div>
+<div class="grid-mock"><table><thead><tr><th>항공사</th><th>항공편</th><th class="hl">항공사명</th><th>출발국가</th><th class="hl">구분</th><th>출발공항</th></tr></thead><tbody><tr><td>AA</td><td>0017</td><td>American Airlines</td><td>US</td><td>⬇</td><td><u style="color:#0b4fd6">JFK</u></td></tr><tr><td>LH</td><td>0400</td><td>Lufthansa</td><td>DE</td><td>⬆</td><td><u style="color:#0b4fd6">FRA</u></td></tr></tbody></table></div>
+<p style="font-size:13px;color:var(--mute)">아이콘 모양은 대략적인 표시예요.</p></div>
+</div>
+<h3>왜 필요할까</h3>
+<div class="row">
+<div class="card"><span class="tag">SPFLI에 원래 있는 필드</span><p><code>i_structure_name = 'SPFLI'</code> 만 주면 ALV가 제목, 길이, 형식을 <b>알아서</b> 읽어요. 바꾸고 싶은 것만 적어요 (출발국가, 도착국가, FLTYPE 숨기기).</p></div>
+<div class="card red"><span class="tag r">내가 TYPES로 덧붙인 필드</span><p><code>CARRNAME</code>, <code>ROUTE_ICON</code> 은 SPFLI에 없어서 ALV가 <b>몰라요</b>. 그래서 직접 적어 줘야 컬럼으로 나와요.</p></div>
+</div>
+<div class="flow">
+<div class="st"><b>자동</b>SPFLI의 모든 컬럼 정보</div><div class="ar">+</div>
+<div class="st"><b>내가 쓴 줄</b>바꿀 컬럼 + 새 컬럼</div><div class="ar">=</div>
+<div class="st"><b>결과</b>내가 쓴 줄이 덮어쓰고, 새 컬럼은 추가</div>
+</div>
+<h3>4B에서 쓴 코드</h3>
+<div class="src">4B · F01 · set_alv_fieldcat_0100</div>
+<pre class="abap">FORM set_alv_fieldcat_0100.
+  REFRESH gt_field_cat.
+  CLEAR gs_field_cat.
+
+  gs_field_cat-fieldname = 'COUNTRYFR'.
+  gs_field_cat-coltext   = '출발국가'.
+  gs_field_cat-ref_table = 'SPFLI'.
+  APPEND gs_field_cat TO gt_field_cat.
+
+  CLEAR gs_field_cat.
+  gs_field_cat-fieldname = 'COUNTRYTO'.
+  gs_field_cat-coltext   = '도착국가'.
+  gs_field_cat-ref_table = 'SPFLI'.
+  APPEND gs_field_cat TO gt_field_cat.
+
+  CLEAR gs_field_cat.
+  gs_field_cat-fieldname = 'FLTYPE'.
+  gs_field_cat-tech      = abap_on.
+  APPEND gs_field_cat TO gt_field_cat.
+
+  CLEAR gs_field_cat.
+  gs_field_cat-fieldname = 'CARRNAME'.
+  gs_field_cat-ref_table = 'SCARR'.
+  gs_field_cat-ref_field = 'CARRNAME'.
+  gs_field_cat-coltext   = '항공사명'.
+  gs_field_cat-col_pos   = 3.
+  APPEND gs_field_cat TO gt_field_cat.
+
+  CLEAR gs_field_cat.
+  gs_field_cat-fieldname = 'ROUTE_ICON'.
+  gs_field_cat-coltext   = '구분'.
+  gs_field_cat-icon      = 'X'.
+  gs_field_cat-col_pos   = 5.
+  APPEND gs_field_cat TO gt_field_cat.
+
+  CLEAR gs_field_cat.
+  gs_field_cat-fieldname = 'AIRPFROM'.
+  gs_field_cat-ref_table = 'SPFLI'.
+  gs_field_cat-hotspot   = abap_on.
+  APPEND gs_field_cat TO gt_field_cat.
+
+  CLEAR gs_field_cat.
+  gs_field_cat-fieldname = 'AIRPTO'.
+  gs_field_cat-ref_table = 'SPFLI'.
+  gs_field_cat-hotspot   = abap_on.
+  APPEND gs_field_cat TO gt_field_cat.
+ENDFORM.</pre>
+<div class="flow">
+<div class="st"><b>① CLEAR</b>설명서 한 장 비우기</div><div class="ar">→</div>
+<div class="st"><b>② 채우기</b><code>fieldname</code> + 바꿀 속성</div><div class="ar">→</div>
+<div class="st"><b>③ APPEND</b>목록에 한 줄 추가</div><div class="ar">↻</div>
+<div class="st"><b>컬럼 수만큼</b>반복</div>
+</div>
+<table class="stack"><thead><tr><th>필드</th><th>뜻</th><th>4B에서</th></tr></thead><tbody>
+<tr><td><code>fieldname</code></td><td>어느 필드인지. <b>대문자</b>로</td><td>모든 줄</td></tr>
+<tr><td><code>coltext</code></td><td>컬럼 제목</td><td>출발국가, 항공사명</td></tr>
+<tr><td><code>col_pos</code></td><td>몇 번째에 둘지</td><td>항공사명 3, 구분 5</td></tr>
+<tr><td><code>ref_table</code> / <code>ref_field</code></td><td>길이, 형식을 빌려올 SE11 필드</td><td>CARRNAME ← SCARR</td></tr>
+<tr><td><code>tech</code></td><td>완전히 숨기기</td><td>FLTYPE</td></tr>
+<tr><td><code>icon</code></td><td>값을 아이콘으로 보이기</td><td>ROUTE_ICON</td></tr>
+<tr><td><code>hotspot</code></td><td>밑줄, 한 번 클릭 가능 (12번 이벤트)</td><td>AIRPFROM, AIRPTO</td></tr>
+</tbody></table>
+<div class="row">
+<div class="card"><span class="tag">no_out</span><p>처음엔 숨김. 사용자가 레이아웃 변경에서 <b>다시 꺼낼 수 있음</b></p></div>
+<div class="card red"><span class="tag r">tech</span><p>완전히 숨김. 꺼낼 수 있는 <b>목록에도 없음</b>. 4B에서 FLTYPE에 쓴 방법</p></div>
+</div>
+<div class="note"><b>이렇게도 써요.</b> <code>REFRESH gt_field_cat.</code> 은 옛날 문법이라 요즘은 <code>CLEAR gt_field_cat.</code> 로 써도 결과가 같아요.</div>
+</div></section>
+
+<section id="s9"><div class="num">9</div><div>
+<h2>Layout</h2>
+<p class="def"><b>표 전체</b>에 한 번 적용하는 설정이에요. 그래서 테이블이 아니라 Work Area 하나(<code>LVC_S_LAYO</code>)예요.</p>
+<p class="link7">→ <code>is_layout</code> 칸에 넘기는 정보 (<a href="#s7">7번</a>)</p>
+<div class="flow fl3">
+<div class="st"><b>① TOP · 변수 선언</b><pre class="abap">DATA gs_layout TYPE lvc_s_layo.</pre></div><div class="ar">→</div>
+<div class="st"><b>② F01 · 값 채우는 서브루틴</b><pre class="abap">FORM set_alv_layout_0100.
+  ...
+ENDFORM.</pre><span class="sm">gs_layout 한 장에 필요한 필드만 채움 (아래 코드)</span></div><div class="ar">→</div>
+<div class="st" style="border-color:var(--red)"><b>③ PBO · 호출하고 칸에 넘기기</b><pre class="abap">PERFORM set_alv_layout_0100.</pre><span class="sm">set_alv_table_0100 에서<br><code>is_layout = gs_layout</code></span></div>
+</div>
+<h3>Field Catalog와 뭐가 다를까: 몇 장이 필요한가</h3>
+<div class="two">
+<div class="card"><span class="tag">Field Catalog = 컬럼마다 한 장씩</span><p>컬럼 7개를 바꾸면 설명서도 7장 → 그래서 <b>테이블</b> (<code>gt_field_cat</code>)</p>
+<div class="stack-cards"><div class="sc" style="transform:translate(24px,24px)">FIELDNAME ROUTE_ICON</div><div class="sc" style="transform:translate(12px,12px)">FIELDNAME CARRNAME</div><div class="sc">FIELDNAME COUNTRYFR</div></div></div>
+<div class="card red"><span class="tag r">Layout = 표 전체에 딱 한 장</span><p>표는 하나니까 설정도 한 장 → 그래서 <b>Work Area</b> (<code>gs_layout</code>)</p>
+<div class="sc" style="position:static;width:auto;border:2px solid var(--red);border-radius:8px;padding:10px;font:13px/1.6 'JetBrains Mono',monospace">zebra      = X<br>cwidth_opt = X<br>sel_mode   = D<br>ctab_fname = IT_COLORS</div>
+<p style="margin-top:10px">↓ 이 한 장이 표 <b>전체</b>에 적용 (예: 줄무늬)</p>
+<div class="grid-mock zebra"><table><thead><tr><th>CARRID</th><th>CONNID</th><th>CITYFROM</th></tr></thead><tbody><tr><td>AA</td><td>0017</td><td>NEW YORK</td></tr><tr><td>AZ</td><td>0555</td><td>ROME</td></tr><tr><td>LH</td><td>0400</td><td>FRANKFURT</td></tr><tr><td>QF</td><td>0005</td><td>SINGAPORE</td></tr></tbody></table></div></div>
+</div>
+<div class="src">4B · F01 · set_alv_layout_0100 (Layout 부분)</div>
+<pre class="abap">CLEAR gs_layout.
+gs_layout-cwidth_opt = abap_on.
+gs_layout-zebra      = abap_on.
+gs_layout-sel_mode   = 'D'.
+gs_layout-ctab_fname = 'IT_COLORS'.</pre>
+<table class="stack"><thead><tr><th>필드</th><th>뜻</th></tr></thead><tbody>
+<tr><td><code>cwidth_opt</code></td><td>열 너비를 내용에 맞게 자동</td></tr>
+<tr><td><code>zebra</code></td><td>줄무늬</td></tr>
+<tr><td><code>sel_mode</code></td><td>무엇을 몇 개까지 선택할 수 있는지 (아래 표)</td></tr>
+<tr><td><code>ctab_fname</code></td><td>셀 색 정보가 든 필드 이름 (11번)</td></tr>
+</tbody></table>
+<h3>그 밖에 자주 쓰는 필드 (4B에선 안 씀)</h3>
+<table class="stack"><thead><tr><th>필드</th><th>뜻</th></tr></thead><tbody>
+<tr><td><code>grid_title</code></td><td>표 위에 제목 한 줄</td></tr>
+<tr><td><code>no_toolbar</code></td><td>ALV 툴바 숨기기</td></tr>
+<tr><td><code>no_rowmark</code></td><td>줄 왼쪽 선택 버튼 칸 숨기기</td></tr>
+<tr><td><code>info_fname</code></td><td><b>줄 전체</b> 색 정보가 든 필드 이름 (값은 'C610' 같은 4글자). 셀 색 <code>ctab_fname</code> 과 짝</td></tr>
+<tr><td><code>excp_fname</code></td><td>신호등 아이콘(빨강·노랑·초록) 값이 든 필드 이름 (값 1, 2, 3)</td></tr>
+<tr><td><code>edit</code></td><td>표 전체를 입력 가능하게</td></tr>
+<tr><td><code>no_merging</code></td><td>같은 값이 이어질 때 셀을 합치지 않기</td></tr>
+</tbody></table>
+<h3>sel_mode 값</h3>
+<table class="stack"><thead><tr><th>값</th><th>선택 단위</th><th>여러 개</th></tr></thead><tbody>
+<tr><td><code>' '</code> (빈 값)</td><td>기본값. 'B'와 같음</td><td>한 개</td></tr>
+<tr><td><code>'A'</code></td><td>줄과 컬럼</td><td>여러 개</td></tr>
+<tr><td><code>'B'</code></td><td>줄 또는 컬럼</td><td>한 개</td></tr>
+<tr><td><code>'C'</code></td><td>줄과 컬럼</td><td>여러 개</td></tr>
+<tr class="hl"><td><code>'D'</code> (4B)</td><td>셀 하나하나 + 줄 + 컬럼</td><td>여러 개 (드래그, Ctrl)</td></tr>
+</tbody></table>
+<div class="note">'A'와 'C'는 둘 다 여러 줄을 고를 수 있어요. 차이는 줄 왼쪽의 <b>선택 버튼 칸</b>을 어떻게 쓰느냐 정도라서, 수업에서는 <b>B는 하나만, C는 여러 줄, D는 셀까지</b>로 기억하면 충분해요. SAP Help의 ALV Grid 속성 설명 기준이에요.</div>
+</div></section>
+
+<section id="s10"><div class="num">10</div><div>
+<h2>Variant</h2>
+<p class="def">사용자가 실행 중에 바꾼 표 상태(컬럼 순서, 숨김, 정렬, 필터)를 <b>이름 붙여 저장하고 다시 불러오는</b> 기능이에요.</p>
+<p class="link7">→ <code>is_variant</code>, <code>i_save</code> 칸에 넘기는 정보 (<a href="#s7">7번</a>)</p>
+<div class="flow fl3">
+<div class="st"><b>① TOP · 변수 선언</b><pre class="abap">DATA: gs_variant TYPE disvariant,
+      gv_save    TYPE c VALUE 'A'.</pre></div><div class="ar">→</div>
+<div class="st"><b>② F01 · 값 채우는 서브루틴</b><pre class="abap">FORM set_alv_layout_0100.
+  ...
+ENDFORM.</pre><span class="sm">4B에서는 Layout FORM 안에 같이 넣었어요. set_alv_variant_0100 처럼 따로 빼도 돼요.</span></div><div class="ar">→</div>
+<div class="st" style="border-color:var(--red)"><b>③ PBO · 호출하고 칸에 넘기기</b><pre class="abap">PERFORM set_alv_layout_0100.</pre><span class="sm">set_alv_table_0100 에서<br><code>is_variant = gs_variant</code><br><code>i_save = gv_save</code></span></div>
+</div>
+<table class="stack"><thead><tr><th></th><th>Layout</th><th>Variant</th></tr></thead><tbody>
+<tr><td>누가 정하나</td><td>개발자</td><td>사용자</td></tr>
+<tr><td>언제</td><td>코딩할 때</td><td>실행 중에</td></tr>
+<tr><td>어디서</td><td>코드 (<code>gs_layout</code>)</td><td>ALV 툴바 버튼</td></tr>
+</tbody></table>
+<div class="flow">
+<div class="st"><b>① 실행</b>FLTIME 숨기고, 도시로 정렬</div><div class="ar">→</div>
+<div class="st"><b>② 저장</b>"내 보기"로 이름 붙여 저장</div><div class="ar">→</div>
+<div class="st"><b>③ 다음 실행</b>"내 보기" 고르면 그대로</div>
+</div>
+<div class="note"><b>헷갈림 주의.</b> ALV 툴바에서 이 기능 버튼 이름이 "레이아웃"이에요. 코드의 Layout(9번)과 다른 거예요.</div>
+<div class="src">4B · TOP 선언과 F01 · set_alv_layout_0100 (Variant 부분)</div>
+<pre class="abap">DATA: gs_variant TYPE disvariant,
+      gv_save    TYPE c VALUE 'A'.
+
+gs_variant-report = sy-repid.
+gv_save = 'A'.</pre>
+<p><code>report</code> 에는 어느 프로그램의 설정인지 넣어요. <code>sy-repid</code> 는 지금 프로그램 이름(ZHWG11_4B)이에요. 이 두 변수를 7번의 <code>is_variant</code>, <code>i_save</code> 칸에 넘겼어요.</p>
+<table class="stack"><thead><tr><th>필드</th><th>뜻</th></tr></thead><tbody>
+<tr><td><code>report</code></td><td>어느 프로그램의 설정인지. 보통 <code>sy-repid</code>. 비우면 저장이 안 돼요</td></tr>
+<tr><td><code>handle</code></td><td>한 프로그램에 ALV가 여러 개일 때 서로 구분하는 이름</td></tr>
+<tr><td><code>variant</code></td><td>처음 열 때 바로 적용할 저장 이름</td></tr>
+</tbody></table>
+<div><span class="pill"><b>' '</b> 저장 불가</span><span class="pill"><b>'U'</b> 나만</span><span class="pill"><b>'X'</b> 모두 공용</span><span class="pill"><b>'A'</b> 둘 다</span></div>
+</div></section>
+
+<section id="s11"><div class="num">11</div><div>
+<h2>셀 색</h2>
+<p class="def">각 줄 안에 <b>"어느 컬럼을 무슨 색으로"</b> 적은 작은 테이블을 같이 넣어 두면, ALV가 그걸 읽고 칠해요.</p>
+<div class="nt">
+<div class="ntl"><b>① gt_pfli</b> 인터널 테이블. 한 줄 = 노선 하나</div>
+<table class="mono ntt"><thead><tr><th>CARRID</th><th>CONNID</th><th>FLTIME</th><th class="hc">IT_COLORS</th></tr></thead><tbody>
+<tr><td>AZ</td><td>0555</td><td>125</td><td class="hc"><span style="color:var(--mute)">비어 있음 (색 없음)</span></td></tr>
+<tr><td>LH</td><td>0400</td><td>444</td><td class="hc">
+<div class="ntl in"><b>② IT_COLORS</b> 이 칸 자체가 인터널 테이블 (LVC_T_SCOL)</div>
+<table class="ntt in"><thead><tr><th>FNAME</th><th>COL</th><th>INT</th><th>INV</th></tr></thead><tbody><tr><td>FLTIME</td><td>3</td><td>1</td><td>0</td></tr></tbody></table>
+<div class="sm">한 줄 = "이 필드를 이 색으로". 두 칸을 칠하면 두 줄</div></td></tr>
+<tr><td>JL</td><td>0407</td><td>725</td><td class="hc">
+<table class="ntt in"><thead><tr><th>FNAME</th><th>COL</th><th>INT</th><th>INV</th></tr></thead><tbody><tr><td>FLTIME</td><td>6</td><td>1</td><td>0</td></tr></tbody></table></td></tr>
+</tbody></table>
+<div class="ar" style="text-align:center;font-size:15px;font-weight:700;color:var(--red);margin:10px 0">↓ ③ <code>gs_layout-ctab_fname = 'IT_COLORS'</code> 로 "색 정보는 이 필드에 있다"고 알려주면 ALV가 읽고 칠함</div>
+<div class="grid-mock" style="max-width:520px;margin:0 auto"><table><thead><tr><th>CARRID</th><th>CONNID</th><th>FLTIME</th></tr></thead><tbody><tr><td>AZ</td><td>0555</td><td>125</td></tr><tr><td>LH</td><td>0400</td><td class="c3">444</td></tr><tr><td>JL</td><td>0407</td><td class="c6">725</td></tr></tbody></table></div>
+<p class="sm" style="text-align:center">IT_COLORS 컬럼은 화면에 보이지 않아요. 비행시간(분) 값은 설명용 예시예요.</p>
+</div>
+<p><b>인터널 테이블 안의 필드가 또 인터널 테이블</b>이에요. 한 줄에서 여러 칸을 칠할 수 있어야 하니까요.</p>
+<div class="flow">
+<div class="st"><b>① 타입</b>구조에 <code>LVC_T_SCOL</code> 필드 추가</div><div class="ar">→</div>
+<div class="st"><b>② LOOP</b>조건 맞는 줄에 색 정보 APPEND, MODIFY</div><div class="ar">→</div>
+<div class="st"><b>③ Layout</b><code>ctab_fname</code> 에 그 필드 이름</div>
+</div>
+<div class="src">① 4B · TOP</div>
+<pre class="abap">TYPES: BEGIN OF ts_pfli.
+         INCLUDE TYPE spfli.
+TYPES:   it_colors  TYPE lvc_t_scol,
+         carrname   TYPE scarr-carrname,
+         route_icon TYPE icon-id,
+       END OF ts_pfli.
+
+DATA: gs_pfli        TYPE ts_pfli,
+      gt_pfli        LIKE TABLE OF gs_pfli,
+      gs_field_color TYPE LINE OF lvc_t_scol.</pre>
+<div class="src">② 4B · F01 · get_data (색 부분)</div>
+<pre class="abap">LOOP AT gt_pfli INTO gs_pfli.
+  IF gs_pfli-fltime &lt; 360.
+
+  ELSEIF gs_pfli-fltime &lt; 720.
+    CLEAR gs_field_color.
+    gs_field_color-fname     = 'FLTIME'.
+    gs_field_color-color-col = 3.
+    gs_field_color-color-int = 1.
+    gs_field_color-color-inv = 0.
+    APPEND gs_field_color TO gs_pfli-it_colors.
+
+  ELSE.
+    CLEAR gs_field_color.
+    gs_field_color-fname     = 'FLTIME'.
+    gs_field_color-color-col = 6.
+    gs_field_color-color-int = 1.
+    gs_field_color-color-inv = 0.
+    APPEND gs_field_color TO gs_pfli-it_colors.
+  ENDIF.
+
+  MODIFY gt_pfli FROM gs_pfli.
+ENDLOOP.</pre>
+<div class="src">③ 4B · F01 · set_alv_layout_0100</div>
+<pre class="abap">gs_layout-ctab_fname = 'IT_COLORS'.</pre>
+<table class="stack"><thead><tr><th>필드</th><th>뜻</th></tr></thead><tbody>
+<tr><td><code>fname</code></td><td>칠할 컬럼. 비우면 그 줄 전체</td></tr>
+<tr><td><code>color-col</code></td><td>색 번호</td></tr>
+<tr><td><code>color-int</code></td><td>1 진하게 · 0 연하게</td></tr>
+<tr><td><code>color-inv</code></td><td>1이면 배경 대신 글자에 색</td></tr>
+</tbody></table>
+<div class="pal"><div class="c1"><b>1</b>회청</div><div class="c2"><b>2</b>회색</div><div class="c3"><b>3</b>노랑</div><div class="c4"><b>4</b>청록</div><div class="c5"><b>5</b>초록</div><div class="c6"><b>6</b>빨강</div><div class="c7"><b>7</b>주황</div></div>
+<div class="row" style="max-width:520px"><div class="card" style="padding:10px"><p class="mono" style="font-size:13px">int 1</p><div class="c6" style="padding:4px 8px;border-radius:4px">725</div></div><div class="card" style="padding:10px"><p class="mono" style="font-size:13px">int 0</p><div class="c6l" style="padding:4px 8px;border-radius:4px">725</div></div><div class="card" style="padding:10px"><p class="mono" style="font-size:13px">inv 1</p><div class="c6t" style="padding:4px 8px">725</div></div></div>
+<div class="note">위 색은 대략적인 모양이에요. 실제 색은 SE38에서 <b>SHOWCOLO</b> 를 실행하면 볼 수 있어요.</div>
+<div class="note"><b>이렇게도 써요.</b> 6시간 미만 블록이 비어 있어도 동작은 같아요. 조건을 <code>IF fltime &gt;= 720</code> → <code>ELSEIF fltime &gt;= 360</code> 순서로 뒤집으면 빈 블록 없이 쓸 수 있어요.</div>
+</div></section>
+
+<section id="s12"><div class="num">12</div><div>
+<h2>이벤트와 Handler Class</h2>
+<p class="qa">ALV 안의 버튼과 클릭은 왜 PAI의 <code>CASE ok_code</code> 로 못 잡을까?</p>
+<p class="def">ALV 안에서 일어난 일은 OK_CODE로 오지 않고 <b>이벤트</b>로 알려져요. ALV는 "무슨 일이 일어났다"고 <b>알리기만</b> 하고, 그다음 무엇을 할지는 몰라요.</p>
+<div class="flow">
+<div class="st"><b>① 사용자</b>출발공항 셀 클릭</div><div class="ar">→</div>
+<div class="st"><b>② ALV Grid</b>hotspot_click 발생<br><span style="font-size:13px;color:var(--mute)">몇 번째 줄, 어느 컬럼인지 함께 넘김</span></div><div class="ar">→</div>
+<div class="st" style="border-color:var(--red)"><b>③ SET HANDLER</b>미리 연결해 둔 메서드가 받음</div><div class="ar">→</div>
+<div class="st"><b>④ 내 메서드</b>SAIRPORT 조회, 메시지</div>
+</div>
+<h3>OK_CODE와 이벤트는 뭐가 다를까</h3>
+<p class="def" style="font-size:16px">누른 버튼이 <b>어디에 있느냐</b>로 갈려요. 화면(Screen 0100)의 버튼은 OK_CODE로, ALV 안의 버튼과 클릭은 이벤트로 와요.</p>
+<div class="okev">
+<div class="okrow"><span class="tag">OK_CODE</span>
+<div class="flow"><div class="st"><b>① 누름</b>GUI Status의 BACK, EXIT, CANC</div><div class="ar">→</div><div class="st"><b>② 담김</b>Function Code가 화면의 OK 필드 → 같은 이름의 변수 <code>ok_code</code></div><div class="ar">→</div><div class="st"><b>③ PAI 실행</b><code>user_command_0100</code> 의 <code>CASE ok_code</code></div></div></div>
+<div class="okrow"><span class="tag r">이벤트</span>
+<div class="flow"><div class="st"><b>① 누름</b>ALV 툴바의 국내선, 국제선 / 공항 셀 클릭</div><div class="ar">→</div><div class="st"><b>② ALV가 알림</b>Grid 객체가 이벤트 발생, <code>e_ucomm</code> 등을 같이 넘김</div><div class="ar">→</div><div class="st" style="border-color:var(--red)"><b>③ 메서드 실행</b><code>SET HANDLER</code> 로 연결한 <code>on_user_command</code></div></div></div>
+</div>
+<table class="stack"><thead><tr><th></th><th>OK_CODE</th><th>이벤트</th></tr></thead><tbody>
+<tr><td>버튼 위치</td><td>화면의 GUI Status (툴바, 메뉴)</td><td>ALV Grid 안 (ALV 툴바, 셀)</td></tr>
+<tr><td>값을 받는 곳</td><td>변수 <code>ok_code</code></td><td>메서드 파라미터 <code>e_ucomm</code>, <code>e_row_id</code> …</td></tr>
+<tr><td>처리하는 곳</td><td>PAI 모듈</td><td>Handler Class의 메서드</td></tr>
+<tr><td>미리 할 일</td><td>화면 Element List에 OK 필드 이름 <code>OK_CODE</code> + 같은 이름 전역변수</td><td><code>SET HANDLER</code> 로 연결</td></tr>
+<tr><td>4B 예</td><td>BACK, CANC, EXIT</td><td>TOTAL, DOMESTIC, INTER, 공항 클릭</td></tr>
+</tbody></table>
+<div class="row">
+<div class="card"><span class="tag">ok_code 는 왜 선언할까</span><p>화면의 OK 필드와 <b>이름이 같은 전역변수</b>가 있어야 PAI가 시작될 때 누른 버튼 값이 그 변수로 들어와요. 이름이 다르면 값이 안 들어와요.</p></div>
+<div class="card"><span class="tag">sy-ucomm 이 있는데 왜?</span><p><code>sy-ucomm</code> 은 시스템이 관리하는 값이라 우리가 비우면 안 되고, 이전 값이 남아 있을 때가 있어요. 그래서 <b>내 변수로 받아서</b> 처리해요.</p></div>
+<div class="card red"><span class="tag r">PBO에서 CLEAR 하는 이유</span><p><code>clear_ok_code</code> 로 비워 두지 않으면 지난번에 누른 값이 남아서, 다음에 엔터만 쳐도 같은 처리가 또 실행될 수 있어요.</p></div>
+</div>
+<div class="row">
+<div class="card"><span class="tag">왜 Class가 필요할까</span><p>이벤트는 <b>메서드만</b> 받을 수 있어요. FORM으로는 못 받아요. 그래서 메서드를 담을 Class를 만들어요.</p></div>
+<div class="card red"><span class="tag r">연결은 출력 전에</span><p>PBO에서 <code>set_alv_event_0100</code> 이 <code>set_alv_table_0100</code> 보다 먼저예요. 특히 toolbar 이벤트는 처음 출력할 때 발생해요.</p></div>
+</div>
+<div class="src">4B · CLS (DEFINITION)</div>
+<pre class="abap">CLASS lcl_event_handler DEFINITION.
+  PUBLIC SECTION.
+    CLASS-METHODS:
+      on_toolbar FOR EVENT toolbar OF cl_gui_alv_grid
+        IMPORTING e_object e_interactive,
+      on_user_command FOR EVENT user_command OF cl_gui_alv_grid
+        IMPORTING e_ucomm,
+      on_hotspot_click FOR EVENT hotspot_click OF cl_gui_alv_grid
+        IMPORTING e_row_id e_column_id.
+ENDCLASS.</pre>
+<div class="src">4B · F01 · set_alv_event_0100</div>
+<pre class="abap">FORM set_alv_event_0100.
+  SET HANDLER: lcl_event_handler=&gt;on_toolbar       FOR go_alv_grid,
+               lcl_event_handler=&gt;on_user_command  FOR go_alv_grid,
+               lcl_event_handler=&gt;on_hotspot_click FOR go_alv_grid.
+ENDFORM.</pre>
+<div class="split">
+<div class="sp kwb"><h4>문법 (예약어)</h4><p>그대로 써야 해요</p><div class="chips"><code>CLASS</code><code>DEFINITION</code><code>PUBLIC SECTION</code><code>CLASS-METHODS</code><code>FOR EVENT</code><code>OF</code><code>IMPORTING</code><code>ENDCLASS</code><code>SET HANDLER</code><code>FOR</code></div></div>
+<div class="sp sapb"><h4>SAP이 정한 이름</h4><p>바꾸면 안 돼요</p><div class="chips"><code>cl_gui_alv_grid</code><code>toolbar</code><code>user_command</code><code>hotspot_click</code><code>e_object</code><code>e_interactive</code><code>e_ucomm</code><code>e_row_id</code><code>e_column_id</code></div></div>
+<div class="sp mineb2"><h4>내가 정한 이름</h4><p>다른 이름으로 바꿔도 돼요</p><div class="chips"><code>lcl_event_handler</code><code>on_toolbar</code><code>on_user_command</code><code>on_hotspot_click</code><code>go_alv_grid</code></div></div>
+</div>
+<div class="note"><b>헷갈리기 쉬운 것.</b> <code>e_row_id</code>, <code>e_ucomm</code> 같은 이름은 내가 지은 것 같지만, 이벤트가 넘겨주는 <b>정해진 이름</b>이라 바꾸면 오류가 나요. 반대로 <code>on_</code> 으로 시작하는 메서드 이름은 이벤트 이름 앞에 on_ 을 붙인 관례일 뿐, 아무 이름이나 돼요.</div>
+<table class="stack"><thead><tr><th>부분</th><th>뜻</th></tr></thead><tbody>
+<tr><td><code>DEFINITION</code></td><td>무엇을 받을지 목록</td></tr>
+<tr><td><code>IMPLEMENTATION</code></td><td>받으면 할 일 (아래 코드 보기)</td></tr>
+<tr><td><code>CLASS-METHODS</code></td><td>Static이라 객체 없이 <code>클래스=&gt;메서드</code> 로 연결 (4번)</td></tr>
+<tr><td><code>FOR EVENT … OF …</code></td><td>어느 Class의 어떤 이벤트를 받을지</td></tr>
+<tr><td><code>IMPORTING</code></td><td>ALV가 같이 넘겨주는 정보</td></tr>
+<tr><td><code>SET HANDLER … FOR</code></td><td>이 메서드를 이 Grid 객체에 연결</td></tr>
+</tbody></table>
+<h3>4B에서 쓴 이벤트</h3>
+<table class="stack"><thead><tr><th>이벤트</th><th>언제</th><th>받는 정보</th><th>코드</th></tr></thead><tbody>
+<tr><td><code>toolbar</code></td><td>툴바를 만들 때 (버튼 추가)</td><td><code>e_object</code></td><td><button type="button" class="see" data-d="dlg-toolbar">코드 보기</button></td></tr>
+<tr><td><code>user_command</code></td><td>추가한 버튼을 눌렀을 때</td><td><code>e_ucomm</code></td><td><button type="button" class="see" data-d="dlg-user_command">코드 보기</button></td></tr>
+<tr><td><code>hotspot_click</code></td><td>밑줄 셀을 클릭했을 때</td><td><code>e_row_id</code>, <code>e_column_id</code></td><td><button type="button" class="see" data-d="dlg-hotspot_click">코드 보기</button></td></tr>
+<tr><td><code>double_click</code></td><td>셀을 더블클릭했을 때 (4B에선 안 씀)</td><td><code>e_row</code>, <code>e_column</code></td><td><button type="button" class="see" data-d="dlg-double_click">코드 보기</button></td></tr>
+</tbody></table>
+</div></section>
+
+</main>
+<dialog id="dlg-toolbar" aria-labelledby="t-toolbar"><div class="dh"><h3 id="t-toolbar">toolbar: 툴바에 버튼 추가</h3><button type="button" class="x" aria-label="닫기">닫기</button></div><p>ALV가 툴바를 만들 때 발생해요. <code>e_object-&gt;mt_toolbar</code> 가 툴바 버튼 목록이라 여기에 APPEND하면 버튼이 생겨요.</p>
+<div class="src">4B · CLS · on_toolbar</div>
+<pre class="abap">METHOD on_toolbar.
+  DATA ls_button TYPE stb_button.
+
+  CLEAR ls_button.
+  ls_button-butn_type = 3.
+  APPEND ls_button TO e_object-&gt;mt_toolbar.
+
+  CLEAR ls_button.
+  ls_button-function = 'TOTAL'.
+  ls_button-text     = |Total Lines: { gv_count NUMBER = USER }|.
+  APPEND ls_button TO e_object-&gt;mt_toolbar.
+
+  CLEAR ls_button.
+  ls_button-function = 'DOMESTIC'.
+  ls_button-text     = '국내선'.
+  APPEND ls_button TO e_object-&gt;mt_toolbar.
+
+  CLEAR ls_button.
+  ls_button-function = 'INTER'.
+  ls_button-text     = '국제선'.
+  APPEND ls_button TO e_object-&gt;mt_toolbar.
+ENDMETHOD.</pre>
+<div class="note"><code>butn_type = 3</code> 은 버튼이 아니라 <b>구분선</b>이에요. <code>function</code> 은 버튼을 눌렀을 때 user_command의 <code>e_ucomm</code> 으로 넘어오는 이름이에요.</div></dialog>
+<dialog id="dlg-user_command" aria-labelledby="t-user_command"><div class="dh"><h3 id="t-user_command">user_command: 추가한 버튼 처리</h3><button type="button" class="x" aria-label="닫기">닫기</button></div><p>toolbar에서 추가한 버튼을 누르면 발생해요. 누른 버튼의 <code>function</code> 값이 <code>e_ucomm</code> 으로 들어와요.</p>
+<div class="src">4B · CLS · on_user_command</div>
+<pre class="abap">METHOD on_user_command.
+  DATA: lt_filter TYPE lvc_t_filt,
+        ls_filter TYPE lvc_s_filt.
+
+  CASE e_ucomm.
+    WHEN 'TOTAL'.
+      go_alv_grid-&gt;set_filter_criteria( it_filter = lt_filter ).
+      go_alv_grid-&gt;refresh_table_display( ).
+      MESSAGE s009.
+
+    WHEN 'DOMESTIC' OR 'INTER'.
+      ls_filter-fieldname = 'ROUTE_ICON'.
+      ls_filter-sign      = 'I'.
+      ls_filter-option    = 'EQ'.
+      IF e_ucomm = 'DOMESTIC'.
+        ls_filter-low = icon_incoming_object.
+      ELSE.
+        ls_filter-low = icon_outgoing_object.
+      ENDIF.
+      APPEND ls_filter TO lt_filter.
+
+      go_alv_grid-&gt;set_filter_criteria( it_filter = lt_filter ).
+      go_alv_grid-&gt;refresh_table_display( ).
+
+      IF e_ucomm = 'DOMESTIC'.
+        MESSAGE s010 WITH '국내선'.
+      ELSE.
+        MESSAGE s010 WITH '국제선'.
+      ENDIF.
+  ENDCASE.
+ENDMETHOD.</pre>
+<div class="note">PAI의 <code>CASE ok_code</code> 와 모양이 같지만 값이 <b>e_ucomm</b> 으로 와요. 필터는 <code>set_filter_criteria</code> 로 넘기고 <code>refresh_table_display</code> 로 다시 그려야 화면에 보여요. 빈 필터를 넘기면 모든 필터가 풀려요.</div></dialog>
+<dialog id="dlg-hotspot_click" aria-labelledby="t-hotspot_click"><div class="dh"><h3 id="t-hotspot_click">hotspot_click: 밑줄 셀 클릭</h3><button type="button" class="x" aria-label="닫기">닫기</button></div><p>Field Catalog에서 <code>hotspot</code> 을 켠 컬럼(AIRPFROM, AIRPTO)은 밑줄이 생기고, 클릭하면 발생해요.</p>
+<div class="src">4B · CLS · on_hotspot_click</div>
+<pre class="abap">METHOD on_hotspot_click.
+  DATA: ls_pfli    TYPE ts_pfli,
+        ls_airport TYPE sairport,
+        lv_airport TYPE s_airport.
+
+  READ TABLE gt_pfli INTO ls_pfli INDEX e_row_id-index.
+  IF sy-subrc &lt;&gt; 0.
+    RETURN.
+  ENDIF.
+
+  CASE e_column_id-fieldname.
+    WHEN 'AIRPFROM'.
+      lv_airport = ls_pfli-airpfrom.
+    WHEN 'AIRPTO'.
+      lv_airport = ls_pfli-airpto.
+    WHEN OTHERS.
+      RETURN.
+  ENDCASE.
+
+  SELECT SINGLE * FROM sairport
+    INTO ls_airport
+    WHERE id = lv_airport.
+
+  IF sy-subrc = 0.
+    MESSAGE i007 WITH ls_airport-id ls_airport-name.
+  ELSE.
+    MESSAGE i008 WITH lv_airport.
+  ENDIF.
+ENDMETHOD.</pre>
+<div class="note"><code>e_row_id-index</code> 는 클릭한 줄이 gt_pfli의 몇 번째 줄인지, <code>e_column_id-fieldname</code> 은 클릭한 컬럼 이름이에요. 그래서 출발공항인지 도착공항인지 CASE로 나눌 수 있어요.</div></dialog>
+<dialog id="dlg-double_click" aria-labelledby="t-double_click"><div class="dh"><h3 id="t-double_click">double_click: 셀 더블클릭</h3><button type="button" class="x" aria-label="닫기">닫기</button></div><p>4B에서는 안 쓴 이벤트예요. 아무 셀이나 더블클릭하면 발생하고, Field Catalog 설정이 따로 필요 없어요. 4B에 넣는다면 이런 모양이에요.</p>
+<pre class="abap">CLASS-METHODS on_double_click
+  FOR EVENT double_click OF cl_gui_alv_grid
+  IMPORTING e_row e_column.
+
+METHOD on_double_click.
+  READ TABLE gt_pfli INTO gs_pfli INDEX e_row-index.
+  IF sy-subrc = 0.
+    MESSAGE s000 WITH e_column-fieldname gs_pfli-carrid gs_pfli-connid.
+  ENDIF.
+ENDMETHOD.
+
+SET HANDLER lcl_event_handler=&gt;on_double_click FOR go_alv_grid.</pre>
+<div class="note">받는 정보 이름이 hotspot_click과 조금 달라요. 줄은 <code>e_row-index</code>, 컬럼은 <code>e_column-fieldname</code> 이에요.</div></dialog>
+<div class="wrap"><footer>코드는 4B 과제 풀이에서 주석만 빼고 가져왔어요. SAP에서 직접 돌려본 건 아니고, <span class="mono">cl_gui_alv_grid</span> 메서드와 LVC 타입 정의 기준으로 정리했어요. 6번 예시만 SCUSTOM, SBOOK을 썼어요.</footer></div>
+
+<script>
+{
+const KW=new Set("DATA TYPE TYPES BEGIN OF END INCLUDE TABLE REF TO CREATE OBJECT EXPORTING IMPORTING CHANGING CLEAR APPEND LOOP AT INTO ENDLOOP IF ENDIF MODIFY FROM CLASS DEFINITION IMPLEMENTATION PUBLIC SECTION METHODS METHOD ENDMETHOD ENDCLASS FOR EVENT SET HANDLER READ INDEX MESSAGE WITH CALL PERFORM USING IS INITIAL CASE WHEN ENDCASE WHERE EXCEPTIONS OTHERS ELSE ELSEIF OR RETURN FORM ENDFORM REFRESH SORT BY SELECT SINGLE LIKE LINE VALUE NUMBER USER CLASS-METHODS CLASS-DATA".split(" "));
+const MINE_STR=new Set(["CCON","CCON_CUST","CCON_BOOK","IT_COLORS","ROUTE_ICON","TOTAL","DOMESTIC","INTER"]);
+const isMine=w=>/^(go_|gt_|gs_|gv_|lt_|ls_|lv_|lcl_|ts_|on_)/i.test(w)||/^(it_colors|get_grade|route_icon|[siaewx]\d{3}|get_data)$/i.test(w)||/^(set_alv_|create_object_|init_alv_)/i.test(w);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const span=(c,t)=>`<span class="${c}">${esc(t)}</span>`;
+const re=/('[^']*'|\|[^|\n]*\||CLASS-METHODS|CLASS-DATA|[A-Za-z_][A-Za-z0-9_]*|\d+|->|=>|[\s\S])/g;
+for(const pre of document.querySelectorAll('pre.abap')){
+  const src=pre.textContent;let out='',prev='';
+  for(const m of src.matchAll(re)){
+    const t=m[0];let h;
+    if(t[0]==="'"){const v=t.slice(1,-1);h=MINE_STR.has(v)?span('mine',t):(/^[A-Z_]{2,}$/.test(v)?span('sap',t):esc(t));}
+    else if(/^[A-Za-z_]/.test(t)){
+      const comp=prev==='-'||prev==='->'||prev==='=>'||prev==='~';
+      if(!comp&&KW.has(t))h=span('kw',t);
+      else if(isMine(t))h=span('mine',t);
+      else h=span('sap',t);
+    } else h=esc(t);
+    out+=h; if(!/^\s+$/.test(t))prev=t;
+  }
+  pre.innerHTML=out;
+  const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='복사';
+  b.addEventListener('click',()=>{navigator.clipboard?.writeText(src).then(()=>{b.textContent='복사됨'},()=>{b.textContent='복사 실패'})});
+  if(pre.closest('.st')||pre.closest('.card'))continue;
+  pre.prepend(b);
+}
+for(const b of document.querySelectorAll('.see'))b.addEventListener('click',()=>document.getElementById(b.dataset.d)?.showModal());
+for(const dl of document.querySelectorAll('dialog')){dl.querySelector('.x').addEventListener('click',()=>dl.close());dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});}
+}
+</script>
+</body>
+</html>
