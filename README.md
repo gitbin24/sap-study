@@ -7,6 +7,7 @@ SAP 공부 자료 모음. GitHub Pages로 공개한다.
 - practice/: ABAP 연습장 (코드 실행 해석기)
 - algorithm/: ABAP 알고리즘 연습 10문제
 - select/: ABAP SELECT 연습 6문제 (SELECT SINGLE, INTO TABLE, LOOP)
+- sql-join-agg/: SQL JOIN·집계 연습 13문제 (INNER JOIN, 집계함수, WHERE와 HAVING, SELECT-OPTIONS를 HAVING으로, LEFT OUTER JOIN, 단계별 힌트와 자동 채점)
 - checkpoint/: ABAP 체크포인트 연습 7문제 (타입 선언, LIKE, DO/WHILE/CASE, 구조체, SELECT SINGLE, 배열 페치, SELECT-OPTIONS)
 - itab-edit/: 인터널 테이블 편집 (추가·수정·삭제·정렬 대표 문장 2개씩 + SFLIGHT 실전 6문제, 자동 채점)
 - alv-concepts/: ALV 개념 정리 (객체, 메서드, Container·Grid, set_table_for_first_display 입력 칸, Field Catalog, Layout, Variant, 셀 색, OK_CODE와 이벤트, 9주차 4B 코드 기준)
