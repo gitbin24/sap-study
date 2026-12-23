@@ -161,7 +161,7 @@ table{border-collapse:collapse;font-size:14px}
 .onk{background:var(--my-ink);color:#fff;padding:1px 5px;border-radius:3px}
 .jd .lone td{background:var(--my-bg)}
 .alias{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:16px;align-items:start}
-.alias .code{font-size:15px;line-height:1.9}
+.alias .code{font-size:13.5px;line-height:1.95}
 .def{background:var(--my-ink);color:#fff;font-weight:700;padding:2px 5px;border-radius:3px}
 .use{outline:2px solid var(--my-ink);outline-offset:1px;border-radius:2px;background:var(--my-bg)}
 code.def,code.use{font-size:14px;display:inline-block;line-height:1.5}
@@ -260,7 +260,7 @@ footer a{color:var(--kw)}
   <div class="card" style="margin:0">
     <h3>절은 이 순서로 쓴다 <small>위에서 아래로</small></h3>
     <div class="tw" style="max-height:none"><table class="ord"><thead><tr><th>절</th><th>하는 일</th><th>SELECT-OPTIONS 를 쓰는 예</th></tr></thead><tbody id="ord"></tbody></table></div>
-    <p class="say">테이블 한 줄만 보고 판단할 수 있으면 <b>WHERE</b>, 묶어서 계산해야 알 수 있으면 <b>HAVING</b> 이다. INTO 는 FROM 의 앞이나 바로 뒤에 쓴다.</p>
+    <p class="say">테이블 한 줄만 보고 판단할 수 있으면 <b>WHERE</b>, 묶어서 계산해야 알 수 있으면 <b>HAVING</b> 이다. INTO 를 FROM 앞에 쓴 코드도 결과는 같다.</p>
   </div>
   <div class="card" style="margin:0"><h3>WHERE 일까 HAVING 일까? <small id="qs3"></small></h3><ol class="quiz" id="quiz3"></ol></div>
   <div class="card" style="margin:0">
@@ -1606,7 +1606,7 @@ function lintStatement(st) {
 }
 const COND_KW = new Set(['AND', 'OR', 'NOT', 'BETWEEN', 'LIKE', 'IN', 'IS', 'NULL', 'INITIAL', 'EQ', 'NE', 'LT', 'GT', 'LE', 'GE', 'ESCAPE']);
 const AGG = ['COUNT', 'SUM', 'MAX', 'MIN', 'AVG'];
-const ORDER_TXT = 'SELECT → FROM(JOIN) → WHERE → GROUP BY → HAVING → ORDER BY';
+const ORDER_TXT = 'SELECT → FROM(JOIN) → INTO → WHERE → GROUP BY → HAVING → ORDER BY';
 function prepSelect(toks) {
   const out = [];
   for (let i = 0; i < toks.length; i++) {
@@ -1656,6 +1656,7 @@ function parseSelect(raw) {
   while (i < T.length) {
     const c = isClause(i), at = T[i].line;
     if (q.segs[c]) throw new AbapError((nm[c] || c) + (c === 'HAVING' ? ' 을' : ' 를') + ' 두 번 썼다' + (c === 'WHERE' || c === 'HAVING' ? '. 조건이 여러 개면 AND 로 잇는다' : ''), at);
+    if (c === 'INTO' && last && last !== 'FROM' && !T.some(t => t.host)) throw new AbapError('INTO 는 ' + nm[last] + ' 뒤가 아니라 FROM(JOIN, ON) 바로 뒤에 쓴다. 맨 끝에 쓰는 것은 @ 를 붙이는 새 문법이다', at);
     if (rank[c]) {
       if (!last && c !== 'FROM') throw new AbapError(nm[c] + ' 가 FROM 보다 먼저 나왔다. 쓰는 순서: ' + ORDER_TXT, at);
       if (last && rank[c] < rank[last]) throw new AbapError(nm[c] + (c === 'HAVING' ? ' 은 ' : ' 는 ') + nm[last] + ' 보다 앞에 써야 한다. 쓰는 순서: ' + ORDER_TXT, at);
@@ -2641,9 +2642,9 @@ PROBLEMS.push({
   cond: `PARAMETERS pa_ctry TYPE spfli-countryfr DEFAULT 'US'.
 `,
   select: `  SELECT a~carrid a~connid b~carrname a~cityfrom a~cityto
-    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM spfli AS a INNER JOIN scarr AS b
       ON a~carrid = b~carrid
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     WHERE a~countryfr = pa_ctry
     ORDER BY a~carrid a~connid.
 `,
@@ -2663,9 +2664,9 @@ PROBLEMS.push({
   cond: `SELECT-OPTIONS so_car FOR gs_spfli-carrid.
 `,
   select: `  SELECT a~carrid a~carrname b~connid b~cityto
-    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     WHERE a~carrid IN so_car
     ORDER BY a~carrid b~connid.
 `,
@@ -2684,17 +2685,17 @@ PROBLEMS.push({
   cond: `PARAMETERS pa_ctry TYPE spfli-countryfr DEFAULT 'DE'.
 `,
   broken: `  SELECT a~carrid a~carrname b~connid b~cityfrom
-    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     WHERE b~countryfr = pa_ctry
     ORDER BY a~carrid b~connid.
 `,
   select: `  SELECT a~carrid a~carrname b~connid b~cityfrom
-    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
      AND b~countryfr = pa_ctry
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     ORDER BY a~carrid b~connid.
 `,
   why: ['조건이 ON 에 있으면 “DE 출발 노선만 짝으로 인정” 하고, 짝을 못 찾은 항공사는 NULL 로 남는다.',
@@ -2714,9 +2715,9 @@ PROBLEMS.push({
   select: `  SELECT a~carrid a~carrname
          COUNT( * ) AS num_flights
          SUM( b~seatsocc ) AS sum_occ
-    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM scarr AS a INNER JOIN sflight AS b
       ON a~carrid = b~carrid
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     WHERE a~carrid IN so_car
     GROUP BY a~carrid a~carrname
     ORDER BY a~carrid.
@@ -2739,10 +2740,10 @@ PROBLEMS.push({
          MAX( b~seatsocc ) AS occ_max
          MIN( b~seatsocc ) AS occ_min
          AVG( b~seatsocc ) AS occ_avg
-    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM spfli AS a INNER JOIN sflight AS b
       ON a~carrid = b~carrid
      AND a~connid = b~connid
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     WHERE a~carrid = pa_car
     GROUP BY a~connid a~cityfrom a~cityto
     ORDER BY occ_avg DESCENDING.
@@ -2763,9 +2764,9 @@ PROBLEMS.push({
 `,
   select: `  SELECT a~carrid a~carrname
          COUNT( DISTINCT b~connid ) AS num_connid
-    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     WHERE a~currcode = pa_cur
     GROUP BY a~carrid a~carrname
     ORDER BY num_connid DESCENDING a~carrid ASCENDING.
@@ -2784,16 +2785,16 @@ PROBLEMS.push({
   cond: `PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'.
 `,
   broken: `  SELECT carrid COUNT( * ) AS num_flights
-    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     ORDER BY num_flights DESCENDING carrid ASCENDING
     HAVING COUNT( * ) >= 2
     GROUP BY carrid
     WHERE fldate >= pa_date.
 `,
   select: `  SELECT carrid COUNT( * ) AS num_flights
-    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     WHERE fldate >= pa_date
     GROUP BY carrid
     HAVING COUNT( * ) >= 2
@@ -2816,8 +2817,8 @@ PROBLEMS.push({
   select: `  SELECT carrid
          COUNT( * ) AS num_flights
          SUM( seatsocc ) AS sum_occ
-    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     WHERE seatsmax >= pa_max
     GROUP BY carrid
     HAVING SUM( seatsocc ) >= pa_sum
@@ -2844,8 +2845,8 @@ SELECTION-SCREEN END OF BLOCK b01.
   select: `  SELECT carrid
          COUNT( * ) AS num_flights
          AVG( seatsocc ) AS occ_avg
-    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     WHERE carrid IN so_car
     GROUP BY carrid
     HAVING COUNT( * ) IN so_cnt
@@ -2873,13 +2874,13 @@ PROBLEMS.push({
   select: `  SELECT c~carrname p~connid p~cityfrom p~cityto
          COUNT( * ) AS num_flights
          SUM( f~seatsocc ) AS sum_occ
-    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS c
     INNER JOIN spfli AS p
       ON c~carrid = p~carrid
     INNER JOIN sflight AS f
       ON p~carrid = f~carrid
      AND p~connid = f~connid
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     WHERE p~cityfrom IN so_city
       AND f~fldate IN so_date
     GROUP BY c~carrname p~connid p~cityfrom p~cityto
@@ -2923,9 +2924,9 @@ START-OF-SELECTION.
          SUM( sflight~seatsmax ) AS sum_max
          COUNT( DISTINCT sflight~connid ) AS num_connid
          COUNT( * ) AS num_flights
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
     FROM sflight
     INNER JOIN saplane ON sflight~planetype EQ saplane~planetype
+    INTO CORRESPONDING FIELDS OF TABLE gt_data
     WHERE sflight~carrid IN so_car
     GROUP BY sflight~planetype saplane~op_speed
     HAVING SUM( sflight~seatsmax ) IN so_max
@@ -2942,10 +2943,10 @@ PROBLEMS.push({
   cond: `PARAMETERS pa_car TYPE spfli-carrid DEFAULT 'LH'.
 `,
   select: `  SELECT a~connid a~cityfrom a~cityto b~fldate b~seatsocc
-    INTO CORRESPONDING FIELDS OF TABLE gt_sflight
     FROM spfli AS a INNER JOIN sflight AS b
       ON a~carrid = b~carrid
      AND a~connid = b~connid
+    INTO CORRESPONDING FIELDS OF TABLE gt_sflight
     WHERE a~carrid = pa_car
     ORDER BY a~connid b~fldate.
 `,
@@ -2965,12 +2966,12 @@ PROBLEMS.push({
 `,
   init: { 'so_date.low': '20261210', 'so_date.high': '20261217' },
   select: `  SELECT c~carrname f~connid f~fldate f~planetype s~op_speed s~speed_unit
-    INTO CORRESPONDING FIELDS OF TABLE gt_sflight
     FROM sflight AS f
     INNER JOIN scarr AS c
       ON f~carrid = c~carrid
     INNER JOIN saplane AS s
       ON f~planetype = s~planetype
+    INTO CORRESPONDING FIELDS OF TABLE gt_sflight
     WHERE f~fldate IN so_date
     ORDER BY f~fldate f~carrid f~connid.
 `,
@@ -2991,8 +2992,8 @@ PROBLEMS.push({
   select: `  SELECT carrid
          COUNT( * ) AS num_flights
          SUM( seatsocc ) AS sum_occ
-    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     WHERE fldate >= pa_date
     GROUP BY carrid
     ORDER BY carrid.
@@ -3023,16 +3024,16 @@ STEPS[1] = [
     h: ['CARRNAME 은 SPFLI 에 없고 SCARR 에 있다. 그래서 <code>TYPE TABLE OF spfli</code> 로 선언하면 항공사 이름을 담을 칸이 없다. 필요한 필드를 모아 타입을 직접 만든다.', '필드 타입은 <code>테이블-필드</code> 로 그 필드가 있는 테이블에서 가져온다.'], c: DECL('spfli', '         carrid   TYPE spfli-carrid,\n         carrname TYPE scarr-carrname,') },
   { t: '조회 조건 만들기', d: ['<b>ZSQL_01</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 출발 국가 <code>pa_ctry</code> 를 만든다. 타입은 <code>spfli-countryfr</code>, 기본값은 <code>US</code>'], k: '코드 위 조회 조건에 입력칸이 생긴다.',
     h: ['기본값은 문장 끝에 DEFAULT 로 붙인다.'], c: 'PARAMETERS 이름 TYPE 타입 DEFAULT \'값\'.' },
-  { t: 'INNER JOIN 으로 두 테이블 읽기', d: ['<code>START-OF-SELECTION.</code> 아래에 SELECT 문을 쓴다', 'SPFLI 에 별칭 <code>a</code>, SCARR 에 별칭 <code>b</code> 를 붙이고 항공사 코드로 잇는다', '다섯 필드를 <code>INTO CORRESPONDING FIELDS OF TABLE gt_spfli</code> 로 담는다'], k: '실행하면 단계 보기의 FROM · JOIN 이 {ALL}행이다.',
-    h: ['INNER JOIN 은 ON 조건이 맞는 행끼리만 옆으로 붙인다. 두 테이블에 함께 있고 같은 것을 가리키는 필드가 CARRID 다.', 'CARRID 는 두 테이블에 모두 있어서 <code>a~carrid</code> 처럼 어느 쪽인지 적는다. CORRESPONDING 은 이름이 같은 칸에 담으니 필드 순서는 달라도 된다.'], c: 'SELECT a~carrid ... b~carrname ...\n  INTO CORRESPONDING FIELDS OF TABLE gt_spfli\n  FROM spfli AS a INNER JOIN scarr AS b\n    ON a~carrid = b~carrid.' },
+  { t: 'INNER JOIN 으로 두 테이블 읽기', d: ['<code>START-OF-SELECTION.</code> 아래에 SELECT 문을 쓴다', 'SPFLI 에 별칭 <code>a</code>, SCARR 에 별칭 <code>b</code> 를 붙이고 항공사 코드로 잇는다', 'ON 다음 줄에 <code>INTO CORRESPONDING FIELDS OF TABLE gt_spfli</code> 를 써서 다섯 필드를 담는다'], k: '실행하면 단계 보기의 FROM · JOIN 이 {ALL}행이다.',
+    h: ['INNER JOIN 은 ON 조건이 맞는 행끼리만 옆으로 붙인다. 두 테이블에 함께 있고 같은 것을 가리키는 필드가 CARRID 다.', 'CARRID 는 두 테이블에 모두 있어서 <code>a~carrid</code> 처럼 어느 쪽인지 적는다. CORRESPONDING 은 이름이 같은 칸에 담으니 필드 순서는 달라도 된다.'], c: 'SELECT a~carrid ... b~carrname ...\n  FROM spfli AS a INNER JOIN scarr AS b\n    ON a~carrid = b~carrid\n  INTO CORRESPONDING FIELDS OF TABLE gt_spfli.' },
   { t: '조건과 정렬 붙이기', d: ['출발 국가가 <code>pa_ctry</code> 인 노선만 남긴다', '항공사 코드, 편명 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.',
-    h: ['ON 조건 다음에 WHERE, 그 다음에 ORDER BY 를 쓴다. 마침표는 맨 끝에 하나만 둔다.'], c: '  WHERE a~countryfr = pa_ctry\n  ORDER BY a~carrid a~connid.' },
+    h: ['INTO 다음에 WHERE, 그 다음에 ORDER BY 를 쓴다. 마침표는 맨 끝에 하나만 둔다.'], c: '  WHERE a~countryfr = pa_ctry\n  ORDER BY a~carrid a~connid.' },
 ];
 STEPS[2] = [
   { t: '선언 확인하고 조회 조건 만들기', d: ['결과 한 줄이 노선 하나라서 <code>gt_spfli</code> 를 그대로 쓴다. 새로 더할 선언은 없다', '<code>SELECT-OPTIONS</code> 로 항공사 범위 <code>so_car</code> 를 만든다'], k: '코드 위에 낮은 값 ~ 높은 값 입력칸이 생긴다.',
     h: ['SELECT-OPTIONS 의 FOR 뒤에는 이미 선언한 변수가 와야 한다. 선언부의 <code>gs_spfli</code> 에서 필드를 고른다.'], c: 'SELECT-OPTIONS so_car FOR gs_spfli-carrid.' },
   { t: 'INNER JOIN 으로 먼저 읽어 보기', d: ['<code>START-OF-SELECTION.</code> 아래에서 SCARR(별칭 a)와 SPFLI(별칭 b)를 INNER JOIN 으로 잇고 <code>gt_spfli</code> 에 담는다'], k: '실행하면 {INNER}행이 나온다. 단계 보기에서 AF 와 BA 가 있는지 찾아본다.',
-    h: ['AF 와 BA 는 짝이 되는 노선이 없어서 사라진다. 다음 단계에서 고친다.'], c: 'SELECT a~carrid a~carrname b~connid b~cityto\n  INTO CORRESPONDING FIELDS OF TABLE gt_spfli\n  FROM scarr AS a INNER JOIN spfli AS b\n    ON a~carrid = b~carrid.' },
+    h: ['AF 와 BA 는 짝이 되는 노선이 없어서 사라진다. 다음 단계에서 고친다.'], c: 'SELECT a~carrid a~carrname b~connid b~cityto\n  FROM scarr AS a INNER JOIN spfli AS b\n    ON a~carrid = b~carrid\n  INTO CORRESPONDING FIELDS OF TABLE gt_spfli.' },
   { t: '노선 없는 항공사도 남기기', d: ['JOIN 종류를 바꿔 모든 항공사를 남긴다', '항공사 조건 <code>so_car</code> 를 WHERE 에 쓴다', '항공사 코드, 편명 순으로 정렬한다'], k: '단계 보기에서 AF 와 BA 의 편명이 FROM · JOIN 에서는 NULL, INTO TABLE 에서는 0000 이다. 실행 결과가 {OUT}행이면 채점한다.',
     h: ['모두 남겨야 하는 테이블은 SCARR 다. FROM 바로 뒤, 왼쪽에 있으니 LEFT OUTER JOIN 이다.', 'SELECT-OPTIONS 는 = 이 아니라 IN 으로 비교한다.', 'NULL 은 ABAP 변수에 담길 때 그 타입의 초기값이 된다. CONNID 의 초기값은 0000 이다.'], c: '  WHERE a~carrid IN so_car' },
 ];
@@ -3049,7 +3050,7 @@ STEPS[5] = [
     h: ['항공사 이름은 SCARR 에 있다.'], c: '         carrname TYPE scarr-carrname,' },
   { t: '조회 조건 만들기', d: ['<b>ZSQL_05</b> 탭의 INCLUDE 아래에 쓴다', '<code>SELECT-OPTIONS</code> 로 항공사 <code>so_car</code> 를 만든다'], h: ['FOR 뒤에 선언부의 구조체 필드를 쓴다.'], c: 'SELECT-OPTIONS so_car FOR gs_scarr-carrid.' },
   { t: 'JOIN 으로 붙이고 조건 걸기', d: ['SCARR(별칭 a)와 SFLIGHT(별칭 b)를 항공사 코드로 INNER JOIN 한다', '우선 <code>a~carrid a~carrname</code> 만 읽어 <code>INTO CORRESPONDING FIELDS OF TABLE gt_scarr</code> 로 담는다', '<code>so_car</code> 조건을 WHERE 에 쓴다'], k: '실행하면 운항편 수만큼 {WHERE}행이 나온다. 같은 항공사가 여러 줄이다.',
-    h: ['두 테이블을 잇는 필드는 CARRID 하나다. SELECT-OPTIONS 는 IN 으로 비교한다.'], c: 'SELECT a~carrid a~carrname\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  FROM scarr AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  WHERE a~carrid IN so_car.' },
+    h: ['두 테이블을 잇는 필드는 CARRID 하나다. SELECT-OPTIONS 는 IN 으로 비교한다.'], c: 'SELECT a~carrid a~carrname\n  FROM scarr AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  WHERE a~carrid IN so_car.' },
   { t: '항공사별로 묶어 집계하기', d: ['SELECT 목록에 편수와 예약 합계를 더한다. 별칭은 <code>AS num_flights</code>, <code>AS seatsocc</code>', '항공사 코드와 이름으로 묶는다', '항공사 코드 순으로 정렬한다'], k: '단계 보기의 GROUP BY 가 {GROUP}묶음이다. 실행 결과도 {OUT}행이면 채점한다.',
     h: ['편수는 줄 수라서 <code>COUNT( * )</code>, 좌석은 값을 더하니 <code>SUM( b~seatsocc )</code> 이다. 괄호 안쪽에 공백을 둔다.', 'SELECT 에 적은 필드 중 집계함수를 쓰지 않은 것은 모두 GROUP BY 에 있어야 한다.', '숫자가 0 으로만 나오면 집계함수 뒤의 별칭과 ty_scarr 의 필드 이름이 같은지 본다.'], c: '  GROUP BY a~carrid a~carrname\n  ORDER BY a~carrid.' },
 ];
@@ -3075,14 +3076,14 @@ STEPS[7] = [
 ];
 STEPS[8] = [
   { t: '실행해서 첫 번째 오류 읽기', d: ['결과는 이미 선언한 <code>gt_scarr</code> 에 담는다. 새로 더할 선언은 없다', '그대로 실행한다. 어떤 절이 어떤 절보다 앞에 와야 하는지 오류에 나온다'], h: ['실행기는 위에서부터 읽다가 처음 만난 문제 하나만 알려 준다. 고치고 다시 실행하면 다음 문제가 나온다.'] },
-  { t: '행을 고르는 절과 묶는 절 옮기기', d: ['WHERE 를 FROM 바로 뒤로 옮긴다', 'GROUP BY 를 그 다음에 둔다'], h: ['묶기 전에 행부터 고른다. 그래서 WHERE 가 GROUP BY 보다 앞이다.'] },
-  { t: '묶음을 고르는 절과 정렬 옮기기', d: ['HAVING 을 GROUP BY 뒤에, ORDER BY 를 맨 끝에 둔다', '마침표는 마지막 절 끝에만 남긴다'], h: ['WHERE 줄 끝에 있던 마침표도 함께 옮겨야 한다. 중간에 남아 있으면 문장이 거기서 끝난다.'], c: 'FROM\nWHERE\nGROUP BY\nHAVING\nORDER BY' },
+  { t: '행을 고르는 절과 묶는 절 옮기기', d: ['WHERE 를 INTO 바로 뒤로 옮긴다', 'GROUP BY 를 그 다음에 둔다'], h: ['묶기 전에 행부터 고른다. 그래서 WHERE 가 GROUP BY 보다 앞이다.'] },
+  { t: '묶음을 고르는 절과 정렬 옮기기', d: ['HAVING 을 GROUP BY 뒤에, ORDER BY 를 맨 끝에 둔다', '마침표는 마지막 절 끝에만 남긴다'], h: ['WHERE 줄 끝에 있던 마침표도 함께 옮겨야 한다. 중간에 남아 있으면 문장이 거기서 끝난다.'], c: 'FROM\nINTO\nWHERE\nGROUP BY\nHAVING\nORDER BY' },
   { t: '단계 보기로 확인하기', d: ['단계 보기의 절 순서가 내가 쓴 순서와 같은지 본다', 'HAVING 에서 빠진 항공사를 찾아본다'], k: 'WHERE {WHERE}행, GROUP BY {GROUP}묶음, HAVING {HAVING}묶음이면 채점한다.', h: ['줄이 그어진 묶음이 조건에 맞지 않아 빠진 것이다.'] },
 ];
 STEPS[9] = [
   { t: '선언 확인하고 조회 조건 만들기', d: ['결과 한 줄이 항공사 하나라서 <code>gt_scarr</code> 를 그대로 쓴다. 새로 더할 선언은 없다', '정수 <code>PARAMETERS</code> 두 개를 만든다. 운항편의 좌석 수 <code>pa_max</code>(기본값 300), 예약 합계 <code>pa_sum</code>(기본값 1000)'], h: ['콜론을 쓰면 한 문장에 쉼표로 이어 쓸 수 있다.'], c: 'PARAMETERS: pa_max TYPE i DEFAULT 300,\n            pa_sum TYPE i DEFAULT 1000.' },
   { t: '운항편부터 고르기', d: ['SFLIGHT 에서 좌석(<code>seatsmax</code>)이 <code>pa_max</code> 이상인 행만 읽는다. 우선 <code>carrid</code> 만 읽는다'], k: 'WHERE 가 {WHERE}행이다.', h: ['SEATSMAX 는 운항편 한 줄에 이미 있는 값이다. 묶기 전에 판단할 수 있으니 WHERE 다.'], c: '  WHERE seatsmax >= pa_max' },
-  { t: '항공사별로 묶어 집계하기', d: ['편수와 예약 좌석 합계를 구하고 <code>num_flights</code>, <code>sum_occ</code> 로 별칭을 붙인다'], k: 'GROUP BY 가 {GROUP}묶음이다.', h: ['SELECT 목록, INTO, FROM, WHERE 다음에 GROUP BY 가 온다.'], c: '       SUM( seatsocc ) AS sum_occ' },
+  { t: '항공사별로 묶어 집계하기', d: ['편수와 예약 좌석 합계를 구하고 <code>num_flights</code>, <code>sum_occ</code> 로 별칭을 붙인다'], k: 'GROUP BY 가 {GROUP}묶음이다.', h: ['SELECT 목록, FROM, INTO, WHERE 다음에 GROUP BY 가 온다.'], c: '       SUM( seatsocc ) AS sum_occ' },
   { t: '묶음 고르고 정렬하기', d: ['예약 합계가 <code>pa_sum</code> 이상인 항공사만 남긴다', '예약 합계가 큰 순으로 정렬한다'], k: 'HAVING 이 {HAVING}묶음이다. 실행 결과도 {OUT}행이면 채점한다.', h: ['예약 합계는 묶어서 더해야 생기는 값이라 HAVING 에 쓴다.', 'HAVING 에는 별칭을 쓰지 않고 집계함수를 다시 적는다. ORDER BY 에는 별칭을 쓴다.'], c: '  HAVING SUM( seatsocc ) >= pa_sum' },
 ];
 STEPS[10] = [
@@ -3106,7 +3107,7 @@ STEPS[13] = [
     h: ['도시 이름은 SPFLI, 운항일과 예약 좌석은 SFLIGHT 에서 타입을 가져온다. CONNID 는 두 테이블에 모두 있다.'], c: DECL('sflight', '         connid TYPE sflight-connid,') },
   { t: '조회 조건 만들기', d: ['<b>ZSQL_02</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 항공사 <code>pa_car</code> 를 만든다. 타입은 <code>spfli-carrid</code>, 기본값은 <code>LH</code>'], k: '코드 위 조회 조건에 입력칸이 생긴다.', h: ['PARAMETERS 이름 TYPE 타입 DEFAULT 값 순서로 쓴다.'] },
   { t: 'CARRID 하나로만 이어 보기', d: ['SPFLI(별칭 a)와 SFLIGHT(별칭 b)를 INNER JOIN 하고, 우선 ON 에 CARRID 만 쓴다', 'WHERE 로 <code>pa_car</code> 항공사만 고른다'], k: '실행하면 {ONE}행이 나온다. LH 의 실제 운항편은 {OUT}편뿐이다. 왜 늘어났는지 단계 보기에서 a~connid 와 비교해 본다.',
-    h: ['항공사만 같으면 짝이 되어서, 노선마다 LH 의 모든 운항편이 붙었다. 다음 단계에서 고친다.'], c: 'SELECT a~connid a~cityfrom a~cityto b~fldate b~seatsocc\n  INTO CORRESPONDING FIELDS OF TABLE gt_sflight\n  FROM spfli AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  WHERE a~carrid = pa_car.' },
+    h: ['항공사만 같으면 짝이 되어서, 노선마다 LH 의 모든 운항편이 붙었다. 다음 단계에서 고친다.'], c: 'SELECT a~connid a~cityfrom a~cityto b~fldate b~seatsocc\n  FROM spfli AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  INTO CORRESPONDING FIELDS OF TABLE gt_sflight\n  WHERE a~carrid = pa_car.' },
   { t: '편명까지 맞춰 잇기', d: ['ON 에 편명 조건을 더해, 같은 노선의 운항편만 붙인다', '편명, 운항일 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.',
     h: ['ON 조건이 두 개면 AND 로 잇는다. ORDER BY 는 WHERE 다음에 쓴다.'], c: '    ON a~carrid = b~carrid\n   AND a~connid = ...' },
 ];
@@ -3117,7 +3118,7 @@ STEPS[14] = [
   { t: '두 테이블부터 잇기', d: ['SFLIGHT(별칭 f)와 SCARR(별칭 c)를 INNER JOIN 한다', '우선 <code>c~carrname f~connid f~fldate f~planetype</code> 만 읽어 <code>gt_sflight</code> 에 담는다', '운항일 조건을 WHERE 에 쓴다'], k: 'FROM · JOIN 이 {FROM}행, WHERE 가 {WHERE}행이다.',
     h: ['운항편과 항공사를 잇는 필드는 CARRID 하나다. SELECT-OPTIONS 는 IN 으로 비교한다.'], c: '  FROM sflight AS f\n  INNER JOIN scarr AS c\n    ON f~carrid = c~carrid\n  WHERE f~fldate IN so_date.' },
   { t: '세 번째 테이블 잇기', d: ['SAPLANE(별칭 s)을 INNER JOIN 으로 더 붙인다', 'SELECT 에 <code>s~op_speed s~speed_unit</code> 을 더한다'], k: 'FROM · JOIN 이 그대로 {FROM}행이다.',
-    h: ['두 번째 JOIN 은 첫 번째 ON 이 끝난 다음 줄, WHERE 앞에 쓴다.', '아래 테이블 칸에서 SFLIGHT 와 SAPLANE 에 함께 있는 필드를 찾아본다. 기종을 가리키는 필드로 잇는다.'], c: '  INNER JOIN saplane AS s\n    ON f~planetype = ...' },
+    h: ['두 번째 JOIN 은 첫 번째 ON 이 끝난 다음 줄, INTO 앞에 쓴다.', '아래 테이블 칸에서 SFLIGHT 와 SAPLANE 에 함께 있는 필드를 찾아본다. 기종을 가리키는 필드로 잇는다.'], c: '  INNER JOIN saplane AS s\n    ON f~planetype = ...' },
   { t: '정렬하기', d: ['운항일, 항공사 코드, 편명 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.', h: ['항공사 코드는 SELECT 에 없지만 정렬에는 쓸 수 있다. <code>f~carrid</code> 로 쓴다.'] },
 ];
 STEPS[15] = [
@@ -3125,7 +3126,7 @@ STEPS[15] = [
     h: ['편수와 합계는 테이블에 없는 값이라 필드 이름과 타입을 직접 정한다.', '편수는 줄 수를 센 값이라 <code>TYPE i</code>(정수), 예약 합계는 더하는 필드와 같은 <code>sflight-seatsocc</code> 로 한다.'], c: '         num_flights TYPE i,\n         sum_occ     TYPE sflight-seatsocc,' },
   { t: '조회 조건 만들기', d: ['<b>ZSQL_04</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 날짜 <code>pa_date</code> 를 만든다. 타입은 <code>sflight-fldate</code>, 기본값은 <code>20261210</code>'], h: ['날짜는 연월일 8자리를 작은따옴표로 감싸 쓴다.'], c: "PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'." },
   { t: '전체를 한 줄로 집계하기', d: ['아직 GROUP BY 없이 편수와 예약 합계만 읽는다. 별칭은 <code>AS num_flights</code>, <code>AS sum_occ</code>', '<code>INTO CORRESPONDING FIELDS OF TABLE gt_scarr</code> 로 담는다', '운항일이 <code>pa_date</code> 이후(그날 포함)인 것만 고른다'], k: 'WHERE 가 {WHERE}행인데 INTO TABLE 은 1행이다. 남은 행 전체가 한 줄로 합쳐졌다.',
-    h: ['편수는 줄 수라서 <code>COUNT( * )</code>, 좌석은 값을 더하니 <code>SUM( seatsocc )</code> 이다. 괄호 안쪽에 공백을 둔다.'], c: 'SELECT COUNT( * ) AS num_flights\n       SUM( seatsocc ) AS sum_occ\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  FROM sflight\n  WHERE fldate >= pa_date.' },
+    h: ['편수는 줄 수라서 <code>COUNT( * )</code>, 좌석은 값을 더하니 <code>SUM( seatsocc )</code> 이다. 괄호 안쪽에 공백을 둔다.'], c: 'SELECT COUNT( * ) AS num_flights\n       SUM( seatsocc ) AS sum_occ\n  FROM sflight\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  WHERE fldate >= pa_date.' },
   { t: '항공사별로 나누기', d: ['SELECT 목록 맨 앞에 <code>carrid</code> 를 더한다', '항공사 코드로 묶고, 항공사 코드 순으로 정렬한다'], k: '단계 보기의 GROUP BY 가 {GROUP}묶음이다. 실행 결과도 {OUT}행이면 채점한다.',
     h: ['SELECT 에 적은 필드 중 집계함수를 쓰지 않은 것은 모두 GROUP BY 에 있어야 한다.', '숫자가 0 으로만 나오면 집계함수 뒤의 별칭과 ty_scarr 의 필드 이름이 같은지 본다.'], c: '  GROUP BY carrid\n  ORDER BY carrid.' },
 ];
@@ -3203,7 +3204,7 @@ function drawGroup() {
   const gs = ks.map(k => { const v = GR.filter((r, i) => r[0] === k && keep[i]).map(r => r[1]); return { c: [k, String(v.length), String(v.reduce((a, x) => a + x, 0))], k: band(k) + (gm === 2 && v.length < 2 ? ' off' : '') }; });
   $('gd').innerHTML = '<div><h4>SFLIGHT<small>' + keep.filter(Boolean).length + '행</small></h4>' + grid(['carrid', 'seatsocc'], GR.map((r, i) => ({ c: [r[0], String(r[1])], k: band(r[0]) + (keep[i] ? '' : ' off') }))) + '</div><div><h4>결과<small>' + gs.filter(g => !/off/.test(g.k)).length + '묶음</small></h4>' + grid(['carrid', 'COUNT( * )', 'SUM( seatsocc )'], gs) + '</div>';
   const w = gm === 1 ? GM[1].code : '', h = gm === 2 ? GM[2].code : '';
-  $('gcode').innerHTML = color('SELECT carrid COUNT( * ) SUM( seatsocc )\n  INTO TABLE gt_scarr\n  FROM sflight' + w + '\n  GROUP BY carrid' + h + '.');
+  $('gcode').innerHTML = color('SELECT carrid COUNT( * ) SUM( seatsocc )\n  FROM sflight\n  INTO TABLE gt_scarr' + w + '\n  GROUP BY carrid' + h + '.');
   $('gsay').innerHTML = GM[gm].s;
   document.querySelectorAll('#gbar button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.g === gm));
 }
@@ -3219,8 +3220,9 @@ function drawJoin() {
 }
 $('jbar').addEventListener('click', e => { const x = e.target.closest('button'); if (x) { jt = x.dataset.j; drawJoin(); } });
 $('ord').innerHTML = [
-  ['SELECT', '읽을 필드와 집계함수를 적는다. INTO 로 담을 곳을 정한다', ''],
+  ['SELECT', '읽을 필드와 집계함수를 적는다', ''],
   ['FROM ... JOIN ... ON', '테이블을 옆으로 붙인다', ''],
+  ['INTO', '담을 인터널 테이블을 정한다', ''],
   ['WHERE', '묶기 전의 <b>행</b>을 고른다', 'carrid IN so_car'],
   ['GROUP BY', '같은 값끼리 묶는다. 집계하지 않은 SELECT 필드는 모두 적는다', ''],
   ['HAVING', '묶은 뒤의 <b>묶음</b>을 고른다', 'COUNT( * ) IN so_cnt'],
@@ -3229,7 +3231,7 @@ $('ord').innerHTML = [
 let al = 'a';
 function drawAlias() {
   const n = al || 'a', gone = !al;
-  const src = ['SELECT ' + n + '~connid b~carrname', '  INTO CORRESPONDING FIELDS OF TABLE gt_spfli', '  FROM spfli' + (gone ? '' : ' AS ' + n), '  INNER JOIN scarr AS b', '    ON ' + n + '~carrid = b~carrid.'];
+  const src = ['SELECT ' + n + '~connid b~carrname', '  FROM spfli' + (gone ? '' : ' AS ' + n), '  INNER JOIN scarr AS b', '    ON ' + n + '~carrid = b~carrid', '  INTO CORRESPONDING FIELDS OF TABLE gt_spfli.'];
   const tag = (s, c) => '<span class="' + c + '">' + s + '</span>';
   $('al1').innerHTML = src.map(l => color(l)
     .replace(new RegExp('<span class="m">' + n + '</span>~<span class="s">(\\w+)</span>', 'g'), (m, f) => tag(tag(n, 'm') + '~' + tag(f, 's'), gone ? 'use bad' : 'use'))
@@ -3250,7 +3252,7 @@ function drawAlias() {
   document.querySelectorAll('#abar button').forEach(x => x.setAttribute('aria-pressed', x.dataset.a === al));
 }
 $('abar').addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; al = x.dataset.a; drawAlias(); });
-$('al2').innerHTML = color('SELECT carrid AVG( seatsocc ) AS occ_avg\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  FROM sflight\n  GROUP BY carrid\n  ORDER BY occ_avg DESCENDING.')
+$('al2').innerHTML = color('SELECT carrid AVG( seatsocc ) AS occ_avg\n  FROM sflight\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  GROUP BY carrid\n  ORDER BY occ_avg DESCENDING.')
   .replace('<span class="k">AS</span> <span class="m">occ_avg</span>', '<span class="def">AS occ_avg</span>').replace('<span class="m">occ_avg</span>', '<span class="use"><span class="m">occ_avg</span></span>');
 function quiz(box, score, opts, items) {
   const qa = {};
