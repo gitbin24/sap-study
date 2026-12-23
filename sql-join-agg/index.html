@@ -56,6 +56,8 @@ details:first-of-type{border-top:0}
 summary{cursor:pointer;padding:10px 16px;font-size:15px;font-weight:600;min-height:44px}
 summary:hover{color:var(--kw)}
 details>div{padding:0 16px 14px;font-size:15px;color:var(--ink2)}
+.fn{font:600 13px var(--mono);color:var(--ink2);margin:12px 0 5px}.fn small{font:400 13px var(--sans);color:var(--ink3);margin-left:6px}
+.code .new{display:inline-block;min-width:100%;background:var(--ok-bg)}
 .code{overflow-x:auto;background:#fbfcfd;border:1px solid var(--rule);padding:12px 14px;font-size:13.5px;line-height:1.6;color:var(--ink);white-space:pre}
 .code+p,.code+ul,p+.code,ul+.code{margin-top:10px}
 .k{color:var(--kw);font-weight:700}.s{color:var(--sapc)}.m{background:var(--my-bg);color:var(--my-ink)}.n{color:var(--num)}.q{color:var(--lit)}.c{color:var(--ink3)}
@@ -84,6 +86,19 @@ button.run:hover{background:#163f86}
 button.grade{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
 button.grade:hover{background:#15552a}
 button[aria-pressed=true]{background:var(--kw-soft);border-color:var(--kw);color:var(--kw);font-weight:600}
+.need{padding:10px 16px 12px;border-bottom:1px solid var(--rule);font-size:14px}
+.need h4{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}.need h4 small{font-weight:400;color:var(--ink3);font-size:13px;margin-left:6px}
+.need .g{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:5px}
+.need .g span{font:13px/24px var(--mono);padding:0 8px;border:1px solid var(--rule2);border-radius:3px;color:var(--ink3);background:var(--sheet)}
+.need .g span::before{content:"○ "}.need .g .ok{border-color:transparent;background:var(--ok-bg);color:var(--ok)}.need .g .ok::before{content:"✓ "}
+.need .g .bad{border-color:transparent;background:var(--ng-bg);color:var(--ng)}.need .g .bad::before{content:"✕ "}
+.need .g .fresh:not(.ok):not(.bad){border-color:var(--kw);color:var(--kw)}
+.need p{color:var(--ng);margin-top:7px}.need p.q{color:var(--ink3)}
+.files{display:flex;gap:0;background:var(--paper);border-bottom:1px solid var(--rule)}
+.files button{border:0;border-right:1px solid var(--rule);border-radius:0;background:transparent;font:600 14px var(--mono);min-height:44px;padding:6px 16px;color:var(--ink2);text-align:left}
+.files button small{font:400 12.5px var(--sans);color:var(--ink3);margin-left:4px}
+.files button[aria-pressed=true]{background:#fbfcfd;color:var(--kw);box-shadow:inset 0 3px 0 var(--kw)}
+.files button.lack::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ng);margin-left:6px}
 .sel{border-bottom:1px solid var(--rule);background:var(--soft);padding:10px 16px 12px}
 .sel:empty{display:none}
 .sel h4{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
@@ -108,9 +123,12 @@ button[aria-pressed=true]{background:var(--kw-soft);border-color:var(--kw);color
 .verdict.ok{background:var(--ok-bg);color:var(--ok)}.verdict.ng{background:var(--ng-bg);color:var(--ng)}
 .case{border-top:1px solid var(--rule);padding:12px 16px;font-size:14px}
 .case h4{font-size:14px;font-weight:600;margin-bottom:8px}
-.case .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.case .two{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .case .two p{color:var(--ink3);font-size:13px}
 .case pre{overflow:auto;max-height:190px;background:var(--soft);border:1px solid var(--line2);padding:8px;font-size:12.5px;line-height:1.5}
+.case .two .tw{border:1px solid var(--rule);max-height:210px}
+.data tr.dif td{background:var(--ng-bg);color:var(--ng)}
+.wr{font-size:14px;font-weight:600;padding:12px 16px 0;border-top:1px solid var(--rule)}
 .case .d{color:var(--ng);margin-bottom:8px}
 .todo{color:var(--ink3);background:var(--kw-soft);font-family:var(--sans);font-size:13px}
 .case h4:last-child{margin:0}
@@ -220,6 +238,14 @@ footer a{color:var(--kw)}
     </div>
     <p class="say" id="alsay" style="border-top:1px solid var(--rule)"></p>
   </div>
+  <div class="card" style="margin:0">
+    <h3>선언은 한 번만 하고 모든 문제에서 끌어다 쓴다 <small>INCLUDE zsql_top</small></h3>
+    <div class="alias">
+      <pre class="code" id="inc"></pre>
+      <div class="tw" style="max-height:none"><table class="ord" style="min-width:0"><thead><tr><th>결과 한 줄</th><th>담을 변수</th><th>쓰는 문제</th></tr></thead><tbody id="decl"></tbody></table></div>
+    </div>
+    <p class="say" style="border-top:1px solid var(--rule)">타입과 변수는 <b>ZSQL_TOP</b> 에만 쓴다. 다른 필드가 필요한 문제가 나오면 ZSQL_TOP 으로 돌아가 더한다. JOIN 결과에는 두 테이블의 필드가 섞이므로 타입은 <code>TYPES</code> 로 직접 만든다. 실제 SAP 에서는 프로그램마다 자기 TOP Include 를 따로 둔다.</p>
+  </div>
   <div class="card" style="margin:0"><h3>무엇으로 이을까? <small id="qs1"></small></h3><ol class="quiz" id="quiz1"></ol></div>
 </section>
 <section id="agg" class="intro" hidden>
@@ -265,13 +291,16 @@ footer a{color:var(--kw)}
     </div>
     <div>
       <div class="card">
-        <div class="bar"><button class="run" id="run">실행</button><button class="grade" id="grade">채점</button><button id="reset">처음 코드로</button><button id="fill">선언 채워 넣기</button><button id="undo" hidden>바꾸기 전으로</button>
+        <div class="bar"><button class="run" id="run">실행</button><button class="grade" id="grade">채점</button><button id="reset">처음 코드로</button><button id="fill">빠진 선언 채워 넣기</button><button id="undo" hidden>바꾸기 전으로</button>
           <div class="legend"><span class="k">문법</span><span class="s">SAP이 만든 이름</span><span class="m">내가 정하는 이름</span></div></div>
+        <div class="need" id="need"></div>
+        <div class="files" role="group" aria-label="파일"><button id="fT" data-f="top">ZSQL_TOP <small>선언부, 모든 문제가 같이 쓴다</small></button><button id="fM" data-f="main"><span id="fname"></span> <small>이 문제의 코드</small></button></div>
         <div class="sel" id="sel"></div>
-        <div class="ed" id="ed"><div class="gut" id="gut"></div><div class="pane"><pre id="hl" aria-hidden="true"></pre><textarea id="code" aria-label="ABAP 코드" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
+        <div class="ed" id="edT" hidden><div class="gut"></div><div class="pane"><pre aria-hidden="true"></pre><textarea id="top" aria-label="선언부 ZSQL_TOP 코드" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
+        <div class="ed" id="edM"><div class="gut"></div><div class="pane"><pre aria-hidden="true"></pre><textarea id="code" aria-label="ABAP 코드" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
         <div id="err" role="status"></div>
       </div>
-      <div class="card"><h3>실행 결과 <small id="info">Ctrl + Enter 로도 실행된다</small></h3><pre class="out" id="out" data-e="실행하면 WRITE 로 출력한 내용이 여기에 나온다."></pre></div>
+      <div class="card"><h3>실행 결과 <small id="info">Ctrl + Enter 로도 실행된다</small></h3><div id="out"></div></div>
       <div class="card" id="gcard" hidden><h3>채점 결과</h3><div id="gres" role="status"></div></div>
     </div>
   </div>
@@ -280,9 +309,9 @@ footer a{color:var(--kw)}
 </main>
 </div>
 <footer>
-  <p>이 페이지는 ABAP 문법 일부를 브라우저에서 흉내 낸다. SAP에서 직접 돌려본 건 아니고 ABAP 키워드 문서와 수업 코드 기준이다. 데이터는 연습용이라 실제 시스템의 조회 결과와 다르다. ORDER BY 가 없을 때의 줄 순서는 실제로는 정해져 있지 않다.</p>
+  <p>이 페이지는 ABAP 문법 일부를 브라우저에서 흉내 낸다. SAP에서 직접 돌려본 건 아니고 ABAP 키워드 문서와 수업 코드 기준이다. 데이터는 연습용이라 실제 시스템의 조회 결과와 다르다. ORDER BY 가 없으면 줄 순서는 정해져 있지 않다. 그래서 이 페이지는 일부러 키 순서가 아닌 순서로 읽는다.</p>
   <p>지원: SELECT, INNER JOIN, LEFT OUTER JOIN, 테이블과 컬럼 별칭(AS), COUNT SUM AVG MAX MIN, WHERE, GROUP BY, HAVING, ORDER BY, UP TO n ROWS, FORM, LOOP, READ TABLE, IF, WRITE 등. FOR ALL ENTRIES, 서브쿼리는 지원하지 않는다.</p>
-  <p>문법 근거: <a href="https://eduardocopat.github.io/abap-docs/7.40/abapselect_join">JOIN</a>, <a href="https://eduardocopat.github.io/abap-docs/7.31/abapselect_aggregate/">집계함수</a>, <a href="https://eduardocopat.github.io/abap-docs/7.40/abaphaving_clause">HAVING</a>, <a href="https://eduardocopat.github.io/abap-docs/7.40/abaporderby_clause">ORDER BY</a> (ABAP 키워드 문서 사본)</p>
+  <p>문법 근거: <a href="https://eduardocopat.github.io/abap-docs/7.40/abapselect_join">JOIN</a>, <a href="https://eduardocopat.github.io/abap-docs/7.31/abapselect_aggregate/">집계함수</a>, <a href="https://eduardocopat.github.io/abap-docs/7.40/abaphaving_clause">HAVING</a>, <a href="https://eduardocopat.github.io/abap-docs/7.40/abaporderby_clause">ORDER BY</a>, <a href="https://eduardocopat.github.io/abap-docs/7.40/abenmultiple_use_include_guidl">INCLUDE</a> (ABAP 키워드 문서 사본)</p>
 </footer>
 <script>
 const ABAP = {};
@@ -400,7 +429,7 @@ function splitStatements(toks) {
       cur = [];
     } else cur.push(tk);
   }
-  if (cur.length) throw new AbapError('마지막 문장 끝에 마침표(.)가 없다', cur[0].line);
+  if (cur.length) throw new AbapError('마지막 문장 끝에 마침표(.)가 없다', cur[cur.length - 1].line);
   const out = [];
   for (const s of stmts) for (const x of expandChain(s)) out.push(x);
   return out;
@@ -757,7 +786,7 @@ const DB_ROWS = {
     FL('AA', '0064', '20261224', 422.94, 'USD', '747-400', 385, 340, 31, 29, 21, 18),
     FL('AZ', '0555', '20261205', 185.00, 'EUR', 'A319-100', 140, 133, 12, 10, 0, 0),
     FL('AZ', '0555', '20261219', 185.00, 'EUR', 'A319-100', 140, 87, 12, 4, 0, 0),
-    FL('DL', '1699', '20261210', 349.00, 'USD', '767-200', 260, 240, 20, 12, 0, 0),
+    FL('DL', '1699', '20261210', 349.00, 'USD', '767-200', 260, 241, 20, 12, 0, 0),
     FL('JL', '0408', '20261211', 716.00, 'JPY', 'A340-600', 330, 288, 30, 21, 20, 12),
     FL('LH', '0400', '20261210', 666.00, 'EUR', 'A340-600', 330, 291, 30, 22, 20, 18),
     FL('LH', '0400', '20261217', 666.00, 'EUR', 'A340-600', 330, 315, 30, 30, 20, 20),
@@ -1129,6 +1158,7 @@ function resetState(params) {
   S.forms = {};
   S.steps = 0;
   S.trace = [];
+  S.itab = null;
   S.depth = 0;
   S.selNames = [];
   S.paramNames = [];
@@ -1543,6 +1573,7 @@ A.lint = function (toks) {
     if (isOp(tk, '!') && isOp(nx, '=')) throw new AbapError('같지 않다는 <> 로 쓴다', tk.line);
     if (tk.t === 'op' && ['=', '<>', '<=', '>='].includes(tk.v) && (!tk.sb || !tk.sa)) throw new AbapError(tk.v + ' 앞뒤에 공백이 필요하다', tk.line);
     if (!st.length && prevEnd && ((LINT_CLAUSE.has(k) && !isOp(nx, '=')) || ((k === 'GROUP' || k === 'ORDER') && up(nx) === 'BY'))) throw new AbapError('여기에 마침표가 있어서 문장이 끝났다. 뒤에 ' + (k === 'GROUP' || k === 'ORDER' ? k + ' BY' : k) + ' 가 이어지므로 이 마침표를 지우고 맨 끝에 하나만 둔다', prevEnd.line);
+    if (['TYPES', 'DATA'].includes(up(st[0])) && isOp(st[1], ':') && pv && tk.line > pv.line && tk.t === 'id' && ['TYPE', 'LIKE'].includes(up(nx)) && !isOp(pv, ',') && !isOp(pv, ':')) throw new AbapError('줄 끝에 쉼표(,)가 없다. 다음 줄의 ' + tk.v + ' 와 이어 쓰려면 쉼표로 나눈다', pv.line);
     if (st.length && pv && tk.line > pv.line && !isOp(nx, '~')) {
       const word = nx && nx.t === 'id' ? up(nx) : null;
       const alone = LINT_ALONE.has(k) && (!nx || isOp(nx, '.') || nx.line > tk.line);
@@ -1941,11 +1972,12 @@ function selectCore(toks, env, bodyFn) {
       chk(having);
     }
   }
+  const stored = nm => { const a = dbRows(nm), out = a.map((x, i) => a[(i * 5 + 2) % a.length]); return S.mix ? out.reverse() : out; };
   const flat = (rows) => { const o = {}; rows.forEach((r, si) => { const s = q.src[si]; DB_DEF[s.name].forEach(d => { o[s.alias + '~' + d[0]] = r ? r[d[0]] : null; }); }); return o; };
   const test = (node, row, extra) => tri(node, { scope: env.scope, rctx: { fields: extra ? Object.assign({}, fields, extra) : fields, row } }) === true;
-  let cur = dbRows(q.src[0].name).map(r => [r]);
+  let cur = stored(q.src[0].name).map(r => [r]);
   q.joins.forEach((j, n) => {
-    const right = dbRows(q.src[n + 1].name);
+    const right = stored(q.src[n + 1].name);
     const hit = new Set();
     const out = [];
     for (const l of cur) {
@@ -2037,7 +2069,7 @@ function selectCore(toks, env, bodyFn) {
       if (!f) return;
       const v = r[c.key];
       try { obj[f.name] = v === null ? initValue(f.type) : coerce(fromRaw(c.type, v), f.type); }
-      catch (e) { throw new AbapError((idx + 1) + '번째 필드 ' + c.label + ' 를 구조체의 ' + f.name + ' 에 담을 수 없다. INTO TABLE 은 이름이 아니라 순서대로 담으므로 두 순서를 맞춘다', line); }
+      catch (e) { throw new AbapError((idx + 1) + '번째 필드 ' + c.label + ' 를 구조체의 ' + f.name + ' 에 담을 수 없다. INTO TABLE 은 이름이 아니라 순서대로 담는다. 이름이 같은 칸에 담으려면 INTO CORRESPONDING FIELDS OF TABLE 로 쓴다', line); }
     });
   };
   const n = rows.length;
@@ -2059,7 +2091,11 @@ function selectCore(toks, env, bodyFn) {
     if (!rows.length && lt.k === 'struct' && !corr && !q.star && outCols.length > lt.fields.length) throw new AbapError('SELECT 필드 개수가 받는 구조체의 필드보다 많다', line);
     target.holder[target.key] = out;
     const lf = lt.k === 'struct' ? lt.fields : [{ name: '값', type: lt }];
-    stages.push({ name: 'INTO TABLE', unit: '행', n: out.length, itab: true, head: lf.map(f => f.name).slice(0, 16), rows: out.slice(0, CAP).map(r => ({ c: lf.slice(0, 16).map(f => show(f.type, lt.k === 'struct' ? r[f.name] : r)) })) });
+    const full = corr || q.star ? lf.filter(f => outCols.some(c => c.name === f.name)) : lf.slice(0, outCols.length);
+    const vf = full.length ? full : lf, rest = lf.filter(f => !vf.includes(f)).map(f => f.name);
+    const cellsOf = (r, fs) => fs.map(f => show(f.type, lt.k === 'struct' ? r[f.name] : r));
+    stages.push({ name: 'INTO TABLE', unit: '행', n: out.length, itab: true, rest, head: vf.map(f => f.name).slice(0, 16), rows: out.slice(0, CAP).map(r => ({ c: cellsOf(r, vf.slice(0, 16)) })) });
+    S.itab = { name: it[it.length - 1].v.toLowerCase(), corr, head: vf.map(f => f.name), rest, rows: out.map(r => cellsOf(r, vf)) };
     finish();
     return;
   }
@@ -2395,7 +2431,13 @@ function describeVars() {
   }
   return out;
 }
-A.run = function (src, params) {
+A.typesOf = function (src) {
+  const r = A.run(src, {}), vars = {};
+  for (const [n, c] of S.global.vars) if (!c.internal) vars[n] = c.type;
+  return { error: r.error, vars };
+};
+A.run = function (src, params, mix) {
+  S.mix = !!mix;
   const res = { lines: [], messages: [], vars: [], error: null, ended: null, sy: null };
   resetState(params);
   let prog;
@@ -2446,6 +2488,7 @@ A.run = function (src, params) {
   newline();
   res.lines = S.lines.slice();
   res.trace = S.trace.slice();
+  res.itab = S.itab;
   res.messages = S.messages.slice();
   res.vars = describeVars();
   res.sy = { subrc: S.sy.subrc, dbcnt: S.sy.dbcnt, tabix: S.sy.tabix, index: S.sy.index };
@@ -2478,87 +2521,149 @@ A.isInitial = A.isInitial;
 })(ABAP);
 
 
+const SEAT = 'sflight-seatsocc', AVGT = 'p LENGTH 8 DECIMALS 2';
+const DECLS = {
+  spfli: { row: '노선 하나', fields: [
+    ['carrid', 'spfli-carrid', 1], ['connid', 'spfli-connid', 1], ['carrname', 'scarr-carrname', 1], ['cityfrom', 'spfli-cityfrom', 1], ['cityto', 'spfli-cityto', 1],
+    ['occ_max', SEAT, 6], ['occ_min', SEAT, 6], ['occ_avg', AVGT, 6], ['num_flights', 'i', 10], ['sum_occ', SEAT, 10]] },
+  sflight: { row: '운항편 하나', fields: [
+    ['connid', 'sflight-connid', 2], ['cityfrom', 'spfli-cityfrom', 2], ['cityto', 'spfli-cityto', 2], ['fldate', 'sflight-fldate', 2], ['seatsocc', SEAT, 2],
+    ['carrname', 'scarr-carrname', 3], ['planetype', 'sflight-planetype', 3], ['op_speed', 'saplane-op_speed', 3], ['speed_unit', 'saplane-speed_unit', 3]] },
+  scarr: { row: '항공사 하나', fields: [
+    ['carrid', 'scarr-carrid', 4], ['num_flights', 'i', 4], ['sum_occ', SEAT, 4], ['carrname', 'scarr-carrname', 5], ['occ_avg', AVGT, 9], ['num_connid', 'i', 13]] },
+};
+const FSAY = { occ_max: '예약 좌석의 최댓값이라 SFLIGHT 의 SEATSOCC 와 같은 정수다', occ_min: '예약 좌석의 최솟값이라 SFLIGHT 의 SEATSOCC 와 같은 정수다', sum_occ: '예약 좌석을 더한 값이라 SFLIGHT 의 SEATSOCC 와 같은 정수다',
+  num_flights: '줄 수를 센 값이라 정수다', num_connid: '개수를 센 값이라 정수다', occ_avg: '평균이라 소수 둘째 자리까지 담는다' };
+function topText(use, no) {
+  return Object.keys(DECLS).map(b => {
+    const fs = DECLS[b].fields.filter(f => use(b, f));
+    if (!fs.length) return '';
+    const w = Math.max(...fs.map(f => f[0].length));
+    return 'TYPES: BEGIN OF ty_' + b + ',\n' + fs.map(f => '         ' + f[0].padEnd(w) + ' TYPE ' + f[1] + ',').join('\n') + '\n       END OF ty_' + b + '.\n\nDATA: gs_' + b + ' TYPE ty_' + b + ',\n      gt_' + b + ' TYPE TABLE OF ty_' + b + '.\n';
+  }).filter(Boolean).join('\n');
+}
+const INC = /^\s*INCLUDE\s+zsql_top\s*\.\s*(".*)?$/i;
+function link(main, top) {
+  const m = main.split('\n'), i = m.findIndex(l => INC.test(l)), t = top.split('\n');
+  if (i < 0) return { src: main, inc: false, at: n => ({ f: 'main', n }) };
+  return { src: m.slice(0, i).concat(t, m.slice(i + 1)).join('\n'), inc: true,
+    at: n => (n <= i ? { f: 'main', n } : n <= i + t.length ? { f: 'top', n: n - i } : { f: 'main', n: n - t.length + 1 }) };
+}
+function exec(main, params, top, mix) {
+  const L = link(main, top || '');
+  const bad = main.split('\n').findIndex(l => /^\s*INCLUDE\b/i.test(l) && !INC.test(l));
+  if (bad >= 0) return { lines: [], trace: [], error: { msg: '여기서 쓸 수 있는 Include 는 하나다. INCLUDE zsql_top. 처럼 끝에 마침표까지 쓴다', line: bad + 1, f: 'main' } };
+  let r;
+  try { r = ABAP.run(L.src, params, mix); } catch (e) { return { lines: [], trace: [], error: { msg: '실행기 내부 오류: ' + e.message, line: 0, f: 'main' } }; }
+  if (r.error) {
+    const p = r.error.line ? L.at(r.error.line) : { f: 'main', n: 0 };
+    let msg = r.error.msg;
+    const nm = /^'([a-z]\w*)[^']*' (는 이미 선언된|.*선언되지)/i.exec(msg);
+    if (nm && /이미 선언된/.test(msg) && p.f === 'main' && new RegExp('\\b' + nm[1] + '\\b', 'i').test(top || '')) msg += '. ZSQL_TOP 에 이미 있으니 이 줄은 지운다';
+    if (nm && /선언되지/.test(msg) && p.f === 'main' && /^g[ts]_/i.test(nm[1])) msg += L.inc ? '. ZSQL_TOP 탭에 선언한다' : '. INCLUDE zsql_top. 이 없어서 선언부를 읽지 못했다';
+    const nf = /^'(g[ts]_\w+)' 에 \w+ 필드가 없다$/i.exec(msg);
+    if (nf && L.inc) msg += '. ZSQL_TOP 탭의 타입에 필드를 더한다';
+    r.error = { msg, line: p.n, f: p.f };
+  }
+  (r.trace || []).forEach(t => { t.line = L.at(t.line).n; });
+  return r;
+}
+const TK = { c: t => '문자 ' + t.len + '자리', n: t => '숫자로 된 문자 ' + t.len + '자리', i: () => '정수', d: () => '날짜', t: () => '시간', f: () => '실수', string: () => '길이가 정해지지 않은 문자열', struct: () => '구조체', table: () => '인터널 테이블',
+  p: t => (t.dec ? '소수 ' + t.dec + '자리 숫자' : '정수') };
+const tsay = t => (TK[t.k] || (() => t.k))(t);
+const tfit = (w, g) => w.k === g.k ? (w.k === 'p' ? w.dec === g.dec && g.len >= w.len : w.len === g.len) : w.k === 'i' && g.k === 'p' && !g.dec;
+let WANT = null;
+function need(no) {
+  const p = PROBLEMS.find(x => x.no === no);
+  const o = {};
+  for (const [b, only] of Object.entries(p.use || {})) o[b] = DECLS[b].fields.filter(f => (only ? only.includes(f[0]) : p.cols.includes(f[0])));
+  return o;
+}
+function readable(top) {
+  const r = ABAP.typesOf(top);
+  if (!r.error || Object.keys(r.vars).length) return r;
+  const l = top.split('\n').slice(0, Math.max(0, r.error.line - 1));
+  while (l.length && !/\.\s*$/.test(l[l.length - 1])) l.pop();
+  return { error: r.error, vars: l.length ? ABAP.typesOf(l.join('\n')).vars : {} };
+}
+function checkDecl(top, no) {
+  if (!WANT) WANT = ABAP.typesOf(topText(() => true)).vars;
+  const r = readable(top), out = [];
+  for (const [b, fs] of Object.entries(need(no))) {
+    const gs = r.vars['gs_' + b], gt = r.vars['gt_' + b], one = !!PROBLEMS.find(x => x.no === no).use[b], g = { b, one, msgs: [], fields: [] };
+    const line = gt && gt.k === 'table' ? gt.line : null;
+    g.gs = !!gs && gs.k === 'struct';
+    g.gt = !!line && line.k === 'struct';
+    if (gs && !g.gs) g.msgs.push('gs_' + b + ' 는 한 줄을 담는 구조체여야 한다. 지금은 ' + tsay(gs) + (gs.k === 'table' ? '이다' : '다') + '.');
+    if (gt && !g.gt && !one) g.msgs.push('gt_' + b + ' 는 여러 줄을 담는 인터널 테이블이어야 한다. TYPE TABLE OF 로 선언한다.');
+    const lost = [];
+    for (const f of fs) {
+      const w = WANT['gs_' + b].fields.find(x => x.name === f[0]).type;
+      const has = [!one && g.gt && line, g.gs && gs].filter(Boolean).map(s => s.fields.find(x => x.name === f[0]));
+      const wrong = has.find(x => x && !tfit(w, x.type));
+      const ok = has.length > 0 && has.every(x => x && tfit(w, x.type));
+      if (wrong) g.msgs.push(f[0] + ' 의 타입이 맞지 않는다. 지금은 ' + tsay(wrong.type) + '인데, ' + (FSAY[f[0]] ? FSAY[f[0]] : f[1].split('-')[0].toUpperCase() + ' 의 ' + f[1].split('-')[1].toUpperCase() + ' 타입은 ' + tsay(w) + '다') + '.');
+      else if (!ok && has.length) lost.push(f[0]);
+      g.fields.push({ n: f[0], ok, wrong: !!wrong, fresh: f[2] === no });
+    }
+    const raw = g.gt && Object.keys(ABAP.DB_DEF).find(t => t === (line.name || '').toLowerCase());
+    if (raw && lost.length) g.msgs.push('지금 gt_' + b + ' 는 ' + raw.toUpperCase() + ' 테이블과 같은 모양이라 ' + lost.join(', ') + ' 칸이 없다. TYPES 로 필요한 필드를 모아 타입을 만든다.');
+    else if (g.gs && g.gt && lost.some(n => gs.fields.some(x => x.name === n) !== line.fields.some(x => x.name === n))) g.msgs.push('gs_' + b + ' 와 gt_' + b + ' 의 모양이 다르다. 둘 다 같은 타입 ty_' + b + ' 로 선언한다.');
+    g.ok = g.gs && (g.gt || one) && g.fields.every(f => f.ok);
+    out.push(g);
+  }
+  return { groups: out, error: r.error, ok: !r.error && out.every(g => g.ok) };
+}
+function filled(top, no) {
+  const r = ABAP.typesOf(top), all = topText(() => true);
+  if (!WANT) WANT = ABAP.typesOf(all).vars;
+  const keep = (b, f) => {
+    const gt = r.vars['gt_' + b];
+    const x = gt && gt.k === 'table' && gt.line.k === 'struct' && gt.line.fields.find(y => y.name === f[0]);
+    return !!x && tfit(WANT['gs_' + b].fields.find(y => y.name === f[0]).type, x.type);
+  };
+  return topText((b, f) => f[2] <= no || keep(b, f));
+}
+
 const PROBLEMS = [];
 const has = (re, msg) => ({ ok: c => re.test(c), msg });
 const no = (re, msg) => ({ ok: c => !re.test(c), msg });
 const INTO_TABLE = has(/\bINTO\s+(CORRESPONDING\s+FIELDS\s+OF\s+)?TABLE\b/, 'INTO TABLE 로 한 번에 읽는다.');
 const ONE_SELECT = { ok: c => (c.match(/\bSELECT\b(?!-)/g) || []).length === 1, msg: 'SELECT 는 한 번만 쓴다. 두 테이블은 JOIN 으로 합친다.' };
 const NO_FIX = no(/\b(DELETE|COLLECT|SORT)\b/, 'DELETE, COLLECT, SORT 없이 SELECT 문 안에서 끝낸다.');
-const HEAD = n => 'REPORT zsql_' + String(n).padStart(2, '0') + '.\n';
 
 PROBLEMS.push({
   id: 1, part: 'JOIN 고르기', title: '노선에 항공사 이름 붙이기', kind: '필드 하나로 잇기',
-  ask: '출발 국가가 <code>pa_ctry</code> 인 노선을 읽어, 노선마다 <b>항공사 이름</b>을 함께 출력한다. 노선은 SPFLI, 항공사 이름은 SCARR 에 있다.',
+  ask: '출발 국가가 <code>pa_ctry</code> 인 노선을 읽어, 노선마다 <b>항공사 이름</b>을 붙여 <code>gt_spfli</code> 에 담는다. 노선은 SPFLI, 항공사 이름은 SCARR 에 있다.',
   rules: ['SELECT 는 한 번만 쓴다', '테이블에 별칭을 붙여 쓴다'],
   labels: { pa_ctry: '출발 국가' },
-  starter: HEAD(1) + `
-TYPES: BEGIN OF ty_list,
-         carrid   TYPE spfli-carrid,
-         connid   TYPE spfli-connid,
-         carrname TYPE scarr-carrname,
-         cityfrom TYPE spfli-cityfrom,
-         cityto   TYPE spfli-cityto,
-       END OF ty_list.
-
-DATA: gt_list TYPE TABLE OF ty_list,
-      gs_list TYPE ty_list.
-
-PARAMETERS pa_ctry TYPE spfli-countryfr DEFAULT 'US'.
-
-START-OF-SELECTION.
-
-
-
-  LOOP AT gt_list INTO gs_list.
-    WRITE: / gs_list-carrid, gs_list-connid, gs_list-carrname,
-             gs_list-cityfrom, gs_list-cityto.
-  ENDLOOP.
+  use: { spfli: 0 }, cols: 'carrid connid carrname cityfrom cityto'.split(' '),
+  cond: `PARAMETERS pa_ctry TYPE spfli-countryfr DEFAULT 'US'.
 `,
   select: `  SELECT a~carrid a~connid b~carrname a~cityfrom a~cityto
-    INTO TABLE gt_list
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM spfli AS a INNER JOIN scarr AS b
       ON a~carrid = b~carrid
     WHERE a~countryfr = pa_ctry
     ORDER BY a~carrid a~connid.
 `,
   why: ['<code>별칭~필드</code> 에서 별칭은 FROM 에서 AS 로 직접 정한 이름이다. 별칭 없이 <code>spfli~carrid</code> 로 써도 된다. 별칭을 정했으면 원래 테이블 이름으로는 부를 수 없다.',
-    'INTO TABLE 은 이름이 아니라 <b>순서</b>대로 담는다. SELECT 순서와 구조체 순서가 다르면 엉뚱한 칸에 들어간다.'],
+    'CORRESPONDING 은 <b>이름이 같은 칸</b>에 담는다. INTO TABLE 만 쓰면 이름과 상관없이 앞 칸부터 순서대로 담는다. 여러 문제가 같이 쓰는 <code>gt_spfli</code> 는 앞으로 칸이 더 늘어나므로 이름으로 담는다.',
+    '여기서 채운 <code>gt_spfli</code> 를 ALV 의 <code>it_outtab</code> 에 넘기면 화면에 표로 나온다. 그래서 이 연습은 인터널 테이블을 채우는 데까지만 한다.'],
   checks: [ONE_SELECT, INTO_TABLE, has(/\bJOIN\b/, 'JOIN 을 써서 푼다.'), has(/\b(SPFLI|SCARR)\s+AS\s+\w+/, '테이블에 AS 로 별칭을 붙인다.'), has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{ pa_ctry: 'US' }, { pa_ctry: 'DE' }, { pa_ctry: 'SG' }],
 });
 
 PROBLEMS.push({
-  id: 2, part: 'JOIN 고르기', title: '노선이 없는 항공사도 보여 주기', kind: 'LEFT OUTER JOIN',
-  ask: '항공사마다 운항하는 노선을 출력한다. <b>노선이 하나도 없는 항공사도 목록에 남기고</b>, 그 줄에는 편명 대신 <code>노선 없음</code> 을 출력한다.',
+  id: 2, part: 'JOIN 고르기', title: '노선이 없는 항공사도 남기기', kind: 'LEFT OUTER JOIN',
+  ask: '항공사마다 운항하는 노선을 <code>gt_spfli</code> 에 담는다. <b>노선이 하나도 없는 항공사도 한 줄 남긴다.</b>',
   rules: ['SELECT 는 한 번만 쓴다'],
   labels: { so_car: '항공사' },
-  starter: HEAD(2) + `
-TYPES: BEGIN OF ty_list,
-         carrid   TYPE scarr-carrid,
-         carrname TYPE scarr-carrname,
-         connid   TYPE spfli-connid,
-         cityto   TYPE spfli-cityto,
-       END OF ty_list.
-
-DATA: gt_list TYPE TABLE OF ty_list,
-      gs_list TYPE ty_list.
-
-SELECT-OPTIONS so_car FOR gs_list-carrid.
-
-START-OF-SELECTION.
-
-
-
-  LOOP AT gt_list INTO gs_list.
-    IF gs_list-connid IS INITIAL.
-      WRITE: / gs_list-carrid, gs_list-carrname, '노선 없음'.
-    ELSE.
-      WRITE: / gs_list-carrid, gs_list-carrname, gs_list-connid, gs_list-cityto.
-    ENDIF.
-  ENDLOOP.
+  use: { spfli: 0 }, cols: 'carrid carrname connid cityto'.split(' '),
+  cond: `SELECT-OPTIONS so_car FOR gs_spfli-carrid.
 `,
   select: `  SELECT a~carrid a~carrname b~connid b~cityto
-    INTO TABLE gt_list
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
     WHERE a~carrid IN so_car
@@ -2572,42 +2677,21 @@ START-OF-SELECTION.
 
 PROBLEMS.push({
   id: 3, part: 'JOIN 고르기', title: '오른쪽 테이블 조건은 어디에 쓸까', kind: 'ON 과 WHERE',
-  ask: '항공사 전체를 보여 주되, 노선은 <b>출발 국가가 <code>pa_ctry</code> 인 것만</b> 붙인다. 그런 노선이 없는 항공사도 <code>해당 노선 없음</code> 으로 남아야 한다.',
+  ask: '항공사 전체를 보여 주되, 노선은 <b>출발 국가가 <code>pa_ctry</code> 인 것만</b> 붙인다. 그런 노선이 없는 항공사도 편명이 <code>0000</code> 인 한 줄로 남아야 한다. 결과는 <code>gt_spfli</code> 에 담는다.',
   rules: ['항공사 9개가 모두 한 번 이상 나온다', '출발 국가 조건은 SELECT 문 안에 쓴다', '항공사 코드, 편명 순으로 정렬한다'],
   labels: { pa_ctry: '출발 국가' },
-  starter: HEAD(3) + `
-TYPES: BEGIN OF ty_list,
-         carrid   TYPE scarr-carrid,
-         carrname TYPE scarr-carrname,
-         connid   TYPE spfli-connid,
-         cityfrom TYPE spfli-cityfrom,
-       END OF ty_list.
-
-DATA: gt_list TYPE TABLE OF ty_list,
-      gs_list TYPE ty_list.
-
-PARAMETERS pa_ctry TYPE spfli-countryfr DEFAULT 'DE'.
-
-START-OF-SELECTION.
-
-  SELECT a~carrid a~carrname b~connid b~cityfrom
-    INTO TABLE gt_list
+  use: { spfli: 0 }, cols: 'carrid carrname connid cityfrom'.split(' '),
+  cond: `PARAMETERS pa_ctry TYPE spfli-countryfr DEFAULT 'DE'.
+`,
+  broken: `  SELECT a~carrid a~carrname b~connid b~cityfrom
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
     WHERE b~countryfr = pa_ctry
     ORDER BY a~carrid b~connid.
-
-  LOOP AT gt_list INTO gs_list.
-    IF gs_list-connid IS INITIAL.
-      WRITE: / gs_list-carrid, gs_list-carrname, '해당 노선 없음'.
-    ELSE.
-      WRITE: / gs_list-carrid, gs_list-carrname, gs_list-connid, gs_list-cityfrom.
-    ENDIF.
-  ENDLOOP.
 `,
-  full: true,
   select: `  SELECT a~carrid a~carrname b~connid b~cityfrom
-    INTO TABLE gt_list
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
      AND b~countryfr = pa_ctry
@@ -2615,96 +2699,47 @@ START-OF-SELECTION.
 `,
   why: ['조건이 ON 에 있으면 “DE 출발 노선만 짝으로 인정” 하고, 짝을 못 찾은 항공사는 NULL 로 남는다.',
     'WHERE 에 쓰면 합친 뒤에 거르므로 NULL 인 항공사까지 사라진다. 결과가 INNER JOIN 과 같아진다. 그래서 옛 문법은 아예 오류로 막고, 새 문법(7.40 SP05 부터)은 허용하지만 결과가 줄어든다.'],
-  checks: [ONE_SELECT, INTO_TABLE, has(/\bLEFT\b/, 'LEFT OUTER JOIN 을 그대로 유지한다.')],
+  checks: [ONE_SELECT, INTO_TABLE, has(/\bLEFT\b/, 'LEFT OUTER JOIN 을 그대로 유지한다.'), has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{ pa_ctry: 'DE' }, { pa_ctry: 'US' }, { pa_ctry: 'JP' }],
 });
 
 PROBLEMS.push({
-  id: 5, part: '집계해서 출력하기', title: '집계 결과에 항공사 이름 붙이기', kind: 'COUNT, SUM, GROUP BY',
-  ask: '항공사마다 구한 <b>운항 편수</b>와 <b>예약 좌석 합계</b>에 SCARR 의 <b>항공사 이름</b>을 붙여 출력한다. SFLIGHT 한 줄이 운항편 하나다.',
+  id: 5, part: '집계함수와 GROUP BY', title: '집계 결과에 항공사 이름 붙이기', kind: 'COUNT, SUM, GROUP BY',
+  ask: '항공사마다 구한 <b>운항 편수</b>와 <b>예약 좌석 합계</b>에 SCARR 의 <b>항공사 이름</b>을 붙여 <code>gt_scarr</code> 에 담는다. SFLIGHT 한 줄이 운항편 하나다.',
   rules: ['SELECT 문 안에서 집계까지 끝낸다', '운항편이 없는 항공사는 나오지 않아도 된다'],
   labels: { so_car: '항공사' },
-  starter: HEAD(5) + `
-TYPES: BEGIN OF ty_data,
-         carrid      TYPE scarr-carrid,
-         carrname    TYPE scarr-carrname,
-         seatsocc    TYPE sflight-seatsocc,
-         num_flights TYPE i,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data.
-
-SELECT-OPTIONS so_car FOR gs_data-carrid.
-
-START-OF-SELECTION.
-  PERFORM get_data.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-carrid, gs_data-carrname, gs_data-num_flights, gs_data-seatsocc.
-  ENDLOOP.
-
-FORM get_data.
-
-
-
-ENDFORM.
+  use: { scarr: 0 }, cols: 'carrid carrname num_flights sum_occ'.split(' '),
+  cond: `SELECT-OPTIONS so_car FOR gs_scarr-carrid.
 `,
   select: `  SELECT a~carrid a~carrname
          COUNT( * ) AS num_flights
-         SUM( b~seatsocc ) AS seatsocc
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+         SUM( b~seatsocc ) AS sum_occ
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM scarr AS a INNER JOIN sflight AS b
       ON a~carrid = b~carrid
     WHERE a~carrid IN so_car
     GROUP BY a~carrid a~carrname
     ORDER BY a~carrid.
 `,
-  why: ['CORRESPONDING 은 이름이 같은 칸에 담는다. <code>SUM( b~seatsocc )</code> 자체에는 이름이 없으므로 AS 로 구조체의 필드 이름을 붙여야 값이 들어간다. AS 를 지우고 실행하면 0 이 나온다.',
-    'ty_data 의 필드 순서와 SELECT 순서가 달라도 이름으로 찾아가니 괜찮다.'],
-  checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/GROUP\s+BY/, 'GROUP BY 로 묶는다.'), has(/\bCORRESPONDING\b/, 'INTO CORRESPONDING FIELDS OF TABLE 로 담는다.')],
+  why: ['CORRESPONDING 은 이름이 같은 칸에 담는다. <code>SUM( b~seatsocc )</code> 자체에는 이름이 없으므로 AS 로 <code>ty_scarr</code> 의 필드 이름을 붙여야 값이 들어간다. AS 를 지우고 실행하면 0 이 나온다.',
+    '<code>ty_scarr</code> 의 필드 순서와 SELECT 순서가 달라도 이름으로 찾아가니 괜찮다.'],
+  checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/GROUP\s+BY/, 'GROUP BY 로 묶는다.'), has(/\bCORRESPONDING\b/, 'INTO CORRESPONDING FIELDS OF TABLE 로 담는다.'), has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{}, { 'so_car.low': 'AA' }, { 'so_car.low': 'DL', 'so_car.high': 'SQ' }],
 });
 
 PROBLEMS.push({
-  id: 6, part: '집계해서 출력하기', title: '노선별 최대, 최소, 평균 예약', kind: 'MAX, MIN, AVG',
-  ask: '항공사 <code>pa_car</code> 의 노선마다 예약 좌석의 <b>최대, 최소, 평균</b>을 출발 도시, 도착 도시와 함께 출력한다. <b>평균이 높은 노선부터</b> 보여 준다.',
+  id: 6, part: '집계함수와 GROUP BY', title: '노선별 최대, 최소, 평균 예약', kind: 'MAX, MIN, AVG',
+  ask: '항공사 <code>pa_car</code> 의 노선마다 예약 좌석의 <b>최대, 최소, 평균</b>을 출발 도시, 도착 도시와 함께 구한다. <b>평균이 높은 노선부터</b> <code>gt_spfli</code> 에 담는다.',
   rules: ['SELECT 문 안에서 집계와 정렬까지 끝낸다'],
   labels: { pa_car: '항공사' },
-  starter: HEAD(6) + `
-TYPES: BEGIN OF ty_data,
-         connid   TYPE spfli-connid,
-         cityfrom TYPE spfli-cityfrom,
-         cityto   TYPE spfli-cityto,
-         occ_max  TYPE sflight-seatsocc,
-         occ_min  TYPE sflight-seatsocc,
-         occ_avg  TYPE p LENGTH 8 DECIMALS 2,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data.
-
-PARAMETERS pa_car TYPE spfli-carrid DEFAULT 'LH'.
-
-START-OF-SELECTION.
-  PERFORM get_data.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-connid, gs_data-cityfrom, gs_data-cityto,
-             gs_data-occ_max, gs_data-occ_min, gs_data-occ_avg.
-  ENDLOOP.
-
-FORM get_data.
-
-
-
-ENDFORM.
+  use: { spfli: 0 }, cols: 'connid cityfrom cityto occ_max occ_min occ_avg'.split(' '),
+  cond: `PARAMETERS pa_car TYPE spfli-carrid DEFAULT 'LH'.
 `,
   select: `  SELECT a~connid a~cityfrom a~cityto
          MAX( b~seatsocc ) AS occ_max
          MIN( b~seatsocc ) AS occ_min
          AVG( b~seatsocc ) AS occ_avg
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM spfli AS a INNER JOIN sflight AS b
       ON a~carrid = b~carrid
      AND a~connid = b~connid
@@ -2719,38 +2754,16 @@ ENDFORM.
 });
 
 PROBLEMS.push({
-  id: 7, part: '집계해서 출력하기', title: '노선이 없으면 0개로 세기', kind: 'LEFT OUTER JOIN + COUNT',
-  ask: '통화가 <code>pa_cur</code> 인 항공사마다 <b>노선 수</b>를 출력한다. 노선이 없는 항공사는 <b>0</b> 으로 나와야 한다.',
+  id: 7, part: '집계함수와 GROUP BY', title: '노선이 없으면 0개로 세기', kind: 'LEFT OUTER JOIN + COUNT',
+  ask: '통화가 <code>pa_cur</code> 인 항공사마다 <b>노선 수</b>를 구한다. 노선이 없는 항공사는 <b>0</b> 으로 나와야 한다. 결과는 <code>gt_scarr</code> 에 담는다.',
   rules: ['SCARR 와 SPFLI 를 쓴다', 'SELECT 문 안에서 집계와 정렬까지 끝낸다'],
   labels: { pa_cur: '통화' },
-  starter: HEAD(7) + `
-TYPES: BEGIN OF ty_data,
-         carrid     TYPE scarr-carrid,
-         carrname   TYPE scarr-carrname,
-         num_connid TYPE i,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data.
-
-PARAMETERS pa_cur TYPE scarr-currcode DEFAULT 'EUR'.
-
-START-OF-SELECTION.
-  PERFORM get_data.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-carrid, gs_data-carrname, gs_data-num_connid.
-  ENDLOOP.
-
-FORM get_data.
-
-
-
-ENDFORM.
+  use: { scarr: 0 }, cols: 'carrid carrname num_connid'.split(' '),
+  cond: `PARAMETERS pa_cur TYPE scarr-currcode DEFAULT 'EUR'.
 `,
   select: `  SELECT a~carrid a~carrname
          COUNT( DISTINCT b~connid ) AS num_connid
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM scarr AS a LEFT OUTER JOIN spfli AS b
       ON a~carrid = b~carrid
     WHERE a~currcode = pa_cur
@@ -2758,43 +2771,28 @@ ENDFORM.
     ORDER BY num_connid DESCENDING a~carrid ASCENDING.
 `,
   why: ['집계함수는 NULL 을 계산에 넣지 않는다. COUNT( * ) 만 줄 자체를 세기 때문에 예외다.', '단계 보기의 FROM · JOIN 에서 AF 줄의 b~connid 가 NULL 인 것을 확인해 보자.'],
-  checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/GROUP\s+BY/, 'GROUP BY 로 묶는다.')],
+  checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/GROUP\s+BY/, 'GROUP BY 로 묶는다.'), has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{ pa_cur: 'EUR' }, { pa_cur: 'USD' }, { pa_cur: 'GBP' }],
 });
 
 PROBLEMS.push({
   id: 8, part: '절 순서 지키기', title: '뒤섞인 SELECT 바로잡기', kind: '쓰는 순서',
-  ask: '<code>pa_date</code> 이후 운항편을 항공사별로 묶어, <b>2편 이상</b>인 항공사만 편수와 함께 출력하는 코드다. 내용은 모두 맞지만 <b>절의 순서</b>가 뒤섞여 실행되지 않는다. 순서만 바꿔서 고친다.',
+  ask: '<code>pa_date</code> 이후 운항편을 항공사별로 묶어, <b>2편 이상</b>인 항공사와 편수를 읽는 코드다. 내용은 모두 맞지만 <b>절의 순서</b>가 뒤섞여 실행되지 않는다. 순서만 바꿔서 고친다.',
   rules: ['절을 지우거나 새로 만들지 않는다', '결과는 편수가 많은 순, 같으면 항공사 코드 순이다'],
   labels: { pa_date: '운항일(부터)' },
-  starter: HEAD(8) + `
-TYPES: BEGIN OF ty_data,
-         carrid      TYPE sflight-carrid,
-         num_flights TYPE i,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data.
-
-PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'.
-
-START-OF-SELECTION.
-
-  SELECT carrid COUNT( * ) AS num_flights
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+  use: { scarr: 0 }, cols: 'carrid num_flights'.split(' '),
+  cond: `PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'.
+`,
+  broken: `  SELECT carrid COUNT( * ) AS num_flights
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
     ORDER BY num_flights DESCENDING carrid ASCENDING
     HAVING COUNT( * ) >= 2
     GROUP BY carrid
     WHERE fldate >= pa_date.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-carrid, gs_data-num_flights.
-  ENDLOOP.
 `,
-  full: true,
   select: `  SELECT carrid COUNT( * ) AS num_flights
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
     WHERE fldate >= pa_date
     GROUP BY carrid
@@ -2808,46 +2806,17 @@ START-OF-SELECTION.
 
 PROBLEMS.push({
   id: 9, part: '절 순서 지키기', title: 'WHERE 에 쓸까 HAVING 에 쓸까', kind: 'WHERE 와 HAVING',
-  ask: '좌석이 <code>pa_max</code> 석 이상인 <b>운항편만</b> 골라 항공사별로 묶고, 예약 좌석 합계가 <code>pa_sum</code> 석 이상인 <b>항공사만</b> 출력한다.',
-  rules: ['두 조건을 WHERE 와 HAVING 중 맞는 절에 쓴다', '맞는 항공사가 없으면 <code>조건에 맞는 항공사 없음</code> 을 출력한다'],
+  ask: '좌석이 <code>pa_max</code> 석 이상인 <b>운항편만</b> 골라 항공사별로 묶고, 예약 좌석 합계가 <code>pa_sum</code> 석 이상인 <b>항공사만</b> 남긴다. 결과는 <code>gt_scarr</code> 에 담는다.',
+  rules: ['두 조건을 WHERE 와 HAVING 중 맞는 절에 쓴다'],
   labels: { pa_max: '운항편의 좌석 수(이상)', pa_sum: '예약 합계(이상)' },
-  starter: HEAD(9) + `
-TYPES: BEGIN OF ty_data,
-         carrid      TYPE sflight-carrid,
-         num_flights TYPE i,
-         sum_occ     TYPE sflight-seatsocc,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data.
-
-PARAMETERS: pa_max TYPE i DEFAULT 300,
+  use: { scarr: 0 }, cols: 'carrid num_flights sum_occ'.split(' '),
+  cond: `PARAMETERS: pa_max TYPE i DEFAULT 300,
             pa_sum TYPE i DEFAULT 1000.
-
-START-OF-SELECTION.
-  PERFORM get_data.
-  PERFORM write_data.
-
-FORM get_data.
-
-
-
-ENDFORM.
-
-FORM write_data.
-  IF gt_data IS INITIAL.
-    WRITE / '조건에 맞는 항공사 없음'.
-  ENDIF.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-carrid, gs_data-num_flights, gs_data-sum_occ.
-  ENDLOOP.
-ENDFORM.
 `,
   select: `  SELECT carrid
          COUNT( * ) AS num_flights
          SUM( seatsocc ) AS sum_occ
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
     WHERE seatsmax >= pa_max
     GROUP BY carrid
@@ -2855,107 +2824,56 @@ ENDFORM.
     ORDER BY sum_occ DESCENDING.
 `,
   why: ['LH 는 작은 비행기(140석) 두 편이 WHERE 에서 빠진 뒤 더해져 1,404 가 아니라 1,186 이 된다. WHERE 는 합계 값 자체를 바꾸고, HAVING 은 이미 나온 합계로 묶음만 골라낸다.', '판단 기준은 하나다. <b>테이블 한 줄만 보고 알 수 있으면 WHERE, 묶어야 알 수 있으면 HAVING.</b>'],
-  checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/\bWHERE\b/, '좌석 수 조건은 WHERE 에 쓴다.'), has(/\bHAVING\b/, '합계 조건은 HAVING 에 쓴다.')],
-  tests: [{ pa_max: '300', pa_sum: '1000' }, { pa_max: '100', pa_sum: '300' }, { pa_max: '300', pa_sum: '5000' }],
+  checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/\bWHERE\b/, '좌석 수 조건은 WHERE 에 쓴다.'), has(/\bHAVING\b/, '합계 조건은 HAVING 에 쓴다.'), has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
+  tests: [{ pa_max: '300', pa_sum: '1000' }, { pa_max: '330', pa_sum: '288' }, { pa_max: '100', pa_sum: '300' }, { pa_max: '300', pa_sum: '5000' }],
 });
 
 PROBLEMS.push({
   id: 10, part: 'SELECT-OPTIONS 를 HAVING 으로', title: '입력한 범위로 묶음 거르기', kind: 'HAVING ... IN so_',
-  ask: '조회 화면에 조건이 세 개 있다. 항공사 <code>so_car</code>, 운항 편수 <code>so_cnt</code>, 평균 예약 좌석 <code>so_avg</code>. 항공사별로 묶어 조건에 맞는 항공사의 편수와 평균을 출력한다.',
+  ask: '조회 화면에 조건이 세 개 있다. 항공사 <code>so_car</code>, 운항 편수 <code>so_cnt</code>, 평균 예약 좌석 <code>so_avg</code>. 항공사별로 묶어 조건에 맞는 항공사의 편수와 평균을 <code>gt_scarr</code> 에 담는다.',
   rules: ['세 조건을 WHERE 와 HAVING 중 맞는 절에 쓴다', '읽은 뒤에 LOOP 나 DELETE 로 거르지 않는다'],
   labels: { so_car: '항공사', so_cnt: '운항 편수', so_avg: '평균 예약 좌석' },
   init: { 'so_cnt.low': '2', 'so_cnt.opt': 'GE' },
-  starter: HEAD(10) + `
-TYPES: BEGIN OF ty_data,
-         carrid       TYPE sflight-carrid,
-         num_flights  TYPE i,
-         seatsocc_avg TYPE p LENGTH 8 DECIMALS 2,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data.
-
-SELECTION-SCREEN BEGIN OF BLOCK b01 WITH FRAME TITLE TEXT-b01.
-SELECT-OPTIONS: so_car FOR gs_data-carrid,
-                so_cnt FOR gs_data-num_flights,
-                so_avg FOR gs_data-seatsocc_avg.
+  use: { scarr: 0 }, cols: 'carrid num_flights occ_avg'.split(' '),
+  cond: `SELECTION-SCREEN BEGIN OF BLOCK b01 WITH FRAME TITLE TEXT-b01.
+SELECT-OPTIONS: so_car FOR gs_scarr-carrid,
+                so_cnt FOR gs_scarr-num_flights,
+                so_avg FOR gs_scarr-occ_avg.
 SELECTION-SCREEN END OF BLOCK b01.
-
-START-OF-SELECTION.
-  PERFORM get_data.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-carrid, gs_data-num_flights, gs_data-seatsocc_avg.
-  ENDLOOP.
-
-FORM get_data.
-
-
-
-ENDFORM.
 `,
   select: `  SELECT carrid
          COUNT( * ) AS num_flights
-         AVG( seatsocc ) AS seatsocc_avg
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+         AVG( seatsocc ) AS occ_avg
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
     WHERE carrid IN so_car
     GROUP BY carrid
     HAVING COUNT( * ) IN so_cnt
        AND AVG( seatsocc ) IN so_avg
-    ORDER BY seatsocc_avg DESCENDING.
+    ORDER BY occ_avg DESCENDING.
 `,
   why: ['아무것도 입력하지 않은 SELECT-OPTIONS 는 비어 있어서 <code>IN</code> 이 항상 참이다. 그래서 입력 여부를 IF 로 나누지 않아도 된다.', '낮은 값만 넣으면 “같다(=)” 조건이다. “2편 이상” 은 옵션을 ≥ 로 바꾼다. 실제 SAP 화면에서는 입력칸을 더블클릭해 고른다.'],
   checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/\bHAVING\b/, '집계 조건은 HAVING 에 쓴다.'), has(/\bWHERE\b/, '항공사 조건은 WHERE 에 쓴다.'),
-    { ok: c => { const h = c.split(/\bHAVING\b/)[1] || ''; return /\bIN\s+@?SO_CNT\b/.test(h) && /\bIN\s+@?SO_AVG\b/.test(h); }, msg: 'so_cnt 와 so_avg 를 HAVING 에서 IN 으로 쓴다.' }],
+    { ok: c => { const h = c.split(/\bHAVING\b/)[1] || ''; return /\bIN\s+@?SO_CNT\b/.test(h) && /\bIN\s+@?SO_AVG\b/.test(h); }, msg: 'so_cnt 와 so_avg 를 HAVING 에서 IN 으로 쓴다.' }, has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{}, { 'so_cnt.low': '2', 'so_cnt.opt': 'GE' }, { 'so_avg.low': '200', 'so_avg.high': '300' }, { 'so_car.low': 'AA', 'so_car.high': 'LH', 'so_cnt.low': '1', 'so_cnt.opt': 'GT', 'so_avg.low': '150', 'so_avg.opt': 'GE' }],
 });
 
 PROBLEMS.push({
   id: 11, part: 'SELECT-OPTIONS 를 HAVING 으로', title: '종합: 노선별 예약 현황', kind: '세 테이블 JOIN + 모든 절',
-  ask: '노선별 예약 현황 리포트를 처음부터 완성한다. 항공사 이름(SCARR), 출발·도착 도시(SPFLI), 운항편(SFLIGHT)을 합쳐 노선마다 <b>운항 편수</b>와 <b>예약 합계</b>를 구한다.',
-  rules: ['네 조건을 WHERE 와 HAVING 중 맞는 절에 쓴다', '맞는 노선이 없으면 <code>조건에 맞는 노선 없음</code> 을 출력한다'],
+  ask: '노선별 예약 현황을 조회하는 SELECT 를 처음부터 완성한다. 항공사 이름(SCARR), 출발·도착 도시(SPFLI), 운항편(SFLIGHT)을 합쳐 노선마다 <b>운항 편수</b>와 <b>예약 합계</b>를 구해 <code>gt_spfli</code> 에 담는다.',
+  rules: ['네 조건을 WHERE 와 HAVING 중 맞는 절에 쓴다'],
   labels: { so_city: '출발 도시', so_date: '운항일', so_cnt: '운항 편수', so_occ: '예약 합계' },
   init: { 'so_occ.low': '300', 'so_occ.opt': 'GE' },
-  starter: HEAD(11) + `
-TYPES: BEGIN OF ty_data,
-         carrname    TYPE scarr-carrname,
-         connid      TYPE spfli-connid,
-         cityfrom    TYPE spfli-cityfrom,
-         cityto      TYPE spfli-cityto,
-         num_flights TYPE i,
-         sum_occ     TYPE sflight-seatsocc,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data,
-      gv_date TYPE sflight-fldate.
-
-SELECT-OPTIONS: so_city FOR gs_data-cityfrom,
-                so_date FOR gv_date,
-                so_cnt  FOR gs_data-num_flights,
-                so_occ  FOR gs_data-sum_occ.
-
-START-OF-SELECTION.
-  PERFORM get_data.
-  PERFORM write_data.
-
-FORM get_data.
-
-
-
-ENDFORM.
-
-FORM write_data.
-
-
-
-ENDFORM.
+  use: { spfli: 0, sflight: ['fldate'] }, cols: 'carrname connid cityfrom cityto num_flights sum_occ'.split(' '),
+  cond: `SELECT-OPTIONS: so_city FOR gs_spfli-cityfrom,
+                so_date FOR gs_sflight-fldate,
+                so_cnt  FOR gs_spfli-num_flights,
+                so_occ  FOR gs_spfli-sum_occ.
 `,
   select: `  SELECT c~carrname p~connid p~cityfrom p~cityto
          COUNT( * ) AS num_flights
          SUM( f~seatsocc ) AS sum_occ
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+    INTO CORRESPONDING FIELDS OF TABLE gt_spfli
     FROM scarr AS c
     INNER JOIN spfli AS p
       ON c~carrid = p~carrid
@@ -2969,19 +2887,10 @@ ENDFORM.
        AND SUM( f~seatsocc ) IN so_occ
     ORDER BY sum_occ DESCENDING c~carrname ASCENDING.
 `,
-  second: `  IF gt_data IS INITIAL.
-    WRITE / '조건에 맞는 노선 없음'.
-  ENDIF.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-carrname, gs_data-connid, gs_data-cityfrom,
-             gs_data-cityto, gs_data-num_flights, gs_data-sum_occ.
-  ENDLOOP.
-`,
   why: ['별칭을 a, b, c 대신 테이블 첫 글자(c, p, f)로 정하면 어느 테이블인지 바로 보인다.', '절마다 하는 일이 하나씩이다. JOIN 은 붙이기, WHERE 는 행 고르기, GROUP BY 는 묶기, HAVING 은 묶음 고르기, ORDER BY 는 줄 세우기.'],
   checks: [ONE_SELECT, INTO_TABLE, NO_FIX, has(/\bHAVING\b/, '집계 조건은 HAVING 에 쓴다.'), has(/GROUP\s+BY/, 'GROUP BY 로 묶는다.'),
-    { ok: c => { const h = c.split(/\bHAVING\b/)[1] || ''; return /\bIN\s+@?SO_CNT\b/.test(h) && /\bIN\s+@?SO_OCC\b/.test(h); }, msg: 'so_cnt 와 so_occ 를 HAVING 에서 IN 으로 쓴다.' }],
-  tests: [{}, { 'so_occ.low': '300', 'so_occ.opt': 'GE' }, { 'so_city.low': 'FRANKFURT', 'so_date.low': '20261210', 'so_date.high': '20261217' }, { 'so_cnt.low': '5' }],
+    { ok: c => { const h = c.split(/\bHAVING\b/)[1] || ''; return /\bIN\s+@?SO_CNT\b/.test(h) && /\bIN\s+@?SO_OCC\b/.test(h); }, msg: 'so_cnt 와 so_occ 를 HAVING 에서 IN 으로 쓴다.' }, has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
+  tests: [{}, { 'so_occ.low': '300', 'so_occ.opt': 'GE' }, { 'so_city.low': 'FRANKFURT', 'so_date.low': '20261210', 'so_date.high': '20261217' }, { 'so_cnt.low': '5' }, { 'so_date.low': '20261210' }],
 });
 
 PROBLEMS.push({
@@ -2989,7 +2898,10 @@ PROBLEMS.push({
   ask: 'SCARR, SPFLI, SFLIGHT, SAPLANE 네 테이블로 마음대로 써 본다. 채점은 없다. 시작 코드의 별칭, JOIN 종류, 조건을 바꿔 실행하면서 아래 단계 보기로 행이 어떻게 줄어드는지 확인한다.',
   rules: [], labels: { so_max: '총 좌석 합계', so_car: '항공사' },
   init: { 'so_max.low': '500', 'so_max.opt': 'GE' },
-  starter: HEAD(12) + `
+  starter: `REPORT zsql_free.
+
+INCLUDE zsql_top.
+
 TYPES: BEGIN OF ty_data,
          planetype   TYPE sflight-planetype,
          op_speed    TYPE saplane-op_speed,
@@ -3018,44 +2930,19 @@ START-OF-SELECTION.
     GROUP BY sflight~planetype saplane~op_speed
     HAVING SUM( sflight~seatsmax ) IN so_max
     ORDER BY sum_max DESCENDING.
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-planetype, gs_data-op_speed, gs_data-sum_max,
-             gs_data-num_connid, gs_data-num_flights.
-  ENDLOOP.
 `,
   why: [], checks: [], tests: [],
 });
 PROBLEMS.push({
   id: 13, part: 'INNER JOIN 연습', title: '운항편에 도시 이름 붙이기', kind: '필드 두 개로 잇기',
-  ask: '항공사 <code>pa_car</code> 의 운항편마다 <b>출발 도시와 도착 도시</b>를 함께 출력한다. 운항일과 예약 좌석은 SFLIGHT, 도시는 SPFLI 에 있다.',
+  ask: '항공사 <code>pa_car</code> 의 운항편마다 <b>출발 도시와 도착 도시</b>를 붙여 <code>gt_sflight</code> 에 담는다. 운항일과 예약 좌석은 SFLIGHT, 도시는 SPFLI 에 있다.',
   rules: ['SELECT 는 한 번만 쓴다', '테이블에 별칭을 붙여 쓴다'],
   labels: { pa_car: '항공사' },
-  starter: HEAD(13) + `
-TYPES: BEGIN OF ty_list,
-         connid   TYPE spfli-connid,
-         cityfrom TYPE spfli-cityfrom,
-         cityto   TYPE spfli-cityto,
-         fldate   TYPE sflight-fldate,
-         seatsocc TYPE sflight-seatsocc,
-       END OF ty_list.
-
-DATA: gt_list TYPE TABLE OF ty_list,
-      gs_list TYPE ty_list.
-
-PARAMETERS pa_car TYPE spfli-carrid DEFAULT 'LH'.
-
-START-OF-SELECTION.
-
-
-
-  LOOP AT gt_list INTO gs_list.
-    WRITE: / gs_list-connid, gs_list-cityfrom, gs_list-cityto,
-             gs_list-fldate, gs_list-seatsocc.
-  ENDLOOP.
+  use: { sflight: 0 }, cols: 'connid cityfrom cityto fldate seatsocc'.split(' '),
+  cond: `PARAMETERS pa_car TYPE spfli-carrid DEFAULT 'LH'.
 `,
   select: `  SELECT a~connid a~cityfrom a~cityto b~fldate b~seatsocc
-    INTO TABLE gt_list
+    INTO CORRESPONDING FIELDS OF TABLE gt_sflight
     FROM spfli AS a INNER JOIN sflight AS b
       ON a~carrid = b~carrid
      AND a~connid = b~connid
@@ -3064,42 +2951,21 @@ START-OF-SELECTION.
 `,
   why: ['노선 하나를 정확히 가리키려면 항공사 코드와 편명이 모두 필요하다. SPFLI 의 키 필드가 CARRID, CONNID 두 개이기 때문이다.',
     'ON 에 CARRID 만 쓰면 LH 0400 노선에 LH 2402 의 운항편까지 붙는다. 오류 없이 행만 늘어나므로 <b>행 수를 꼭 확인</b>한다.'],
-  checks: [ONE_SELECT, INTO_TABLE, has(/\bJOIN\b/, 'JOIN 을 써서 푼다.'), has(/\b(SPFLI|SFLIGHT)\s+AS\s+\w+/, '테이블에 AS 로 별칭을 붙인다.')],
+  checks: [ONE_SELECT, INTO_TABLE, has(/\bJOIN\b/, 'JOIN 을 써서 푼다.'), has(/\b(SPFLI|SFLIGHT)\s+AS\s+\w+/, '테이블에 AS 로 별칭을 붙인다.'), has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{ pa_car: 'LH' }, { pa_car: 'AA' }, { pa_car: 'AZ' }],
 });
 
 PROBLEMS.push({
   id: 14, part: 'INNER JOIN 연습', title: '운항편에 항공사와 기종 정보 붙이기', kind: '세 테이블 잇기',
-  ask: '운항편마다 <b>항공사 이름</b>(SCARR)과 <b>기종의 속도</b>(SAPLANE)를 붙여 출력한다. 운항일은 <code>so_date</code> 로 고른다.',
+  ask: '운항편마다 <b>항공사 이름</b>(SCARR)과 <b>기종의 속도</b>(SAPLANE)를 붙여 <code>gt_sflight</code> 에 담는다. 운항일은 <code>so_date</code> 로 고른다.',
   rules: ['SELECT 는 한 번만 쓴다', '테이블에 별칭을 붙여 쓴다'],
   labels: { so_date: '운항일' },
-  starter: HEAD(14) + `
-TYPES: BEGIN OF ty_list,
-         carrname   TYPE scarr-carrname,
-         connid     TYPE sflight-connid,
-         fldate     TYPE sflight-fldate,
-         planetype  TYPE sflight-planetype,
-         op_speed   TYPE saplane-op_speed,
-         speed_unit TYPE saplane-speed_unit,
-       END OF ty_list.
-
-DATA: gt_list TYPE TABLE OF ty_list,
-      gs_list TYPE ty_list.
-
-SELECT-OPTIONS so_date FOR gs_list-fldate.
-
-START-OF-SELECTION.
-
-
-
-  LOOP AT gt_list INTO gs_list.
-    WRITE: / gs_list-carrname, gs_list-connid, gs_list-fldate,
-             gs_list-planetype, gs_list-op_speed, gs_list-speed_unit.
-  ENDLOOP.
+  use: { sflight: 0 }, cols: 'carrname connid fldate planetype op_speed speed_unit'.split(' '),
+  cond: `SELECT-OPTIONS so_date FOR gs_sflight-fldate.
 `,
   init: { 'so_date.low': '20261210', 'so_date.high': '20261217' },
   select: `  SELECT c~carrname f~connid f~fldate f~planetype s~op_speed s~speed_unit
-    INTO TABLE gt_list
+    INTO CORRESPONDING FIELDS OF TABLE gt_sflight
     FROM sflight AS f
     INNER JOIN scarr AS c
       ON f~carrid = c~carrid
@@ -3111,38 +2977,21 @@ START-OF-SELECTION.
   why: ['ON 은 JOIN 마다 하나씩 쓴다. 붙이는 테이블이 바뀌면 잇는 필드도 바뀐다. SCARR 는 CARRID, SAPLANE 은 PLANETYPE 이다.',
     'SCARR 와 SAPLANE 은 운항편 한 줄에 한 줄씩만 붙는다. 그래서 테이블을 더 붙여도 행 수가 늘지 않는다.',
     'ORDER BY 의 <code>f~carrid</code> 처럼, SELECT 에 쓰지 않은 필드로도 정렬할 수 있다.'],
-  checks: [ONE_SELECT, INTO_TABLE, { ok: c => (c.match(/\bJOIN\b/g) || []).length >= 2, msg: 'JOIN 을 두 번 써서 세 테이블을 잇는다.' }, has(/\b(SCARR|SFLIGHT|SAPLANE)\s+AS\s+\w+/, '테이블에 AS 로 별칭을 붙인다.')],
+  checks: [ONE_SELECT, INTO_TABLE, { ok: c => (c.match(/\bJOIN\b/g) || []).length >= 2, msg: 'JOIN 을 두 번 써서 세 테이블을 잇는다.' }, has(/\b(SCARR|SFLIGHT|SAPLANE)\s+AS\s+\w+/, '테이블에 AS 로 별칭을 붙인다.'), has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{}, { 'so_date.low': '20261210', 'so_date.high': '20261217' }, { 'so_date.low': '20261220', 'so_date.opt': 'GE' }],
 });
 PROBLEMS.push({
-  id: 15, part: '집계해서 출력하기', title: '한 테이블에서 편수와 합계 구하기', kind: 'COUNT, SUM, GROUP BY',
-  ask: 'SFLIGHT 한 테이블만 읽어, <code>pa_date</code> 이후 운항편의 <b>편수</b>와 <b>예약 좌석 합계</b>를 항공사마다 구한다. SFLIGHT 한 줄이 운항편 하나다.',
+  id: 15, part: '집계함수와 GROUP BY', title: '한 테이블에서 편수와 합계 구하기', kind: 'COUNT, SUM, GROUP BY',
+  ask: 'SFLIGHT 한 테이블만 읽어, <code>pa_date</code> 이후 운항편의 <b>편수</b>와 <b>예약 좌석 합계</b>를 항공사마다 구해 <code>gt_scarr</code> 에 담는다. SFLIGHT 한 줄이 운항편 하나다.',
   rules: ['SELECT 문 안에서 집계까지 끝낸다'],
   labels: { pa_date: '운항일' },
-  starter: HEAD(15) + `
-TYPES: BEGIN OF ty_data,
-         carrid      TYPE sflight-carrid,
-         num_flights TYPE i,
-         sum_occ     TYPE sflight-seatsocc,
-       END OF ty_data.
-
-DATA: gt_data TYPE TABLE OF ty_data,
-      gs_data TYPE ty_data.
-
-PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'.
-
-START-OF-SELECTION.
-
-
-
-  LOOP AT gt_data INTO gs_data.
-    WRITE: / gs_data-carrid, gs_data-num_flights, gs_data-sum_occ.
-  ENDLOOP.
+  use: { scarr: 0 }, cols: 'carrid num_flights sum_occ'.split(' '),
+  cond: `PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'.
 `,
   select: `  SELECT carrid
          COUNT( * ) AS num_flights
          SUM( seatsocc ) AS sum_occ
-    INTO CORRESPONDING FIELDS OF TABLE gt_data
+    INTO CORRESPONDING FIELDS OF TABLE gt_scarr
     FROM sflight
     WHERE fldate >= pa_date
     GROUP BY carrid
@@ -3150,7 +2999,7 @@ START-OF-SELECTION.
 `,
   why: ['GROUP BY 가 없으면 남은 행 전체를 한 묶음으로 계산해 한 줄만 나온다. <code>GROUP BY carrid</code> 를 쓰면 CARRID 값이 같은 행끼리 묶여 항공사마다 한 줄이 된다.',
     '테이블이 하나라서 별칭 <code>a~</code> 없이 필드 이름만 써도 된다.'],
-  checks: [ONE_SELECT, INTO_TABLE, has(/GROUP\s+BY/, 'GROUP BY 로 묶는다.'), has(/COUNT\(/, 'COUNT 로 편수를 센다.'), has(/SUM\(/, 'SUM 으로 합계를 구한다.'), NO_FIX],
+  checks: [ONE_SELECT, INTO_TABLE, has(/GROUP\s+BY/, 'GROUP BY 로 묶는다.'), has(/COUNT\(/, 'COUNT 로 편수를 센다.'), has(/SUM\(/, 'SUM 으로 합계를 구한다.'), NO_FIX, has(/ORDER\s+BY/, 'ORDER BY 로 정렬한다.')],
   tests: [{ pa_date: '20261210' }, { pa_date: '20261201' }, { pa_date: '20261220' }],
 });
 const ORDER = [1, 13, 14, 15, 5, 6, 8, 9, 10, 11, 2, 3, 7, 12];
@@ -3159,157 +3008,133 @@ PROBLEMS.splice(0, PROBLEMS.length, ...ORDER.map((id, i) => {
   const p = PROBLEMS.find(x => x.id === id);
   p.no = i + 1;
   if (PART[id]) p.part = PART[id];
-  p.starter = p.starter.replace(/^REPORT \w+/, 'REPORT zsql_' + (p.free ? 'free' : String(p.no).padStart(2, '0')));
+  if (p.free) return p;
+  const head = 'REPORT zsql_' + String(p.no).padStart(2, '0') + '.\n\nINCLUDE zsql_top.\n\n', full = c => head + p.cond + '\nSTART-OF-SELECTION.\n\n' + c;
+  p.starter = p.broken ? full(p.broken) : head + '\n\n';
+  p.solution = full(p.select);
+  p.top = topText((b, f) => f[2] <= p.no);
   return p;
 }));
-for (const p of PROBLEMS) {
-  if (p.free) continue;
-  if (p.full) {
-    const a = p.starter.indexOf('  SELECT ');
-    const e = p.starter.indexOf('.\n', a);
-    p.solution = p.starter.slice(0, a) + p.select + p.starter.slice(e + 2);
-  } else {
-    p.solution = p.starter.replace('FORM get_data.\n\n\n\n', 'FORM get_data.\n' + p.select).replace('START-OF-SELECTION.\n\n\n\n', 'START-OF-SELECTION.\n\n' + p.select + '\n').replace('FORM write_data.\n\n\n\n', 'FORM write_data.\n' + (p.second || ''));
-  }
-}
 
 const STEPS = {};
-const DECL = (name, fields) => 'TYPES: BEGIN OF ' + name + ',\n' + fields + '\n         ...\n       END OF ' + name + '.';
+const DECL = (b, fields) => 'TYPES: BEGIN OF ty_' + b + ',\n' + fields + '\n         ...\n       END OF ty_' + b + '.\n\nDATA: gs_' + b + ' TYPE ty_' + b + ',\n      gt_' + b + ' TYPE TABLE OF ty_' + b + '.';
 STEPS[1] = [
-  { t: '타입과 변수 선언하기', d: ['<code>TYPES</code> 로 출력할 한 줄의 모양 <code>ty_list</code> 를 만든다. 필드는 순서대로 <code>carrid</code>, <code>connid</code>, <code>carrname</code>, <code>cityfrom</code>, <code>cityto</code>', '그 모양으로 여러 줄을 담을 인터널 테이블 <code>gt_list</code> 와, 한 줄을 담을 구조체 <code>gs_list</code> 를 선언한다'],
-    h: ['필드 타입은 그 필드가 있는 테이블에서 가져온다. CARRNAME 만 SCARR 에 있고 나머지는 SPFLI 에 있다.'], c: DECL('ty_list', '         carrid TYPE spfli-carrid,') + '\n\nDATA: gt_list TYPE TABLE OF ty_list,\n      gs_list TYPE ty_list.' },
-  { t: '조회 조건 만들기', d: ['<code>PARAMETERS</code> 로 출발 국가 <code>pa_ctry</code> 를 만든다. 타입은 <code>spfli-countryfr</code>, 기본값은 <code>US</code>'], k: '코드 위 조회 조건에 입력칸이 생긴다.',
+  { t: '선언부 만들기', d: ['편집기 위의 <b>ZSQL_TOP</b> 탭을 연다. 여기에 쓴 선언은 모든 문제가 같이 쓴다', '<code>TYPES</code> 로 노선 한 줄의 모양 <code>ty_spfli</code> 를 만든다. 필드는 <code>carrid</code>, <code>connid</code>, <code>carrname</code>, <code>cityfrom</code>, <code>cityto</code>', '그 타입으로 구조체 <code>gs_spfli</code> 와 인터널 테이블 <code>gt_spfli</code> 를 선언한다'], k: '편집기 위의 “필요한 선언” 이 모두 ✓ 로 바뀐다.',
+    h: ['CARRNAME 은 SPFLI 에 없고 SCARR 에 있다. 그래서 <code>TYPE TABLE OF spfli</code> 로 선언하면 항공사 이름을 담을 칸이 없다. 필요한 필드를 모아 타입을 직접 만든다.', '필드 타입은 <code>테이블-필드</code> 로 그 필드가 있는 테이블에서 가져온다.'], c: DECL('spfli', '         carrid   TYPE spfli-carrid,\n         carrname TYPE scarr-carrname,') },
+  { t: '조회 조건 만들기', d: ['<b>ZSQL_01</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 출발 국가 <code>pa_ctry</code> 를 만든다. 타입은 <code>spfli-countryfr</code>, 기본값은 <code>US</code>'], k: '코드 위 조회 조건에 입력칸이 생긴다.',
     h: ['기본값은 문장 끝에 DEFAULT 로 붙인다.'], c: 'PARAMETERS 이름 TYPE 타입 DEFAULT \'값\'.' },
-  { t: 'INNER JOIN 으로 두 테이블 읽기', d: ['<code>START-OF-SELECTION.</code> 아래에 SELECT 문을 쓴다', 'SPFLI 에 별칭 <code>a</code>, SCARR 에 별칭 <code>b</code> 를 붙이고 항공사 코드로 잇는다', '다섯 필드를 <code>INTO TABLE gt_list</code> 로 담는다'], k: '실행하면 단계 보기의 FROM · JOIN 이 {ALL}행이다.',
-    h: ['INNER JOIN 은 ON 조건이 맞는 행끼리만 옆으로 붙인다. 두 테이블에 함께 있고 같은 것을 가리키는 필드가 CARRID 다.', 'CARRID 는 두 테이블에 모두 있어서 <code>a~carrid</code> 처럼 어느 쪽인지 적는다. SELECT 필드 순서는 ty_list 의 필드 순서와 맞춘다.'], c: 'SELECT a~carrid ... b~carrname ...\n  INTO TABLE gt_list\n  FROM spfli AS a INNER JOIN scarr AS b\n    ON a~carrid = b~carrid.' },
-  { t: '조건과 정렬 붙이기', d: ['출발 국가가 <code>pa_ctry</code> 인 노선만 남긴다', '항공사 코드, 편명 순으로 정렬한다'], k: '단계 보기의 INTO TABLE 이 {OUT}행이다.',
+  { t: 'INNER JOIN 으로 두 테이블 읽기', d: ['<code>START-OF-SELECTION.</code> 아래에 SELECT 문을 쓴다', 'SPFLI 에 별칭 <code>a</code>, SCARR 에 별칭 <code>b</code> 를 붙이고 항공사 코드로 잇는다', '다섯 필드를 <code>INTO CORRESPONDING FIELDS OF TABLE gt_spfli</code> 로 담는다'], k: '실행하면 단계 보기의 FROM · JOIN 이 {ALL}행이다.',
+    h: ['INNER JOIN 은 ON 조건이 맞는 행끼리만 옆으로 붙인다. 두 테이블에 함께 있고 같은 것을 가리키는 필드가 CARRID 다.', 'CARRID 는 두 테이블에 모두 있어서 <code>a~carrid</code> 처럼 어느 쪽인지 적는다. CORRESPONDING 은 이름이 같은 칸에 담으니 필드 순서는 달라도 된다.'], c: 'SELECT a~carrid ... b~carrname ...\n  INTO CORRESPONDING FIELDS OF TABLE gt_spfli\n  FROM spfli AS a INNER JOIN scarr AS b\n    ON a~carrid = b~carrid.' },
+  { t: '조건과 정렬 붙이기', d: ['출발 국가가 <code>pa_ctry</code> 인 노선만 남긴다', '항공사 코드, 편명 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.',
     h: ['ON 조건 다음에 WHERE, 그 다음에 ORDER BY 를 쓴다. 마침표는 맨 끝에 하나만 둔다.'], c: '  WHERE a~countryfr = pa_ctry\n  ORDER BY a~carrid a~connid.' },
-  { t: 'LOOP 로 출력하기', d: ['<code>gt_list</code> 를 한 줄씩 <code>gs_list</code> 로 꺼내 출력한다', '출력 순서: 항공사 코드, 편명, 항공사 이름, 출발 도시, 도착 도시'], k: '실행 결과가 {OUT}줄이면 채점한다.',
-    h: ['<code>/</code> 는 새 줄에서 시작하라는 뜻이다. 필드는 쉼표로 이어 쓴다.'], c: 'LOOP AT gt_list INTO gs_list.\n  WRITE: / gs_list-carrid, gs_list-connid, ...\nENDLOOP.' },
 ];
 STEPS[2] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_list</code> 의 필드는 순서대로 <code>carrid</code>, <code>carrname</code>, <code>connid</code>, <code>cityto</code>', '인터널 테이블 <code>gt_list</code> 와 구조체 <code>gs_list</code> 를 선언한다'],
-    h: ['앞의 두 필드는 SCARR, 뒤의 두 필드는 SPFLI 에서 타입을 가져온다.'], c: DECL('ty_list', '         carrid   TYPE scarr-carrid,') },
-  { t: '조회 조건 만들기', d: ['<code>SELECT-OPTIONS</code> 로 항공사 범위 <code>so_car</code> 를 만든다'], k: '코드 위에 낮은 값 ~ 높은 값 입력칸이 생긴다.',
-    h: ['FOR 뒤에는 이미 선언한 변수가 와야 한다. 그래서 1단계보다 아래에 쓴다.'], c: 'SELECT-OPTIONS so_car FOR gs_list-carrid.' },
-  { t: 'INNER JOIN 으로 먼저 읽어 보기', d: ['<code>START-OF-SELECTION.</code> 아래에서 SCARR(별칭 a)와 SPFLI(별칭 b)를 INNER JOIN 으로 잇고 <code>gt_list</code> 에 담는다'], k: '실행하면 {INNER}행이 나온다. 단계 보기에서 AF 와 BA 가 있는지 찾아본다.',
-    h: ['AF 와 BA 는 짝이 되는 노선이 없어서 사라진다. 다음 단계에서 고친다.'], c: 'SELECT a~carrid a~carrname b~connid b~cityto\n  INTO TABLE gt_list\n  FROM scarr AS a INNER JOIN spfli AS b\n    ON a~carrid = b~carrid.' },
-  { t: '노선 없는 항공사도 남기기', d: ['JOIN 종류를 바꿔 모든 항공사를 남긴다', '항공사 조건 <code>so_car</code> 를 WHERE 에 쓴다', '항공사 코드, 편명 순으로 정렬한다'], k: '{OUT}행이 되고, FROM · JOIN 에서 AF 와 BA 의 b~connid 가 NULL 이다.',
-    h: ['모두 남겨야 하는 테이블은 SCARR 다. FROM 바로 뒤, 왼쪽에 있으니 LEFT OUTER JOIN 이다.', 'SELECT-OPTIONS 는 = 이 아니라 IN 으로 비교한다.'], c: '  WHERE a~carrid IN so_car' },
-  { t: '짝이 없는 줄을 나눠 출력하기', d: ['편명이 비어 있으면: 항공사 코드, 항공사 이름, <code>노선 없음</code>', '편명이 있으면: 항공사 코드, 항공사 이름, 편명, 도착 도시'], k: '실행 결과가 {OUT}줄이면 채점한다.',
-    h: ['NULL 은 ABAP 변수에 담길 때 초기값이 된다. CONNID 의 초기값은 0000 이고, IS INITIAL 로 확인한다.'], c: 'IF gs_list-connid IS INITIAL.\n  ...\nELSE.\n  ...\nENDIF.' },
+  { t: '선언 확인하고 조회 조건 만들기', d: ['결과 한 줄이 노선 하나라서 <code>gt_spfli</code> 를 그대로 쓴다. 새로 더할 선언은 없다', '<code>SELECT-OPTIONS</code> 로 항공사 범위 <code>so_car</code> 를 만든다'], k: '코드 위에 낮은 값 ~ 높은 값 입력칸이 생긴다.',
+    h: ['SELECT-OPTIONS 의 FOR 뒤에는 이미 선언한 변수가 와야 한다. 선언부의 <code>gs_spfli</code> 에서 필드를 고른다.'], c: 'SELECT-OPTIONS so_car FOR gs_spfli-carrid.' },
+  { t: 'INNER JOIN 으로 먼저 읽어 보기', d: ['<code>START-OF-SELECTION.</code> 아래에서 SCARR(별칭 a)와 SPFLI(별칭 b)를 INNER JOIN 으로 잇고 <code>gt_spfli</code> 에 담는다'], k: '실행하면 {INNER}행이 나온다. 단계 보기에서 AF 와 BA 가 있는지 찾아본다.',
+    h: ['AF 와 BA 는 짝이 되는 노선이 없어서 사라진다. 다음 단계에서 고친다.'], c: 'SELECT a~carrid a~carrname b~connid b~cityto\n  INTO CORRESPONDING FIELDS OF TABLE gt_spfli\n  FROM scarr AS a INNER JOIN spfli AS b\n    ON a~carrid = b~carrid.' },
+  { t: '노선 없는 항공사도 남기기', d: ['JOIN 종류를 바꿔 모든 항공사를 남긴다', '항공사 조건 <code>so_car</code> 를 WHERE 에 쓴다', '항공사 코드, 편명 순으로 정렬한다'], k: '단계 보기에서 AF 와 BA 의 편명이 FROM · JOIN 에서는 NULL, INTO TABLE 에서는 0000 이다. 실행 결과가 {OUT}행이면 채점한다.',
+    h: ['모두 남겨야 하는 테이블은 SCARR 다. FROM 바로 뒤, 왼쪽에 있으니 LEFT OUTER JOIN 이다.', 'SELECT-OPTIONS 는 = 이 아니라 IN 으로 비교한다.', 'NULL 은 ABAP 변수에 담길 때 그 타입의 초기값이 된다. CONNID 의 초기값은 0000 이다.'], c: '  WHERE a~carrid IN so_car' },
 ];
 STEPS[3] = [
-  { t: '시작 코드를 실행해 오류 읽기', d: ['고치지 말고 그대로 실행한다', '오류가 난 줄의 필드가 어느 테이블의 것인지 확인한다'],
+  { t: '시작 코드를 실행해 오류 읽기', d: ['결과는 이미 선언한 <code>gt_spfli</code> 에 담는다. 새로 더할 선언은 없다', '고치지 말고 그대로 실행한다', '오류가 난 줄의 필드가 어느 테이블의 것인지 확인한다'],
     h: ['<code>b</code> 는 SPFLI 의 별칭이고, SPFLI 는 LEFT OUTER JOIN 의 오른쪽 테이블이다.'] },
   { t: '조건을 알맞은 자리로 옮기기', d: ['WHERE 에 있는 출발 국가 조건을 ON 뒤로 옮긴다', '비게 된 WHERE 는 지운다'], k: '단계 보기의 FROM · JOIN 이 {FROM}행이다.',
     h: ['ON 은 “어떤 행끼리 짝을 지을지”, WHERE 는 “합친 뒤 어떤 행을 남길지” 를 정한다.', 'ON 에 조건을 더할 때는 AND 로 잇는다.'], c: '    ON a~carrid = b~carrid\n   AND b~필드 = 변수' },
-  { t: '결과 확인하기', d: ['항공사 9개가 모두 한 번 이상 나오는지 본다', '조회 조건을 <code>JP</code> 로 바꿔 실행해 본다'], k: 'JP 로 실행하면 9줄 모두 해당 노선 없음 이다.',
+  { t: '결과 확인하기', d: ['항공사 9개가 모두 한 번 이상 나오는지 본다', '조회 조건을 <code>JP</code> 로 바꿔 실행해 본다'], k: 'JP 로 실행하면 9행 모두 편명이 0000 이다. 확인했으면 채점한다.',
     h: ['항공사가 빠졌다면 출발 국가 조건이 아직 WHERE 에 남아 있는지 본다.'] },
 ];
 STEPS[5] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_data</code> 의 필드: <code>carrid</code>, <code>carrname</code>, 예약 합계 <code>seatsocc</code>, 운항 편수 <code>num_flights</code>', '인터널 테이블 <code>gt_data</code> 와 구조체 <code>gs_data</code> 를 선언한다'],
-    h: ['편수는 테이블에 없는 값이라 <code>TYPE i</code>(정수)로 직접 정한다.'], c: '         seatsocc    TYPE sflight-seatsocc,\n         num_flights TYPE i,' },
-  { t: '조회 조건 만들기', d: ['<code>SELECT-OPTIONS</code> 로 항공사 <code>so_car</code> 를 만든다'], h: ['FOR 뒤에 1단계에서 만든 구조체의 필드를 쓴다.'], c: 'SELECT-OPTIONS so_car FOR gs_data-carrid.' },
-  { t: 'JOIN 으로 붙이고 조건 걸기', d: ['SCARR(별칭 a)와 SFLIGHT(별칭 b)를 항공사 코드로 INNER JOIN 한다', '우선 <code>a~carrid a~carrname</code> 만 읽어 <code>INTO CORRESPONDING FIELDS OF TABLE gt_data</code> 로 담는다', '<code>so_car</code> 조건을 WHERE 에 쓴다'], k: '실행하면 운항편 수만큼 {WHERE}행이 나온다. 같은 항공사가 여러 줄이다.',
-    h: ['FORM 으로 나누려면 <code>PERFORM get_data.</code> 로 부르고 <code>FORM get_data. ... ENDFORM.</code> 안에 SELECT 를 쓴다. 나누지 않아도 된다.'], c: 'SELECT a~carrid a~carrname\n  INTO CORRESPONDING FIELDS OF TABLE gt_data\n  FROM scarr AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  WHERE a~carrid IN so_car.' },
-  { t: '항공사별로 묶어 집계하기', d: ['SELECT 목록에 편수와 예약 합계를 더한다. 별칭은 <code>AS num_flights</code>, <code>AS seatsocc</code>', '항공사 코드와 이름으로 묶는다', '항공사 코드 순으로 정렬한다'], k: '단계 보기의 GROUP BY 가 {GROUP}묶음이다.',
-    h: ['편수는 줄 수라서 <code>COUNT( * )</code>, 좌석은 값을 더하니 <code>SUM( b~seatsocc )</code> 이다. 괄호 안쪽에 공백을 둔다.', 'SELECT 에 적은 필드 중 집계함수를 쓰지 않은 것은 모두 GROUP BY 에 있어야 한다.'], c: '  GROUP BY a~carrid a~carrname\n  ORDER BY a~carrid.' },
-  { t: 'LOOP 로 출력하기', d: ['출력 순서: 항공사 코드, 항공사 이름, 운항 편수, 예약 합계'], k: '실행 결과가 {OUT}줄이면 채점한다.',
-    h: ['숫자가 0 으로만 나오면 집계함수 뒤의 별칭과 ty_data 의 필드 이름이 같은지 본다.'], c: 'LOOP AT gt_data INTO gs_data.\n  WRITE: / gs_data-carrid, ...\nENDLOOP.' },
+  { t: '선언부에 필드 더하기', d: ['ZSQL_TOP 탭의 <code>ty_scarr</code> 에 항공사 이름 <code>carrname</code> 을 더한다', '<code>carrid</code>, <code>num_flights</code>, <code>sum_occ</code> 는 4번에서 선언한 것을 그대로 쓴다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.',
+    h: ['항공사 이름은 SCARR 에 있다.'], c: '         carrname TYPE scarr-carrname,' },
+  { t: '조회 조건 만들기', d: ['<b>ZSQL_05</b> 탭의 INCLUDE 아래에 쓴다', '<code>SELECT-OPTIONS</code> 로 항공사 <code>so_car</code> 를 만든다'], h: ['FOR 뒤에 선언부의 구조체 필드를 쓴다.'], c: 'SELECT-OPTIONS so_car FOR gs_scarr-carrid.' },
+  { t: 'JOIN 으로 붙이고 조건 걸기', d: ['SCARR(별칭 a)와 SFLIGHT(별칭 b)를 항공사 코드로 INNER JOIN 한다', '우선 <code>a~carrid a~carrname</code> 만 읽어 <code>INTO CORRESPONDING FIELDS OF TABLE gt_scarr</code> 로 담는다', '<code>so_car</code> 조건을 WHERE 에 쓴다'], k: '실행하면 운항편 수만큼 {WHERE}행이 나온다. 같은 항공사가 여러 줄이다.',
+    h: ['두 테이블을 잇는 필드는 CARRID 하나다. SELECT-OPTIONS 는 IN 으로 비교한다.'], c: 'SELECT a~carrid a~carrname\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  FROM scarr AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  WHERE a~carrid IN so_car.' },
+  { t: '항공사별로 묶어 집계하기', d: ['SELECT 목록에 편수와 예약 합계를 더한다. 별칭은 <code>AS num_flights</code>, <code>AS seatsocc</code>', '항공사 코드와 이름으로 묶는다', '항공사 코드 순으로 정렬한다'], k: '단계 보기의 GROUP BY 가 {GROUP}묶음이다. 실행 결과도 {OUT}행이면 채점한다.',
+    h: ['편수는 줄 수라서 <code>COUNT( * )</code>, 좌석은 값을 더하니 <code>SUM( b~seatsocc )</code> 이다. 괄호 안쪽에 공백을 둔다.', 'SELECT 에 적은 필드 중 집계함수를 쓰지 않은 것은 모두 GROUP BY 에 있어야 한다.', '숫자가 0 으로만 나오면 집계함수 뒤의 별칭과 ty_scarr 의 필드 이름이 같은지 본다.'], c: '  GROUP BY a~carrid a~carrname\n  ORDER BY a~carrid.' },
 ];
 STEPS[6] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_data</code> 의 필드: <code>connid</code>, <code>cityfrom</code>, <code>cityto</code>, 최대 <code>occ_max</code>, 최소 <code>occ_min</code>, 평균 <code>occ_avg</code>', '인터널 테이블 <code>gt_data</code> 와 구조체 <code>gs_data</code> 를 선언한다'],
-    h: ['평균은 소수가 나온다. 정수로 받으면 반올림되니 소수 둘째 자리까지 담는 타입으로 만든다.'], c: '         occ_max TYPE sflight-seatsocc,\n         occ_avg TYPE p LENGTH 8 DECIMALS 2,' },
-  { t: '조회 조건 만들기', d: ['<code>PARAMETERS</code> 로 항공사 <code>pa_car</code> 를 만든다. 타입은 <code>spfli-carrid</code>, 기본값은 <code>LH</code>'], h: ['한 값만 받을 때는 PARAMETERS, 범위를 받을 때는 SELECT-OPTIONS 다.'], c: 'PARAMETERS pa_car TYPE spfli-carrid DEFAULT \'LH\'.' },
+  { t: '선언부에 필드 더하기', d: ['결과 한 줄이 노선 하나라서 1번에서 만든 <code>gt_spfli</code> 를 다시 쓴다', 'ZSQL_TOP 탭의 <code>ty_spfli</code> 에 최대 <code>occ_max</code>, 최소 <code>occ_min</code>, 평균 <code>occ_avg</code> 를 더한다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.',
+    h: ['최대와 최소는 <code>sflight-seatsocc</code> 와 같은 타입이다.', '평균은 소수가 나온다. 정수로 받으면 반올림되니 소수 둘째 자리까지 담는 타입으로 만든다.'], c: '         occ_max TYPE sflight-seatsocc,\n         occ_avg TYPE p LENGTH 8 DECIMALS 2,' },
+  { t: '조회 조건 만들기', d: ['<b>ZSQL_06</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 항공사 <code>pa_car</code> 를 만든다. 타입은 <code>spfli-carrid</code>, 기본값은 <code>LH</code>'], h: ['한 값만 받을 때는 PARAMETERS, 범위를 받을 때는 SELECT-OPTIONS 다.'], c: 'PARAMETERS pa_car TYPE spfli-carrid DEFAULT \'LH\'.' },
   { t: 'JOIN 으로 붙이고 조건 걸기', d: ['SPFLI(별칭 a)와 SFLIGHT(별칭 b)를 <b>항공사 코드와 편명</b>으로 INNER JOIN 한다', '우선 편명과 두 도시만 읽는다. 항공사가 <code>pa_car</code> 인 것만 남긴다'], k: '단계 보기의 WHERE 가 {WHERE}행이다.',
     h: ['잇는 조건이 두 개다. 하나만 쓰면 다른 노선의 운항편까지 붙어 행이 늘어난다.'], c: '    ON a~carrid = b~carrid\n   AND a~connid = b~connid' },
   { t: '노선별로 묶어 집계하기', d: ['예약 좌석의 최대, 최소, 평균을 구해 <code>occ_max</code>, <code>occ_min</code>, <code>occ_avg</code> 로 별칭을 붙인다', '편명과 두 도시로 묶는다'], k: 'GROUP BY 가 {GROUP}묶음이다.',
     h: ['같은 SEATSOCC 에 집계함수를 세 번 쓴다. 담을 칸이 다르니 별칭도 다르게 붙인다.'], c: '       MAX( b~seatsocc ) AS occ_max' },
-  { t: '평균이 높은 순으로 정렬하기', d: ['평균의 별칭으로 내림차순 정렬한다'], h: ['ORDER BY 에는 AVG( ) 를 바로 쓰지 않고 별칭을 쓴다.'], c: '  ORDER BY occ_avg DESCENDING.' },
-  { t: 'LOOP 로 출력하기', d: ['출력 순서: 편명, 출발 도시, 도착 도시, 최대, 최소, 평균'], k: '실행 결과가 {OUT}줄이면 채점한다.', h: ['LOOP AT 인터널테이블 INTO 구조체 로 한 줄씩 꺼내고 WRITE 로 출력한다.'] },
+  { t: '평균이 높은 순으로 정렬하기', d: ['평균의 별칭으로 내림차순 정렬한다'], k: '실행 결과가 {OUT}행이고 occ_avg 가 큰 순서면 채점한다.', h: ['ORDER BY 에는 AVG( ) 를 바로 쓰지 않고 별칭을 쓴다.'], c: '  ORDER BY occ_avg DESCENDING.' },
 ];
 STEPS[7] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_data</code> 의 필드: <code>carrid</code>, <code>carrname</code>, 노선 수 <code>num_connid</code>(정수)', '인터널 테이블 <code>gt_data</code> 와 구조체 <code>gs_data</code> 를 선언한다'], h: ['노선 수는 세어서 만드는 값이라 TYPE i 로 정한다.'], c: DECL('ty_data', '         carrid     TYPE scarr-carrid,') },
-  { t: '조회 조건 만들기', d: ['<code>PARAMETERS</code> 로 통화 <code>pa_cur</code> 를 만든다. 타입은 <code>scarr-currcode</code>, 기본값은 <code>EUR</code>'], h: ['PARAMETERS 이름 TYPE 타입 DEFAULT 값 순서로 쓴다.'] },
+  { t: '선언부에 필드 더하기', d: ['ZSQL_TOP 탭의 <code>ty_scarr</code> 에 노선 수 <code>num_connid</code> 를 더한다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.', h: ['노선 수는 세어서 만드는 값이라 정수로 정한다.'], c: '         num_connid TYPE i,' },
+  { t: '조회 조건 만들기', d: ['<b>ZSQL_13</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 통화 <code>pa_cur</code> 를 만든다. 타입은 <code>scarr-currcode</code>, 기본값은 <code>EUR</code>'], h: ['PARAMETERS 이름 TYPE 타입 DEFAULT 값 순서로 쓴다.'] },
   { t: '모든 항공사가 남게 JOIN 하기', d: ['SCARR(별칭 a)와 SPFLI(별칭 b)를 잇는다. 노선이 없는 항공사도 남아야 한다', '통화가 <code>pa_cur</code> 인 항공사만 고른다', '우선 항공사 코드와 이름만 읽는다'], k: 'WHERE 가 {WHERE}행이고 AF 가 남아 있다.',
     h: ['0개인 항공사가 줄로 남아 있어야 0 을 보여 줄 수 있다. SCARR 를 왼쪽에 두고 LEFT OUTER JOIN 을 쓴다.'], c: '  FROM scarr AS a LEFT OUTER JOIN spfli AS b' },
   { t: '노선 수 세기', d: ['먼저 <code>COUNT( * ) AS num_connid</code> 로 묶어 실행하고 AF 의 값을 본다', '노선이 없으면 0 이 되도록 COUNT 를 고친다'], k: 'GROUP BY 에서 AF 의 값이 0 이다.',
     h: ['COUNT( * ) 는 줄을 센다. AF 는 짝이 없어도 NULL 로 채운 줄이 하나 있어서 1 이 된다.', '<code>COUNT( DISTINCT 필드 )</code> 는 NULL 을 빼고 서로 다른 값만 센다. 오른쪽 테이블의 편명을 넣는다.'], c: '  GROUP BY a~carrid a~carrname' },
-  { t: '정렬하고 출력하기', d: ['노선 수가 많은 순, 같으면 항공사 코드 순으로 정렬한다', '출력 순서: 항공사 코드, 항공사 이름, 노선 수'], k: '실행 결과가 {OUT}줄이면 채점한다.',
+  { t: '정렬하기', d: ['노선 수가 많은 순, 같으면 항공사 코드 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.',
     h: ['DESCENDING 은 바로 앞 필드에만 걸린다.'], c: '  ORDER BY num_connid DESCENDING a~carrid ASCENDING.' },
 ];
 STEPS[8] = [
-  { t: '실행해서 첫 번째 오류 읽기', d: ['그대로 실행한다. 어떤 절이 어떤 절보다 앞에 와야 하는지 오류에 나온다'], h: ['실행기는 위에서부터 읽다가 처음 만난 문제 하나만 알려 준다. 고치고 다시 실행하면 다음 문제가 나온다.'] },
+  { t: '실행해서 첫 번째 오류 읽기', d: ['결과는 이미 선언한 <code>gt_scarr</code> 에 담는다. 새로 더할 선언은 없다', '그대로 실행한다. 어떤 절이 어떤 절보다 앞에 와야 하는지 오류에 나온다'], h: ['실행기는 위에서부터 읽다가 처음 만난 문제 하나만 알려 준다. 고치고 다시 실행하면 다음 문제가 나온다.'] },
   { t: '행을 고르는 절과 묶는 절 옮기기', d: ['WHERE 를 FROM 바로 뒤로 옮긴다', 'GROUP BY 를 그 다음에 둔다'], h: ['묶기 전에 행부터 고른다. 그래서 WHERE 가 GROUP BY 보다 앞이다.'] },
   { t: '묶음을 고르는 절과 정렬 옮기기', d: ['HAVING 을 GROUP BY 뒤에, ORDER BY 를 맨 끝에 둔다', '마침표는 마지막 절 끝에만 남긴다'], h: ['WHERE 줄 끝에 있던 마침표도 함께 옮겨야 한다. 중간에 남아 있으면 문장이 거기서 끝난다.'], c: 'FROM\nWHERE\nGROUP BY\nHAVING\nORDER BY' },
   { t: '단계 보기로 확인하기', d: ['단계 보기의 절 순서가 내가 쓴 순서와 같은지 본다', 'HAVING 에서 빠진 항공사를 찾아본다'], k: 'WHERE {WHERE}행, GROUP BY {GROUP}묶음, HAVING {HAVING}묶음이면 채점한다.', h: ['줄이 그어진 묶음이 조건에 맞지 않아 빠진 것이다.'] },
 ];
 STEPS[9] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_data</code> 의 필드: <code>carrid</code>, 편수 <code>num_flights</code>(정수), 예약 합계 <code>sum_occ</code>', '인터널 테이블 <code>gt_data</code> 와 구조체 <code>gs_data</code> 를 선언한다'], h: ['예약 합계의 타입은 더하는 필드와 같은 <code>sflight-seatsocc</code> 로 한다.'] },
-  { t: '조회 조건 만들기', d: ['정수 <code>PARAMETERS</code> 두 개를 만든다. 운항편의 좌석 수 <code>pa_max</code>(기본값 300), 예약 합계 <code>pa_sum</code>(기본값 1000)'], h: ['콜론을 쓰면 한 문장에 쉼표로 이어 쓸 수 있다.'], c: 'PARAMETERS: pa_max TYPE i DEFAULT 300,\n            pa_sum TYPE i DEFAULT 1000.' },
+  { t: '선언 확인하고 조회 조건 만들기', d: ['결과 한 줄이 항공사 하나라서 <code>gt_scarr</code> 를 그대로 쓴다. 새로 더할 선언은 없다', '정수 <code>PARAMETERS</code> 두 개를 만든다. 운항편의 좌석 수 <code>pa_max</code>(기본값 300), 예약 합계 <code>pa_sum</code>(기본값 1000)'], h: ['콜론을 쓰면 한 문장에 쉼표로 이어 쓸 수 있다.'], c: 'PARAMETERS: pa_max TYPE i DEFAULT 300,\n            pa_sum TYPE i DEFAULT 1000.' },
   { t: '운항편부터 고르기', d: ['SFLIGHT 에서 좌석(<code>seatsmax</code>)이 <code>pa_max</code> 이상인 행만 읽는다. 우선 <code>carrid</code> 만 읽는다'], k: 'WHERE 가 {WHERE}행이다.', h: ['SEATSMAX 는 운항편 한 줄에 이미 있는 값이다. 묶기 전에 판단할 수 있으니 WHERE 다.'], c: '  WHERE seatsmax >= pa_max' },
   { t: '항공사별로 묶어 집계하기', d: ['편수와 예약 좌석 합계를 구하고 <code>num_flights</code>, <code>sum_occ</code> 로 별칭을 붙인다'], k: 'GROUP BY 가 {GROUP}묶음이다.', h: ['SELECT 목록, INTO, FROM, WHERE 다음에 GROUP BY 가 온다.'], c: '       SUM( seatsocc ) AS sum_occ' },
-  { t: '묶음 고르고 정렬하기', d: ['예약 합계가 <code>pa_sum</code> 이상인 항공사만 남긴다', '예약 합계가 큰 순으로 정렬한다'], k: 'HAVING 이 {HAVING}묶음이다.', h: ['예약 합계는 묶어서 더해야 생기는 값이라 HAVING 에 쓴다.', 'HAVING 에는 별칭을 쓰지 않고 집계함수를 다시 적는다. ORDER BY 에는 별칭을 쓴다.'], c: '  HAVING SUM( seatsocc ) >= pa_sum' },
-  { t: '출력하기', d: ['결과가 없으면 <code>조건에 맞는 항공사 없음</code> 을 출력한다', '있으면 항공사 코드, 편수, 예약 합계 순으로 출력한다'], k: 'pa_sum 을 5000 으로 바꾸면 없음 문장이 나온다. 확인했으면 채점한다.', h: ['인터널 테이블이 비었는지는 IS INITIAL 로 확인한다.'], c: 'IF gt_data IS INITIAL.\n  WRITE / \'조건에 맞는 항공사 없음\'.\nENDIF.' },
+  { t: '묶음 고르고 정렬하기', d: ['예약 합계가 <code>pa_sum</code> 이상인 항공사만 남긴다', '예약 합계가 큰 순으로 정렬한다'], k: 'HAVING 이 {HAVING}묶음이다. 실행 결과도 {OUT}행이면 채점한다.', h: ['예약 합계는 묶어서 더해야 생기는 값이라 HAVING 에 쓴다.', 'HAVING 에는 별칭을 쓰지 않고 집계함수를 다시 적는다. ORDER BY 에는 별칭을 쓴다.'], c: '  HAVING SUM( seatsocc ) >= pa_sum' },
 ];
 STEPS[10] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_data</code> 의 필드: <code>carrid</code>, 편수 <code>num_flights</code>(정수), 평균 예약 <code>seatsocc_avg</code>(소수 둘째 자리)', '인터널 테이블 <code>gt_data</code> 와 구조체 <code>gs_data</code> 를 선언한다'], h: ['소수가 있는 숫자는 TYPE p 에 DECIMALS 를 붙인다.'], c: '         seatsocc_avg TYPE p LENGTH 8 DECIMALS 2,' },
-  { t: '조회 조건 세 개 만들기', d: ['<code>SELECT-OPTIONS</code> 로 항공사 <code>so_car</code>, 운항 편수 <code>so_cnt</code>, 평균 예약 <code>so_avg</code> 를 만든다'], k: '입력칸 세 개가 생기고 so_cnt 에 ≥ 2 가 들어 있다.',
-    h: ['편수와 평균은 DB 테이블에 없는 값이다. 1단계에서 만든 구조체의 필드를 FOR 뒤에 쓴다.'], c: 'SELECT-OPTIONS: so_car FOR gs_data-carrid,\n                so_cnt FOR gs_data-num_flights,\n                ...' },
-  { t: '항공사 조건으로 읽고 묶기', d: ['SFLIGHT 를 항공사별로 묶어 편수와 평균 예약 좌석을 구한다. 별칭은 ty_data 의 필드 이름과 같게 한다', '<code>so_car</code> 는 WHERE 에 쓴다'], k: 'GROUP BY 가 {GROUP}묶음이다.', h: ['CARRID 는 SFLIGHT 한 줄에 이미 있으니 묶기 전에 고른다.'], c: 'SELECT carrid\n       COUNT( * ) AS num_flights\n       ...\n  WHERE carrid IN so_car\n  GROUP BY carrid' },
+  { t: '선언부에 필드 더하기', d: ['ZSQL_TOP 탭의 <code>ty_scarr</code> 에 평균 예약 <code>occ_avg</code>(소수 둘째 자리)를 더한다', '<code>carrid</code>, <code>num_flights</code> 는 이미 선언한 것을 그대로 쓴다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.', h: ['소수가 있는 숫자는 TYPE p 에 DECIMALS 를 붙인다. 6번의 <code>ty_spfli</code> 에서 쓴 타입과 같다.'], c: '         occ_avg TYPE p LENGTH 8 DECIMALS 2,' },
+  { t: '조회 조건 세 개 만들기', d: ['<b>ZSQL_09</b> 탭의 INCLUDE 아래에 쓴다', '<code>SELECT-OPTIONS</code> 로 항공사 <code>so_car</code>, 운항 편수 <code>so_cnt</code>, 평균 예약 <code>so_avg</code> 를 만든다'], k: '입력칸 세 개가 생기고 so_cnt 에 ≥ 2 가 들어 있다.',
+    h: ['편수와 평균은 DB 테이블에 없는 값이다. 선언부에 만든 <code>gs_scarr</code> 의 필드를 FOR 뒤에 쓴다.'], c: 'SELECT-OPTIONS: so_car FOR gs_scarr-carrid,\n                so_cnt FOR gs_scarr-num_flights,\n                ...' },
+  { t: '항공사 조건으로 읽고 묶기', d: ['SFLIGHT 를 항공사별로 묶어 편수와 평균 예약 좌석을 구한다. 별칭은 ty_scarr 의 필드 이름과 같게 한다', '<code>so_car</code> 는 WHERE 에 쓴다'], k: 'GROUP BY 가 {GROUP}묶음이다.', h: ['CARRID 는 SFLIGHT 한 줄에 이미 있으니 묶기 전에 고른다.'], c: 'SELECT carrid\n       COUNT( * ) AS num_flights\n       ...\n  WHERE carrid IN so_car\n  GROUP BY carrid' },
   { t: '나머지 조건을 HAVING 으로 넘기기', d: ['<code>so_cnt</code> 와 <code>so_avg</code> 를 HAVING 에서 <code>IN</code> 으로 쓴다', '읽은 뒤에 LOOP 나 DELETE 로 거르지 않는다'], k: 'HAVING 이 {HAVING}묶음이다.', h: ['WHERE 의 <code>carrid IN so_car</code> 와 모양이 같다. IN 왼쪽에 필드 대신 집계함수를 둔다. 두 조건은 AND 로 잇는다.'], c: '  HAVING COUNT( * ) IN so_cnt\n     AND ...' },
-  { t: '정렬하고 출력하기', d: ['평균 예약이 높은 순으로 정렬한다', '출력 순서: 항공사 코드, 편수, 평균 예약'], k: '실행 결과가 {OUT}줄이면 채점한다.', h: ['HAVING 다음에 ORDER BY 를 쓰고, 평균의 별칭으로 정렬한다.'] },
+  { t: '정렬하기', d: ['평균 예약이 높은 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.', h: ['HAVING 다음에 ORDER BY 를 쓰고, 평균의 별칭으로 정렬한다.'] },
 ];
 STEPS[11] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_data</code> 의 필드: <code>carrname</code>, <code>connid</code>, <code>cityfrom</code>, <code>cityto</code>, 편수 <code>num_flights</code>, 예약 합계 <code>sum_occ</code>', '인터널 테이블 <code>gt_data</code>, 구조체 <code>gs_data</code> 를 선언한다', '운항일 조건에 쓸 변수 <code>gv_date</code> 를 선언한다'], h: ['운항일은 출력하지 않아서 ty_data 에 없다. SELECT-OPTIONS 의 FOR 뒤에 쓸 변수가 따로 필요하다.'], c: 'DATA gv_date TYPE sflight-fldate.' },
-  { t: '조회 조건 네 개 만들기', d: ['<code>SELECT-OPTIONS</code>: 출발 도시 <code>so_city</code>, 운항일 <code>so_date</code>, 편수 <code>so_cnt</code>, 예약 합계 <code>so_occ</code>'], k: '입력칸 네 개가 생기고 so_occ 에 ≥ 300 이 들어 있다.', h: ['운항일은 gv_date, 나머지는 gs_data 의 필드를 FOR 뒤에 쓴다.'] },
+  { t: '선언부에 필드 더하기', d: ['결과 한 줄이 노선 하나다. ZSQL_TOP 탭의 <code>ty_spfli</code> 에 편수 <code>num_flights</code>, 예약 합계 <code>sum_occ</code> 를 더한다', '운항일 조건에는 2번에서 선언한 <code>gs_sflight</code> 의 <code>fldate</code> 를 쓴다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.', h: ['4번의 <code>ty_scarr</code> 에도 같은 이름의 필드가 있지만 다른 타입이다. <code>ty_spfli</code> 에도 따로 더한다.'], c: '         num_flights TYPE i,\n         sum_occ     TYPE sflight-seatsocc,' },
+  { t: '조회 조건 네 개 만들기', d: ['<b>ZSQL_10</b> 탭의 INCLUDE 아래에 쓴다', '<code>SELECT-OPTIONS</code>: 출발 도시 <code>so_city</code>, 운항일 <code>so_date</code>, 편수 <code>so_cnt</code>, 예약 합계 <code>so_occ</code>'], k: '입력칸 네 개가 생기고 so_occ 에 ≥ 300 이 들어 있다.', h: ['운항일은 <code>gs_sflight-fldate</code>, 나머지는 <code>gs_spfli</code> 의 필드를 FOR 뒤에 쓴다.'] },
   { t: '세 테이블 JOIN 하기', d: ['SCARR(별칭 c), SPFLI(별칭 p), SFLIGHT(별칭 f)를 INNER JOIN 으로 잇는다', '우선 항공사 이름, 편명, 두 도시만 읽는다'], k: 'FROM · JOIN 이 {FROM}행이다.', h: ['JOIN 은 이어서 쓴다. 앞의 ON 이 끝나면 다음 INNER JOIN 을 쓴다.', 'SCARR 와 SPFLI 는 CARRID 로, SPFLI 와 SFLIGHT 는 CARRID 와 CONNID 로 잇는다.'], c: '  FROM scarr AS c\n  INNER JOIN spfli AS p\n    ON ...\n  INNER JOIN sflight AS f\n    ON ...\n   AND ...' },
   { t: '행을 고르는 조건 쓰기', d: ['조건 네 개 중 테이블 한 줄만 보고 알 수 있는 것을 WHERE 에 쓴다'], h: ['출발 도시는 SPFLI, 운항일은 SFLIGHT 에 있는 필드다.'], c: '  WHERE p~cityfrom IN so_city\n    AND ...' },
   { t: '노선별로 묶어 집계하기', d: ['편수와 예약 합계를 구해 <code>num_flights</code>, <code>sum_occ</code> 로 별칭을 붙인다'], k: '조회 조건이 처음 값이면 GROUP BY 가 {GROUP}묶음이다.', h: ['SELECT 에 쓴 이름, 편명, 두 도시를 모두 GROUP BY 에 적는다.'] },
-  { t: '묶음을 고르고 정렬하기', d: ['남은 두 조건을 HAVING 에 쓴다', '예약 합계가 큰 순, 같으면 항공사 이름 순으로 정렬한다'], k: 'HAVING 이 {HAVING}묶음이다.', h: ['<code>COUNT( * ) IN so_cnt</code> 와 <code>SUM( f~seatsocc ) IN so_occ</code> 를 AND 로 잇는다.'] },
-  { t: '출력하기', d: ['결과가 없으면 <code>조건에 맞는 노선 없음</code> 을 출력한다', '출력 순서: 항공사 이름, 편명, 출발 도시, 도착 도시, 편수, 예약 합계'], k: '실행 결과가 {OUT}줄이면 채점한다.', h: ['없음 문장은 LOOP 밖에서 한 번만 출력한다.'] },
+  { t: '묶음을 고르고 정렬하기', d: ['남은 두 조건을 HAVING 에 쓴다', '예약 합계가 큰 순, 같으면 항공사 이름 순으로 정렬한다'], k: 'HAVING 이 {HAVING}묶음이다. 실행 결과도 {OUT}행이면 채점한다.', h: ['<code>COUNT( * ) IN so_cnt</code> 와 <code>SUM( f~seatsocc ) IN so_occ</code> 를 AND 로 잇는다.'] },
 ];
 STEPS[13] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_list</code> 의 필드는 순서대로 <code>connid</code>, <code>cityfrom</code>, <code>cityto</code>, <code>fldate</code>, <code>seatsocc</code>', '인터널 테이블 <code>gt_list</code> 와 구조체 <code>gs_list</code> 를 선언한다'],
-    h: ['앞의 세 필드는 SPFLI, 뒤의 두 필드는 SFLIGHT 에서 타입을 가져온다.'], c: DECL('ty_list', '         connid TYPE spfli-connid,') },
-  { t: '조회 조건 만들기', d: ['<code>PARAMETERS</code> 로 항공사 <code>pa_car</code> 를 만든다. 타입은 <code>spfli-carrid</code>, 기본값은 <code>LH</code>'], k: '코드 위 조회 조건에 입력칸이 생긴다.', h: ['PARAMETERS 이름 TYPE 타입 DEFAULT 값 순서로 쓴다.'] },
+  { t: '선언부에 운항편 변수 더하기', d: ['ZSQL_TOP 탭에서 1번에 쓴 선언 아래에 이어 쓴다. 결과 한 줄이 이번에는 운항편이다', '타입 <code>ty_sflight</code> 의 필드는 <code>connid</code>, <code>cityfrom</code>, <code>cityto</code>, <code>fldate</code>, <code>seatsocc</code>', '구조체 <code>gs_sflight</code> 와 인터널 테이블 <code>gt_sflight</code> 를 선언한다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.',
+    h: ['도시 이름은 SPFLI, 운항일과 예약 좌석은 SFLIGHT 에서 타입을 가져온다. CONNID 는 두 테이블에 모두 있다.'], c: DECL('sflight', '         connid TYPE sflight-connid,') },
+  { t: '조회 조건 만들기', d: ['<b>ZSQL_02</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 항공사 <code>pa_car</code> 를 만든다. 타입은 <code>spfli-carrid</code>, 기본값은 <code>LH</code>'], k: '코드 위 조회 조건에 입력칸이 생긴다.', h: ['PARAMETERS 이름 TYPE 타입 DEFAULT 값 순서로 쓴다.'] },
   { t: 'CARRID 하나로만 이어 보기', d: ['SPFLI(별칭 a)와 SFLIGHT(별칭 b)를 INNER JOIN 하고, 우선 ON 에 CARRID 만 쓴다', 'WHERE 로 <code>pa_car</code> 항공사만 고른다'], k: '실행하면 {ONE}행이 나온다. LH 의 실제 운항편은 {OUT}편뿐이다. 왜 늘어났는지 단계 보기에서 a~connid 와 비교해 본다.',
-    h: ['항공사만 같으면 짝이 되어서, 노선마다 LH 의 모든 운항편이 붙었다. 다음 단계에서 고친다.'], c: 'SELECT a~connid a~cityfrom a~cityto b~fldate b~seatsocc\n  INTO TABLE gt_list\n  FROM spfli AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  WHERE a~carrid = pa_car.' },
-  { t: '편명까지 맞춰 잇기', d: ['ON 에 편명 조건을 더해, 같은 노선의 운항편만 붙인다', '편명, 운항일 순으로 정렬한다'], k: 'INTO TABLE 이 {OUT}행이다.',
+    h: ['항공사만 같으면 짝이 되어서, 노선마다 LH 의 모든 운항편이 붙었다. 다음 단계에서 고친다.'], c: 'SELECT a~connid a~cityfrom a~cityto b~fldate b~seatsocc\n  INTO CORRESPONDING FIELDS OF TABLE gt_sflight\n  FROM spfli AS a INNER JOIN sflight AS b\n    ON a~carrid = b~carrid\n  WHERE a~carrid = pa_car.' },
+  { t: '편명까지 맞춰 잇기', d: ['ON 에 편명 조건을 더해, 같은 노선의 운항편만 붙인다', '편명, 운항일 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.',
     h: ['ON 조건이 두 개면 AND 로 잇는다. ORDER BY 는 WHERE 다음에 쓴다.'], c: '    ON a~carrid = b~carrid\n   AND a~connid = ...' },
-  { t: 'LOOP 로 출력하기', d: ['출력 순서: 편명, 출발 도시, 도착 도시, 운항일, 예약 좌석'], k: '실행 결과가 {OUT}줄이면 채점한다.', h: ['한 줄씩 gs_list 로 꺼내고 WRITE 로 출력한다.'], c: 'LOOP AT gt_list INTO gs_list.\n  WRITE: / gs_list-connid, ...\nENDLOOP.' },
 ];
 STEPS[14] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_list</code> 의 필드는 순서대로 <code>carrname</code>, <code>connid</code>, <code>fldate</code>, <code>planetype</code>, <code>op_speed</code>, <code>speed_unit</code>', '인터널 테이블 <code>gt_list</code> 와 구조체 <code>gs_list</code> 를 선언한다'],
-    h: ['CARRNAME 은 SCARR, OP_SPEED(속도)와 SPEED_UNIT(단위)은 SAPLANE, 나머지는 SFLIGHT 에 있다.'], c: DECL('ty_list', '         carrname TYPE scarr-carrname,') },
-  { t: '조회 조건 만들기', d: ['<code>SELECT-OPTIONS</code> 로 운항일 <code>so_date</code> 를 만든다'], k: '입력칸에 20261210 ~ 20261217 이 들어 있다.', h: ['FOR 뒤에 1단계에서 만든 구조체의 필드를 쓴다.'], c: 'SELECT-OPTIONS so_date FOR gs_list-fldate.' },
-  { t: '두 테이블부터 잇기', d: ['SFLIGHT(별칭 f)와 SCARR(별칭 c)를 INNER JOIN 한다', '우선 <code>c~carrname f~connid f~fldate f~planetype</code> 만 읽어 <code>gt_list</code> 에 담는다', '운항일 조건을 WHERE 에 쓴다'], k: 'FROM · JOIN 이 {FROM}행, WHERE 가 {WHERE}행이다.',
+  { t: '선언부에 필드 더하기', d: ['ZSQL_TOP 탭에서 2번에 만든 <code>ty_sflight</code> 에 필드를 더한다. <code>carrname</code>, <code>planetype</code>, <code>op_speed</code>, <code>speed_unit</code>', '변수는 새로 선언하지 않는다. 타입이 바뀌면 <code>gs_sflight</code> 와 <code>gt_sflight</code> 도 같이 바뀐다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.',
+    h: ['CARRNAME 은 SCARR, PLANETYPE 은 SFLIGHT, OP_SPEED(속도)와 SPEED_UNIT(단위)은 SAPLANE 에 있다.', 'END OF ty_sflight 앞에 이어 쓴다.'], c: '         ...\n         op_speed TYPE saplane-op_speed,\n       END OF ty_sflight.' },
+  { t: '조회 조건 만들기', d: ['<b>ZSQL_03</b> 탭의 INCLUDE 아래에 쓴다', '<code>SELECT-OPTIONS</code> 로 운항일 <code>so_date</code> 를 만든다'], k: '입력칸에 20261210 ~ 20261217 이 들어 있다.', h: ['FOR 뒤에 선언부의 구조체 필드를 쓴다.'], c: 'SELECT-OPTIONS so_date FOR gs_sflight-fldate.' },
+  { t: '두 테이블부터 잇기', d: ['SFLIGHT(별칭 f)와 SCARR(별칭 c)를 INNER JOIN 한다', '우선 <code>c~carrname f~connid f~fldate f~planetype</code> 만 읽어 <code>gt_sflight</code> 에 담는다', '운항일 조건을 WHERE 에 쓴다'], k: 'FROM · JOIN 이 {FROM}행, WHERE 가 {WHERE}행이다.',
     h: ['운항편과 항공사를 잇는 필드는 CARRID 하나다. SELECT-OPTIONS 는 IN 으로 비교한다.'], c: '  FROM sflight AS f\n  INNER JOIN scarr AS c\n    ON f~carrid = c~carrid\n  WHERE f~fldate IN so_date.' },
   { t: '세 번째 테이블 잇기', d: ['SAPLANE(별칭 s)을 INNER JOIN 으로 더 붙인다', 'SELECT 에 <code>s~op_speed s~speed_unit</code> 을 더한다'], k: 'FROM · JOIN 이 그대로 {FROM}행이다.',
     h: ['두 번째 JOIN 은 첫 번째 ON 이 끝난 다음 줄, WHERE 앞에 쓴다.', '아래 테이블 칸에서 SFLIGHT 와 SAPLANE 에 함께 있는 필드를 찾아본다. 기종을 가리키는 필드로 잇는다.'], c: '  INNER JOIN saplane AS s\n    ON f~planetype = ...' },
-  { t: '정렬하고 출력하기', d: ['운항일, 항공사 코드, 편명 순으로 정렬한다', '출력 순서: 항공사 이름, 편명, 운항일, 기종, 속도, 속도 단위'], k: '실행 결과가 {OUT}줄이면 채점한다.', h: ['항공사 코드는 출력하지 않지만 정렬에는 쓸 수 있다. <code>f~carrid</code> 로 쓴다.'] },
+  { t: '정렬하기', d: ['운항일, 항공사 코드, 편명 순으로 정렬한다'], k: '실행 결과가 {OUT}행이면 채점한다.', h: ['항공사 코드는 SELECT 에 없지만 정렬에는 쓸 수 있다. <code>f~carrid</code> 로 쓴다.'] },
 ];
 STEPS[15] = [
-  { t: '타입과 변수 선언하기', d: ['<code>ty_data</code> 의 필드: <code>carrid</code>, 편수 <code>num_flights</code>, 예약 합계 <code>sum_occ</code>', '인터널 테이블 <code>gt_data</code> 와 구조체 <code>gs_data</code> 를 선언한다'],
-    h: ['편수는 테이블에 없는 값이라 <code>TYPE i</code>(정수)로 직접 정한다. 예약 합계는 더하는 필드와 같은 <code>sflight-seatsocc</code> 로 한다.'], c: '         num_flights TYPE i,\n         sum_occ     TYPE sflight-seatsocc,' },
-  { t: '조회 조건 만들기', d: ['<code>PARAMETERS</code> 로 날짜 <code>pa_date</code> 를 만든다. 타입은 <code>sflight-fldate</code>, 기본값은 <code>20261210</code>'], h: ['날짜는 연월일 8자리를 작은따옴표로 감싸 쓴다.'], c: "PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'." },
-  { t: '전체를 한 줄로 집계하기', d: ['아직 GROUP BY 없이 편수와 예약 합계만 읽는다. 별칭은 <code>AS num_flights</code>, <code>AS sum_occ</code>', '<code>INTO CORRESPONDING FIELDS OF TABLE gt_data</code> 로 담는다', '운항일이 <code>pa_date</code> 이후(그날 포함)인 것만 고른다'], k: 'WHERE 가 {WHERE}행인데 INTO TABLE 은 1행이다. 남은 행 전체가 한 줄로 합쳐졌다.',
-    h: ['편수는 줄 수라서 <code>COUNT( * )</code>, 좌석은 값을 더하니 <code>SUM( seatsocc )</code> 이다. 괄호 안쪽에 공백을 둔다.'], c: 'SELECT COUNT( * ) AS num_flights\n       SUM( seatsocc ) AS sum_occ\n  INTO CORRESPONDING FIELDS OF TABLE gt_data\n  FROM sflight\n  WHERE fldate >= pa_date.' },
-  { t: '항공사별로 나누기', d: ['SELECT 목록 맨 앞에 <code>carrid</code> 를 더한다', '항공사 코드로 묶고, 항공사 코드 순으로 정렬한다'], k: '단계 보기의 GROUP BY 가 {GROUP}묶음이다.',
-    h: ['SELECT 에 적은 필드 중 집계함수를 쓰지 않은 것은 모두 GROUP BY 에 있어야 한다.'], c: '  GROUP BY carrid\n  ORDER BY carrid.' },
-  { t: 'LOOP 로 출력하기', d: ['출력 순서: 항공사 코드, 편수, 예약 합계'], k: '실행 결과가 {OUT}줄이면 채점한다.', h: ['숫자가 0 으로만 나오면 집계함수 뒤의 별칭과 ty_data 의 필드 이름이 같은지 본다.'], c: 'LOOP AT gt_data INTO gs_data.\n  WRITE: / gs_data-carrid, ...\nENDLOOP.' },
+  { t: '선언부에 항공사 변수 더하기', d: ['결과 한 줄이 항공사 하나다. ZSQL_TOP 탭에 타입 <code>ty_scarr</code> 를 만든다', '필드는 <code>carrid</code>, 편수 <code>num_flights</code>, 예약 합계 <code>sum_occ</code>', '구조체 <code>gs_scarr</code> 와 인터널 테이블 <code>gt_scarr</code> 를 선언한다'], k: '“필요한 선언” 이 모두 ✓ 로 바뀐다.',
+    h: ['편수와 합계는 테이블에 없는 값이라 필드 이름과 타입을 직접 정한다.', '편수는 줄 수를 센 값이라 <code>TYPE i</code>(정수), 예약 합계는 더하는 필드와 같은 <code>sflight-seatsocc</code> 로 한다.'], c: '         num_flights TYPE i,\n         sum_occ     TYPE sflight-seatsocc,' },
+  { t: '조회 조건 만들기', d: ['<b>ZSQL_04</b> 탭의 INCLUDE 아래에 쓴다', '<code>PARAMETERS</code> 로 날짜 <code>pa_date</code> 를 만든다. 타입은 <code>sflight-fldate</code>, 기본값은 <code>20261210</code>'], h: ['날짜는 연월일 8자리를 작은따옴표로 감싸 쓴다.'], c: "PARAMETERS pa_date TYPE sflight-fldate DEFAULT '20261210'." },
+  { t: '전체를 한 줄로 집계하기', d: ['아직 GROUP BY 없이 편수와 예약 합계만 읽는다. 별칭은 <code>AS num_flights</code>, <code>AS sum_occ</code>', '<code>INTO CORRESPONDING FIELDS OF TABLE gt_scarr</code> 로 담는다', '운항일이 <code>pa_date</code> 이후(그날 포함)인 것만 고른다'], k: 'WHERE 가 {WHERE}행인데 INTO TABLE 은 1행이다. 남은 행 전체가 한 줄로 합쳐졌다.',
+    h: ['편수는 줄 수라서 <code>COUNT( * )</code>, 좌석은 값을 더하니 <code>SUM( seatsocc )</code> 이다. 괄호 안쪽에 공백을 둔다.'], c: 'SELECT COUNT( * ) AS num_flights\n       SUM( seatsocc ) AS sum_occ\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  FROM sflight\n  WHERE fldate >= pa_date.' },
+  { t: '항공사별로 나누기', d: ['SELECT 목록 맨 앞에 <code>carrid</code> 를 더한다', '항공사 코드로 묶고, 항공사 코드 순으로 정렬한다'], k: '단계 보기의 GROUP BY 가 {GROUP}묶음이다. 실행 결과도 {OUT}행이면 채점한다.',
+    h: ['SELECT 에 적은 필드 중 집계함수를 쓰지 않은 것은 모두 GROUP BY 에 있어야 한다.', '숫자가 0 으로만 나오면 집계함수 뒤의 별칭과 ty_scarr 의 필드 이름이 같은지 본다.'], c: '  GROUP BY carrid\n  ORDER BY carrid.' },
 ];
-for (const p of PROBLEMS) {
-  p.steps = STEPS[p.id] || [];
-  if (p.free) continue;
-  if (!p.full) { p.skeleton = p.starter; p.starter = p.starter.split('\n')[0] + '\n\n\n\n'; }
-}
+for (const p of PROBLEMS) p.steps = STEPS[p.id] || [];
 
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const KW = new Set('REPORT TYPES DATA BEGIN END OF TYPE TABLE LIKE LINE LENGTH DECIMALS VALUE CONSTANTS PARAMETERS SELECT-OPTIONS SELECTION-SCREEN BLOCK WITH FRAME TITLE FOR DEFAULT TO NO INTERVALS NO-EXTENSION OBLIGATORY INITIALIZATION START-OF-SELECTION END-OF-SELECTION SELECT SINGLE DISTINCT FROM INTO CORRESPONDING FIELDS APPENDING INNER LEFT RIGHT OUTER JOIN ON AS WHERE GROUP BY HAVING ORDER ASCENDING DESCENDING UP ROWS AND OR NOT IN BETWEEN IS NULL INITIAL EQ NE LT GT LE GE COUNT SUM AVG MAX MIN LOOP AT ENDLOOP ENDSELECT IF ELSE ELSEIF ENDIF CASE WHEN OTHERS ENDCASE DO TIMES ENDDO WHILE ENDWHILE WRITE SKIP ULINE FORM ENDFORM PERFORM USING CHANGING CLEAR REFRESH APPEND READ KEY INDEX SORT DELETE MODIFY INSERT EXIT CONTINUE CHECK RETURN MESSAGE PRIMARY STANDARD TABLES CONCATENATE SEPARATED CONDENSE MOVE ADD COLLECT USER-COMMAND'.split(' '));
+const KW = new Set('REPORT INCLUDE TYPES DATA BEGIN END OF TYPE TABLE LIKE LINE LENGTH DECIMALS VALUE CONSTANTS PARAMETERS SELECT-OPTIONS SELECTION-SCREEN BLOCK WITH FRAME TITLE FOR DEFAULT TO NO INTERVALS NO-EXTENSION OBLIGATORY INITIALIZATION START-OF-SELECTION END-OF-SELECTION SELECT SINGLE DISTINCT FROM INTO CORRESPONDING FIELDS APPENDING INNER LEFT RIGHT OUTER JOIN ON AS WHERE GROUP BY HAVING ORDER ASCENDING DESCENDING UP ROWS AND OR NOT IN BETWEEN IS NULL INITIAL EQ NE LT GT LE GE COUNT SUM AVG MAX MIN LOOP AT ENDLOOP ENDSELECT IF ELSE ELSEIF ENDIF CASE WHEN OTHERS ENDCASE DO TIMES ENDDO WHILE ENDWHILE WRITE SKIP ULINE FORM ENDFORM PERFORM USING CHANGING CLEAR REFRESH APPEND READ KEY INDEX SORT DELETE MODIFY INSERT EXIT CONTINUE CHECK RETURN MESSAGE PRIMARY STANDARD TABLES CONCATENATE SEPARATED CONDENSE MOVE ADD COLLECT USER-COMMAND'.split(' '));
 const SAPN = new Set(Object.keys(ABAP.DB_DEF).concat(Object.keys(ABAP.DDIC), ['sy', 'subrc', 'tabix', 'dbcnt', 'index', 'datum', 'uzeit', 'uname']));
 for (const t of Object.values(ABAP.DB_DEF)) for (const c of t) SAPN.add(c[0]);
 const TYPE1 = new Set(['i', 'c', 'n', 'd', 't', 'p', 'f', 'string']);
@@ -3334,10 +3159,9 @@ function color(src) {
   }
   return h;
 }
-const KEY = 'sql-join-agg:v1';
-let store = { codes: {}, vals: {}, status: {} };
+const KEY = 'sql-join-agg:v2';
+let store = { codes: {}, vals: {}, status: {}, top: '' };
 try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
-if (!store.v) { for (const o of Object.values(store.vals)) for (const k of Object.keys(o)) if (o[k] === '') delete o[k]; store.v = 2; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { } };
 const strip = c => c.split('\n').filter(l => l[0] !== '*').map(l => l.replace(/"[^']*$/, '')).join('\n').toUpperCase();
 let cur = null, before = null;
@@ -3379,7 +3203,7 @@ function drawGroup() {
   const gs = ks.map(k => { const v = GR.filter((r, i) => r[0] === k && keep[i]).map(r => r[1]); return { c: [k, String(v.length), String(v.reduce((a, x) => a + x, 0))], k: band(k) + (gm === 2 && v.length < 2 ? ' off' : '') }; });
   $('gd').innerHTML = '<div><h4>SFLIGHT<small>' + keep.filter(Boolean).length + '행</small></h4>' + grid(['carrid', 'seatsocc'], GR.map((r, i) => ({ c: [r[0], String(r[1])], k: band(r[0]) + (keep[i] ? '' : ' off') }))) + '</div><div><h4>결과<small>' + gs.filter(g => !/off/.test(g.k)).length + '묶음</small></h4>' + grid(['carrid', 'COUNT( * )', 'SUM( seatsocc )'], gs) + '</div>';
   const w = gm === 1 ? GM[1].code : '', h = gm === 2 ? GM[2].code : '';
-  $('gcode').innerHTML = color('SELECT carrid COUNT( * ) SUM( seatsocc )\n  INTO TABLE gt_data\n  FROM sflight' + w + '\n  GROUP BY carrid' + h + '.');
+  $('gcode').innerHTML = color('SELECT carrid COUNT( * ) SUM( seatsocc )\n  INTO TABLE gt_scarr\n  FROM sflight' + w + '\n  GROUP BY carrid' + h + '.');
   $('gsay').innerHTML = GM[gm].s;
   document.querySelectorAll('#gbar button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.g === gm));
 }
@@ -3405,7 +3229,7 @@ $('ord').innerHTML = [
 let al = 'a';
 function drawAlias() {
   const n = al || 'a', gone = !al;
-  const src = ['SELECT ' + n + '~connid b~carrname', '  INTO TABLE gt_list', '  FROM spfli' + (gone ? '' : ' AS ' + n), '  INNER JOIN scarr AS b', '    ON ' + n + '~carrid = b~carrid.'];
+  const src = ['SELECT ' + n + '~connid b~carrname', '  INTO CORRESPONDING FIELDS OF TABLE gt_spfli', '  FROM spfli' + (gone ? '' : ' AS ' + n), '  INNER JOIN scarr AS b', '    ON ' + n + '~carrid = b~carrid.'];
   const tag = (s, c) => '<span class="' + c + '">' + s + '</span>';
   $('al1').innerHTML = src.map(l => color(l)
     .replace(new RegExp('<span class="m">' + n + '</span>~<span class="s">(\\w+)</span>', 'g'), (m, f) => tag(tag(n, 'm') + '~' + tag(f, 's'), gone ? 'use bad' : 'use'))
@@ -3418,7 +3242,7 @@ function drawAlias() {
     row(code('scarr', 's') + ' ' + code('AS b', 'def b'), code('b~carrname', 'use b') + ' ' + code('b~carrid', 'use b'), 'b~carrname 은 “b, 즉 SCARR 의 CARRNAME” 이라는 뜻이다.');
   $('alerr').hidden = !gone;
   if (gone) {
-    const r = exec('REPORT z.\nTYPES: BEGIN OF ty, connid TYPE spfli-connid, carrname TYPE scarr-carrname, END OF ty.\nDATA gt_list TYPE TABLE OF ty.\nSTART-OF-SELECTION.\n' + src.join('\n'), {});
+    const r = exec('REPORT z.\nTYPES: BEGIN OF ty, connid TYPE spfli-connid, carrname TYPE scarr-carrname, END OF ty.\nDATA gt_spfli TYPE TABLE OF ty.\nSTART-OF-SELECTION.\n' + src.join('\n'), {});
     $('alerr').textContent = '실행하면 오류: ' + (r.error ? r.error.msg : '');
   }
   $('alsay').innerHTML = gone ? 'FROM 의 <b>AS a 만 지웠는데</b> 위의 a~connid 까지 틀린 코드가 된다. a 는 원래 있는 이름이 아니라 AS a 로 만든 이름이기 때문이다.'
@@ -3426,7 +3250,7 @@ function drawAlias() {
   document.querySelectorAll('#abar button').forEach(x => x.setAttribute('aria-pressed', x.dataset.a === al));
 }
 $('abar').addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; al = x.dataset.a; drawAlias(); });
-$('al2').innerHTML = color('SELECT carrid AVG( seatsocc ) AS occ_avg\n  INTO CORRESPONDING FIELDS OF TABLE gt_data\n  FROM sflight\n  GROUP BY carrid\n  ORDER BY occ_avg DESCENDING.')
+$('al2').innerHTML = color('SELECT carrid AVG( seatsocc ) AS occ_avg\n  INTO CORRESPONDING FIELDS OF TABLE gt_scarr\n  FROM sflight\n  GROUP BY carrid\n  ORDER BY occ_avg DESCENDING.')
   .replace('<span class="k">AS</span> <span class="m">occ_avg</span>', '<span class="def">AS occ_avg</span>').replace('<span class="m">occ_avg</span>', '<span class="use"><span class="m">occ_avg</span></span>');
 function quiz(box, score, opts, items) {
   const qa = {};
@@ -3475,31 +3299,64 @@ function drawNav() {
     if (a.dataset.id === (cur ? String(cur.id) : view)) { a.setAttribute('aria-current', 'page'); if (innerWidth <= 900) $('nav').scrollLeft = a.offsetLeft - 60; } else a.removeAttribute('aria-current');
   });
 }
-function paint(bad) {
-  const v = $('code').value;
-  const hs = color(v).split('\n');
-  const gap = /^ *(?:REPORT \w+|START-OF-SELECTION|FORM \w+)\.\n\n\n(?=\n)/gim;
-  let g;
-  while ((g = gap.exec(v))) hs[v.slice(0, g.index).split('\n').length + 1] = '<span class="todo">  여기에 작성</span>';
-  $('hl').innerHTML = hs.join('\n') + '\n';
-  $('gut').innerHTML = v.split('\n').map((x, i) => '<div' + (i + 1 === bad ? ' class="bad"' : '') + '>' + (i + 1) + '</div>').join('') + '<div></div>';
+const ED = {};
+for (const [f, box, ta] of [['top', 'edT', 'top'], ['main', 'edM', 'code']]) ED[f] = { box: $(box), ta: $(ta), hl: $(box).querySelector('pre'), gut: $(box).querySelector('.gut') };
+let file = 'main';
+const main = () => ED.main.ta.value, topc = () => ED.top.ta.value;
+function paint(bad, f) {
+  for (const k of ['top', 'main']) {
+    const { ta, hl, gut } = ED[k], v = ta.value, no = bad && k === f ? bad : 0;
+    const hs = color(v).split('\n');
+    const gap = /^ *(?:REPORT \w+|INCLUDE \w+|START-OF-SELECTION|FORM \w+)\.\n\n\n(?=\n)/gim;
+    let g;
+    while ((g = gap.exec(v))) hs[v.slice(0, g.index).split('\n').length + 1] = '<span class="todo">  여기에 작성</span>';
+    if (k === 'top' && !v.trim()) hs[0] = '<span class="todo">여기에 TYPES 와 DATA 작성</span>';
+    hl.innerHTML = hs.join('\n') + '\n';
+    gut.innerHTML = v.split('\n').map((x, i) => '<div' + (i + 1 === no ? ' class="bad"' : '') + '>' + (i + 1) + '</div>').join('') + '<div></div>';
+  }
   sync();
+}
+function show(f, focus) {
+  file = f;
+  for (const k of ['top', 'main']) ED[k].box.hidden = k !== f;
+  document.querySelectorAll('.files button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  $('sel').hidden = f === 'top';
+  $('reset').textContent = f === 'top' ? '선언부 비우기' : '처음 코드로';
+  sync();
+  if (focus) ED[f].ta.focus({ preventScroll: true });
+}
+document.querySelector('.files').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.f, true); });
+let lack = false;
+function drawNeed() {
+  $('need').hidden = !!cur.free;
+  $('fT').className = '';
+  if (cur.free) { $('fill').hidden = true; lack = false; return; }
+  const c = checkDecl(topc(), cur.no);
+  lack = !c.ok;
+  const add = c.groups.some(g => g.fields.some(f => f.fresh));
+  $('fT').className = lack ? 'lack' : '';
+  $('fill').hidden = !lack;
+  const chip = (n, ok, bad, fresh) => '<span class="' + (bad ? 'bad' : ok ? 'ok' : fresh ? 'fresh' : '') + '">' + n + '</span>';
+  $('need').innerHTML = '<h4>필요한 선언<small>' + (c.ok ? 'ZSQL_TOP 에 모두 있다' : add ? '파란 칸은 이번 문제에서 ZSQL_TOP 에 새로 더할 필드다' : '앞 문제에서 ZSQL_TOP 에 선언한 것을 다시 쓴다') + '</small></h4>' +
+    c.groups.map(g => '<div class="g">' + chip('gs_' + g.b, g.gs, false, add) + (g.one ? '' : chip('gt_' + g.b, g.gt, false, add)) + g.fields.map(f => chip(f.n, f.ok, f.wrong, f.fresh)).join('') + '</div>' + g.msgs.map(m => '<p>' + esc(m) + '</p>').join('')).join('') +
+    (/^\s*(PARAMETERS|SELECT-OPTIONS)\b/im.test(topc()) ? '<p class="q">조회 조건은 문제마다 다르다. PARAMETERS 와 SELECT-OPTIONS 는 ZSQL_TOP 이 아니라 이 문제의 코드에 쓴다.</p>' : '') +
+    (c.error ? '<p class="q">ZSQL_TOP ' + (c.error.line ? c.error.line + '행: ' : ': ') + esc(c.error.msg) + '</p>' : '');
 }
 function toGap() {
-  const v = $('code').value, gap = v.indexOf('\n\n\n\n');
-  $('code').scrollTop = gap < 0 ? 0 : Math.max(0, v.slice(0, gap).split('\n').length * 21 - 330);
-  if (gap >= 0) $('code').setSelectionRange(gap + 2, gap + 2);
+  const { ta } = ED.main, v = ta.value, gap = v.indexOf('\n\n\n\n');
+  ta.scrollTop = gap < 0 ? 0 : Math.max(0, v.slice(0, gap).split('\n').length * 21 - 330);
+  if (gap >= 0) ta.setSelectionRange(gap + 2, gap + 2);
   sync();
 }
-function sync() { const t = $('code'); $('hl').style.transform = 'translate(' + -t.scrollLeft + 'px,' + -t.scrollTop + 'px)'; $('gut').scrollTop = t.scrollTop; }
+function sync() { const { ta, hl, gut } = ED[file]; hl.style.transform = 'translate(' + -ta.scrollLeft + 'px,' + -ta.scrollTop + 'px)'; gut.scrollTop = ta.scrollTop; }
 const OPTS = [['EQ', '='], ['GE', '≥'], ['LE', '≤'], ['GT', '>'], ['LT', '<'], ['NE', '≠']];
 let selSig = '', shown = [];
 const edits = () => (store.vals[cur.id] = store.vals[cur.id] || {});
 const given = k => { const v = edits()[k]; return v !== undefined ? v : (cur.init || {})[k]; };
 const touched = n => ['.opt', '.low', '.high'].some(s => given(n + s) !== undefined);
 function buildSel(force) {
-  const ps = ABAP.scanParams($('code').value);
-  if (!ps.length && !force && /PARAMETERS|SELECT-OPTIONS/i.test($('code').value)) return;
+  const code = link(main(), topc()).src, ps = ABAP.scanParams(code);
+  if (!ps.length && !force && /PARAMETERS|SELECT-OPTIONS/i.test(code)) return;
   shown = ps;
   const sig = cur.id + JSON.stringify(ps);
   if (sig === selSig && !force) return;
@@ -3519,60 +3376,91 @@ $('sel').addEventListener('input', e => {
 });
 $('sel').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'F8') { e.preventDefault(); run(); } });
 function inputs() { const o = {}; for (const [k, v] of Object.entries(Object.assign({}, cur.init, edits()))) o[k] = String(v).replace(/^(\d{4})[.-](\d{2})[.-](\d{2})$/, '$1$2$3'); return o; }
-function exec(code, ps) { try { return ABAP.run(code, ps); } catch (e) { return { lines: [], trace: [], error: { msg: '실행기 내부 오류: ' + e.message, line: 0 } }; } }
 const SAY = {
   'FROM': '테이블에서 읽을 수 있는 모든 행이다.', 'FROM · JOIN': 'ON 조건으로 짝을 지어 옆으로 붙인 결과다.',
   'WHERE': '묶기 전의 행을 한 줄씩 검사한다. 줄이 그어진 행은 조건에 맞지 않아 빠진다.', 'GROUP BY': '기준 필드의 값이 같은 행을 한 줄로 모으고 집계함수를 계산한다.', '집계': 'GROUP BY 가 없어서 전체를 한 묶음으로 계산한다.',
   'HAVING': '집계가 끝난 묶음을 검사한다. 줄이 그어진 묶음은 빠진다.', 'ORDER BY': '남은 결과를 정렬하고 SELECT 에 적은 필드만 남긴다.', 'INTO TABLE': '인터널 테이블에 담긴 모습이다.' };
 const SAYNULL = { 'FROM · JOIN': ' NULL 은 짝이 없어서 값이 없는 칸이다.', 'INTO TABLE': ' NULL 은 초기값으로 바뀐다.' };
+const REST = r => '이 SELECT 가 채우지 않은 필드 ' + r.join(', ') + ' 에는 초기값이 들어 있다.';
 let tr = [], ti = 0, si = 0;
 function drawTrace() {
   if (!tr.length) { $('trace').innerHTML = '<p class="say">SELECT 가 실행되면 FROM, WHERE, GROUP BY, HAVING 을 지나면서 행 수가 어떻게 바뀌는지 여기에 나온다.</p>'; return; }
   const t = tr[ti], s = t.stages[si];
   const numc = s.head.map((h, i) => s.rows.length > 0 && s.rows.every(r => r.c[i] === null || /^-?[\d,]+(\.\d{1,4})?$/.test(r.c[i])) && !/(^|~)(connid|mandt)$/.test(h));
   $('trace').innerHTML = (tr.length > 1 ? '<div class="bar">' + tr.map((x, i) => '<button data-t="' + i + '" aria-pressed="' + (i === ti) + '">' + x.line + '행의 SELECT</button>').join('') + '</div>' : '') +
-    '<div class="steps">' + t.stages.map((x, i) => '<button data-s="' + i + '" aria-pressed="' + (i === si) + '"><b>' + x.name + '</b><span>' + x.n + x.unit + '</span>' + (x.cut ? '<em>' + x.cut + x.unit + ' 빠짐</em>' : '') + '</button>').join('') + '</div><p class="say">' + SAY[s.name] + (t.stages.some(x => x.rows.some(y => y.c.includes(null))) ? SAYNULL[s.name] || '' : '') + '</p><div class="tw"><table class="data"><tr>' +
+    '<div class="steps">' + t.stages.map((x, i) => '<button data-s="' + i + '" aria-pressed="' + (i === si) + '"><b>' + x.name + '</b><span>' + x.n + x.unit + '</span>' + (x.cut ? '<em>' + x.cut + x.unit + ' 빠짐</em>' : '') + '</button>').join('') + '</div><p class="say">' + SAY[s.name] + (t.stages.some(x => x.rows.some(y => y.c.includes(null))) ? SAYNULL[s.name] || '' : '') + (s.rest && s.rest.length ? ' ' + REST(s.rest) : '') + '</p><div class="tw"><table class="data"><tr>' +
     s.head.map((h, i) => '<th class="' + (numc[i] ? 'r' : '') + '">' + esc(h) + '</th>').join('') + '</tr>' + s.rows.map(r => '<tr class="' + (r.off ? 'off' : '') + '">' + r.c.map((v, i) => '<td class="' + (numc[i] ? 'r' : '') + '">' + (v === null ? '<span class="nul">NULL</span>' : esc(v)) + '</td>').join('') + '</tr>').join('') + '</table></div>';
 }
 $('trace').addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; const left = (document.querySelector('.steps') || {}).scrollLeft || 0; if (x.dataset.t) { ti = +x.dataset.t; si = 0; } else si = +x.dataset.s; drawTrace(); document.querySelector('.steps').scrollLeft = left; const b = document.querySelector(x.dataset.t ? '#trace [data-t="' + ti + '"]' : '#trace [data-s="' + si + '"]'); if (b) b.focus({ preventScroll: true }); });
+const numish = (rows, i, name) => rows.length > 0 && rows.every(r => r[i] === null || /^-?[\d,]+(\.\d{1,4})?$/.test(r[i])) && !/(^|~)(connid|mandt)$/.test(name);
+function itabHTML(t, bad) {
+  const nc = t.head.map((h, i) => numish(t.rows, i, h));
+  return '<div class="tw"><table class="data"><tr>' + t.head.map((h, i) => '<th class="' + (nc[i] ? 'r' : '') + '">' + esc(h) + '</th>').join('') + '</tr>' + t.rows.map((r, n) => '<tr class="' + (bad && bad(r, n) ? 'dif' : '') + '">' + r.map((v, i) => '<td class="' + (nc[i] ? 'r' : '') + '">' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table></div>' + (t.rows.length ? '' : '<p class="say">행이 없다.</p>');
+}
+function drawOut(res) {
+  const t = res && res.itab;
+  $('info').textContent = t ? t.name + ' ' + t.rows.length + '행' : 'Ctrl + Enter 로도 실행된다';
+  $('out').innerHTML = (t ? t.rows.length ? itabHTML(t) + (t.rest.length ? '<p class="say">' + REST(t.rest) + '</p>' : '') : '<p class="say">조건에 맞는 행이 없어서 ' + esc(t.name) + ' 이 비어 있다.</p>' : '<p class="say">' + (!res ? '실행하면 인터널 테이블에 담긴 내용이 여기에 나온다.' : res.error ? '오류가 있어서 인터널 테이블을 채우지 못했다.' : '아직 인터널 테이블을 채우는 SELECT 가 없다.') + '</p>') +
+    (res && res.lines.length ? '<h4 class="wr">WRITE 출력</h4><pre class="out">' + esc(res.lines.join('\n')) + '</pre>' : '');
+}
 function run() {
   buildSel();
-  const res = exec($('code').value, inputs());
-  $('out').textContent = res.lines.join('\n');
-  $('out').dataset.e = '출력된 내용이 없다.';
-  $('info').textContent = res.lines.length + '줄';
-  $('err').innerHTML = res.error ? '<div class="err"><b>' + (res.error.line ? res.error.line + '행 오류. ' : '오류. ') + '</b>' + esc(res.error.msg) + '</div>' : res.ended ? '<div class="err">' + esc(res.ended.text) + '</div>' : '';
-  paint(res.error ? res.error.line : 0);
+  const res = exec(main(), inputs(), topc());
+  drawOut(res);
+  $('err').innerHTML = res.error ? '<div class="err"><b>' + (res.error.f === 'top' ? 'ZSQL_TOP ' : '') + (res.error.line ? res.error.line + '행 오류. ' : '오류. ') + '</b>' + esc(res.error.msg) + '</div>' : res.ended ? '<div class="err">' + esc(res.ended.text) + '</div>' : '';
+  if (res.error && res.error.f !== file) show(res.error.f);
+  paint(res.error ? res.error.line : 0, res.error && res.error.f);
   tr = res.trace || [];
   ti = 0; si = 0;
   drawTrace();
   if (res.error) $('err').scrollIntoView({ block: 'nearest' });
 }
-const norm = ls => ls.map(l => l.replace(/(\d),(?=\d{3})/g, '$1').replace(/\s+/g, ' ').trim()).filter(Boolean);
+const val = v => String(v).replace(/(\d),(?=\d{3})/g, '$1').trim();
+function align(e, g) {
+  if (!g) return { d: '인터널 테이블을 채우는 SELECT 가 없다. INTO 를 확인한다.' };
+  if (g.name !== e.name) return { d: '결과를 ' + g.name + ' 에 담았다. 이 문제의 결과는 ' + e.name + ' 에 담는다.' };
+  const at = e.head.map(h => g.head.indexOf(h)), lost = e.head.filter((h, i) => at[i] < 0);
+  if (lost.length) return { d: g.name + ' 의 ' + lost.join(', ') + ' 에 값이 담기지 않았다. ' + (g.corr ? 'SELECT 에 적었는지, 집계함수라면 AS 별칭이 필드 이름과 같은지 본다.' : ORDERED) };
+  return { head: e.head, rows: g.rows.map(r => at.map(i => r[i])) };
+}
+const ORDERED = 'INTO TABLE 은 이름과 상관없이 앞 칸부터 순서대로 담는다. INTO CORRESPONDING FIELDS OF TABLE 로 쓰면 이름이 같은 칸에 담긴다.';
 const say = t => { const ks = [...new Set(Object.keys(t).map(k => k.split('.')[0]))]; return ks.length ? ks.map(k => k + ' ' + (t[k] !== undefined ? '= ' + t[k] : t[k + '.high'] ? t[k + '.low'] + ' ~ ' + t[k + '.high'] : (OPTS.find(o => o[0] === (t[k + '.opt'] || 'EQ')))[1] + ' ' + t[k + '.low'])).join(', ') : '조건 없음'; };
 function grade() {
   run();
-  const code = $('code').value, c = strip(code);
-  const names = ABAP.scanParams(code).map(p => p.name);
+  const code = main(), top = topc(), c = strip(code), L = link(code, top), dc = checkDecl(top, cur.no);
+  const names = ABAP.scanParams(L.src).map(p => p.name);
   const need = [...new Set(cur.tests.flatMap(t => Object.keys(t).map(k => k.split('.')[0])))].filter(n => !names.includes(n));
   let h = '', ok = true;
-  const bad = need.length ? '입력 조건 ' + need.join(', ') + ' 선언이 없다. PARAMETERS 나 SELECT-OPTIONS 로 같은 이름을 선언한다.' : !/\bSELECT\b(?!-)/.test(c) ? '아직 SELECT 문이 없다.' : null;
+  const dm = dc.error ? 'ZSQL_TOP ' + (dc.error.line ? dc.error.line + '행에 ' : '에 ') + '오류가 있다. ' + dc.error.msg : dc.ok ? null
+    : 'ZSQL_TOP 에 이 문제에 필요한 선언이 모자란다. 확인할 것: ' + dc.groups.filter(g => !g.ok).map(g => { const fs = g.fields.filter(f => !f.ok).map(f => f.n); return [g.gs ? '' : 'gs_' + g.b, g.gt || g.one ? '' : 'gt_' + g.b, fs.length ? 'ty_' + g.b + ' 의 ' + fs.join(', ') : ''].filter(Boolean).join(', '); }).join(' / ');
+  const bad = !L.inc ? 'INCLUDE zsql_top. 이 없어서 선언부를 읽지 못한다. REPORT 아래에 쓴다.' : dm ? esc(dm) : need.length ? '입력 조건 ' + need.join(', ') + ' 선언이 없다. PARAMETERS 나 SELECT-OPTIONS 로 같은 이름을 선언한다.' : !/\bSELECT\b(?!-)/.test(c) ? '아직 SELECT 문이 없다.' : null;
   if (bad) { ok = false; h = '<div class="verdict ng">' + bad + '</div>'; }
   else {
     const rs = cur.tests.map(t => {
-      const e = norm(exec(cur.solution, t).lines), r = exec(code, t), g = norm(r.lines);
-      const same = !r.error && JSON.stringify(e) === JSON.stringify(g);
-      let d = '';
-      if (r.error) d = (r.error.line ? r.error.line + '행 오류. ' : '') + r.error.msg;
-      else if (!same) { const i = [...Array(Math.max(e.length, g.length)).keys()].find(i => e[i] !== g[i]); d = JSON.stringify([...e].sort()) === JSON.stringify([...g].sort()) ? '내용은 맞지만 줄 순서가 다르다. ORDER BY 를 확인한다.' : (i + 1) + '번째 줄부터 다르다.' + (e.length !== g.length ? ' 기대 ' + e.length + '줄, 내 출력 ' + g.length + '줄.' : ''); }
-      return { t, e, g, same, d };
+      const e = exec(cur.solution, t, cur.top).itab;
+      const once = mix => { const r = exec(code, t, top, mix); return [r, r.error ? { d: (r.error.f === 'top' ? 'ZSQL_TOP ' : '') + (r.error.line ? r.error.line + '행 오류. ' : '') + r.error.msg } : align(e, r.itab)]; };
+      const key = g => JSON.stringify((g.rows || []).map(x => x.map(val)));
+      let [r, g] = once(0), tie = false;
+      if (!g.d && key(g) === key(e)) { const [r2, g2] = once(1); if (g2.d || key(g2) !== key(e)) { [r, g] = [r2, g2]; tie = true; } }
+      const ek = e.rows.map(x => JSON.stringify(x.map(val))), gk = (g.rows || []).map(x => JSON.stringify(x.map(val)));
+      const same = !g.d && JSON.stringify(ek) === JSON.stringify(gk);
+      let d = g.d || '';
+      if (!d && !same) {
+        const i = [...Array(Math.max(ek.length, gk.length)).keys()].find(i => ek[i] !== gk[i]);
+        d = JSON.stringify([...ek].sort()) === JSON.stringify([...gk].sort()) ? (tie ? '정렬 기준이 모자란다. 테이블에 저장된 순서를 바꿔 읽으면 행 순서가 달라진다. 값이 같은 행끼리의 순서까지 ORDER BY 에 적는다.' : '내용은 맞지만 행 순서가 다르다. ORDER BY 를 확인한다.') : ek.length !== gk.length ? ek.length + '행이어야 하는데 ' + gk.length + '행이다. ' + (gk.length > ek.length ? '색칠한 행이 더 들어왔다.' : '색칠한 행이 빠졌다.') : (i + 1) + '번째 행부터 다르다. 색칠한 행을 비교한다.' + (r.itab.corr ? '' : ' ' + ORDERED);
+      }
+      const only = ek.length === gk.length && JSON.stringify([...ek].sort()) === JSON.stringify([...gk].sort());
+      const lack = (a, b) => { const left = [...b]; return a.map((x, n) => { if (only) return x !== b[n]; const k = left.indexOf(x); if (k >= 0) left.splice(k, 1); return k < 0; }); };
+      const eb = lack(ek, gk), gb = lack(gk, ek);
+      const cmp = g.d || same ? '' : '<div class="two"><div><p>기대한 내용 ' + ek.length + '행</p>' + itabHTML({ head: e.head, rows: e.rows.slice(0, 30) }, (x, n) => eb[n]) + '</div><div><p>내 ' + esc(r.itab.name) + ' ' + gk.length + '행</p>' + itabHTML({ head: g.head, rows: g.rows.slice(0, 30) }, (x, n) => gb[n]) + '</div></div>';
+      return { t, same, d, cmp };
     });
     const miss = cur.checks.filter(k => !k.ok(c));
     const n = rs.filter(r => r.same).length;
     ok = n === rs.length && !miss.length;
-    h = '<div class="verdict ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '통과. 입력 ' + rs.length + '가지 모두 맞았다.' : n === rs.length ? '출력은 맞았지만 지켜야 할 조건이 남았다.' : '입력 ' + rs.length + '가지 중 ' + n + '가지가 맞았다.') + '</div>' +
+    h = '<div class="verdict ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '통과. 입력 ' + rs.length + '가지 모두 맞았다.' : n === rs.length ? '결과는 맞았지만 지켜야 할 조건이 남았다.' : '입력 ' + rs.length + '가지 중 ' + n + '가지가 맞았다.') + '</div>' +
       (miss.length ? '<div class="case d" style="color:var(--ng)">' + miss.map(m => esc(m.msg)).join('<br>') + '</div>' : '') +
-      rs.map((r, i) => '<div class="case"><h4>' + (r.same ? '맞음' : '틀림') + ' · ' + esc(say(r.t)) + '</h4>' + (r.same ? '' : '<p class="d">' + esc(r.d) + '</p><div class="two"><div><p>기대 출력</p><pre>' + esc(r.e.join('\n')) + '</pre></div><div><p>내 출력</p><pre>' + esc(r.g.join('\n')) + '</pre></div></div>') + '</div>').join('');
+      rs.map((r, i) => '<div class="case"><h4>' + (r.same ? '맞음' : '틀림') + ' · ' + esc(say(r.t)) + '</h4>' + (r.same ? '' : '<p class="d">' + esc(r.d) + '</p>' + r.cmp) + '</div>').join('');
   }
   store.status[cur.id] = ok ? 'pass' : 'fail';
   save();
@@ -3592,12 +3480,25 @@ function table(t) {
 $('tabs').addEventListener('click', e => { const x = e.target.closest('button'); if (x) table(x.dataset.t); });
 function counts(p) {
   const at = {};
-  const res = exec(p.solution, Object.assign({}, p.init));
+  const res = exec(p.solution, Object.assign({}, p.init), p.top);
   for (const s of res.trace[0].stages) at[{ 'FROM · JOIN': 'FROM', 'GROUP BY': 'GROUP', 'INTO TABLE': 'OUT' }[s.name] || s.name] = s.n;
   at.ALL = at.FROM;
   at.INNER = ABAP.DB_ROWS.spfli.length;
   at.ONE = ABAP.DB_ROWS.spfli.filter(x => x[1] === 'LH').length * ABAP.DB_ROWS.sflight.filter(x => x[1] === 'LH').length;
   return at;
+}
+function solTop(p) {
+  const bs = Object.keys(p.use), txt = topText((b, f) => bs.includes(b) && f[2] <= p.no), fresh = new Set();
+  let b = '';
+  const h = txt.trimEnd().split('\n').map(l => {
+    const m = /BEGIN OF ty_(\w+)/.exec(l);
+    if (m) b = m[1];
+    const f = DECLS[b] && DECLS[b].fields.find(x => new RegExp('^ {9}' + x[0] + ' +TYPE').test(l));
+    const n = f ? f[2] === p.no : DECLS[b] && l.trim() && DECLS[b].fields[0][2] === p.no;
+    if (n) fresh.add(b);
+    return n ? '<span class="new">' + color(l) + '</span>' : color(l);
+  }).join('\n');
+  return '<p class="fn">ZSQL_TOP <small>' + (fresh.size ? '초록 바탕이 이번 문제에서 더한 줄' : '이번 문제에서 더한 것 없음') + '</small></p><pre class="code">' + h + '</pre>';
 }
 let view = '0';
 function open(p, v) {
@@ -3616,7 +3517,6 @@ function open(p, v) {
   $('ask').innerHTML = p.ask;
   $('rules').innerHTML = p.rules.map(r => '<li>' + r + '</li>').join('');
   $('rules').hidden = !p.rules.length;
-  $('fill').hidden = !p.skeleton;
   $('undo').hidden = true;
   before = null;
   $('hcard').hidden = $('scard').hidden = $('grade').hidden = !!p.free;
@@ -3625,15 +3525,18 @@ function open(p, v) {
     (s.k ? '<p class="chk"><b>확인</b> ' + s.k.replace(/\{(\w+)\}/g, (m, k) => N[k]) + '</p>' : '') +
     '<details><summary>막히면 힌트 보기</summary><div>' + s.h.map(x => '<p>' + x + '</p>').join('') + (s.c ? '<pre class="code">' + color(s.c) + '</pre>' : '') + '</div></details></li>').join('');
   $('sol').open = false;
-  if (!p.free) $('solb').innerHTML = '<pre class="code">' + color(p.solution.trimEnd()) + '</pre>' + '<ul style="padding-left:20px;margin-top:12px">' + p.why.map(w => '<li style="margin-bottom:6px">' + w + '</li>').join('') + '</ul>' + (p.alt ? '<p style="margin-top:12px"><b>' + p.alt.title + '</b></p><pre class="code">' + color(p.alt.code.replace(/^ {2}/gm, '').trimEnd()) + '</pre>' : '');
-  $('code').value = store.codes[p.id] === undefined ? p.starter : store.codes[p.id];
-  $('code').scrollLeft = 0;
+  if (!p.free) $('solb').innerHTML = solTop(p) + '<p class="fn">ZSQL_' + String(p.no).padStart(2, '0') + '</p><pre class="code">' + color(p.solution.trimEnd()) + '</pre>' + '<ul style="padding-left:20px;margin-top:12px">' + p.why.map(w => '<li style="margin-bottom:6px">' + w + '</li>').join('') + '</ul>' + (p.alt ? '<p style="margin-top:12px"><b>' + p.alt.title + '</b></p><pre class="code">' + color(p.alt.code.replace(/^ {2}/gm, '').trimEnd()) + '</pre>' : '');
+  $('fname').textContent = p.free ? 'ZSQL_FREE' : 'ZSQL_' + String(p.no).padStart(2, '0');
+  ED.top.ta.value = store.top;
+  ED.main.ta.value = store.codes[p.id] === undefined ? p.starter : store.codes[p.id];
+  ED.main.ta.scrollLeft = 0;
+  drawNeed();
+  show(lack ? 'top' : 'main');
   selSig = '';
   buildSel(true);
   paint(0);
   toGap();
-  $('out').textContent = '';
-  $('out').dataset.e = '실행하면 WRITE 로 출력한 내용이 여기에 나온다.';
+  drawOut(null);
   $('info').textContent = 'Ctrl + Enter 로도 실행된다';
   $('err').innerHTML = '';
   $('gcard').hidden = true;
@@ -3643,35 +3546,48 @@ function open(p, v) {
 }
 const route = () => { const h = location.hash.slice(1); open(PROBLEMS.find(p => (p.free ? 'free' : 'p' + p.id) === h) || null, h === 'left' ? 'L' : h === 'agg' ? 'G' : '0'); scrollTo(0, 0); $('steps').closest('.cols').firstElementChild.scrollTop = 0; };
 addEventListener('hashchange', route);
-const ta = $('code');
 let tm;
-ta.addEventListener('input', () => { store.codes[cur.id] = ta.value; save(); paint(0); clearTimeout(tm); tm = setTimeout(() => { if (cur) buildSel(); save(); }, 350); });
-ta.addEventListener('scroll', sync);
-ta.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
-  if (e.key === 'F8') { e.preventDefault(); run(); return; }
-  if (e.key === 'Enter' && !e.isComposing) {
-    const pre = ta.value.slice(0, ta.selectionStart).split('\n').pop().match(/^ */)[0];
-    if (pre) { e.preventDefault(); ins('\n' + pre); }
-  }
-  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ins('  '); }
-});
-function ins(s) {
+for (const f of ['top', 'main']) {
+  const ta = ED[f].ta;
+  ta.addEventListener('input', () => { if (f === 'top') store.top = ta.value; else store.codes[cur.id] = ta.value; save(); paint(0); clearTimeout(tm); tm = setTimeout(() => { if (cur) { buildSel(); drawNeed(); } }, 350); });
+  ta.addEventListener('scroll', sync);
+  ta.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+    if (e.key === 'F8') { e.preventDefault(); run(); return; }
+    if (e.key === 'Enter' && !e.isComposing) {
+      const pre = ta.value.slice(0, ta.selectionStart).split('\n').pop().match(/^ */)[0];
+      if (pre) { e.preventDefault(); ins(ta, '\n' + pre); }
+    }
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ins(ta, '  '); }
+  });
+}
+function ins(ta, s) {
   if (!document.execCommand || !document.execCommand('insertText', false, s)) { ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
 }
 $('run').addEventListener('click', run);
 $('grade').addEventListener('click', grade);
-function swap(code, clear) {
-  before = { code: ta.value, vals: Object.assign({}, edits()) };
-  ta.value = code;
-  if (clear) { delete store.codes[cur.id]; delete store.vals[cur.id]; } else store.codes[cur.id] = code;
-  after();
+function swap(f, code, clear) {
+  before = { f, code: ED[f].ta.value, vals: Object.assign({}, edits()) };
+  ED[f].ta.value = code;
+  if (f === 'top') store.top = code;
+  else if (clear) { delete store.codes[cur.id]; delete store.vals[cur.id]; } else store.codes[cur.id] = code;
+  after(f);
   $('undo').hidden = false;
 }
-function after() { save(); buildSel(true); paint(0); toGap(); $('err').innerHTML = ''; ta.focus({ preventScroll: true }); }
-$('reset').addEventListener('click', () => swap(cur.starter, true));
-$('fill').addEventListener('click', () => swap(cur.skeleton));
-$('undo').addEventListener('click', () => { if (!before) return; ta.value = store.codes[cur.id] = before.code; store.vals[cur.id] = before.vals; before = null; $('undo').hidden = true; after(); });
+function after(f) { save(); buildSel(true); drawNeed(); show(f, true); paint(0); if (f === 'main') toGap(); $('err').innerHTML = ''; }
+$('reset').addEventListener('click', () => (file === 'top' ? swap('top', '') : swap('main', cur.starter, true)));
+$('fill').addEventListener('click', () => swap('top', filled(topc(), cur.no)));
+$('undo').addEventListener('click', () => {
+  if (!before) return;
+  const { f, code, vals } = before;
+  ED[f].ta.value = code;
+  if (f === 'top') store.top = code; else { store.codes[cur.id] = code; store.vals[cur.id] = vals; }
+  before = null;
+  $('undo').hidden = true;
+  after(f);
+});
+$('inc').innerHTML = color('REPORT zsql_01.\nINCLUDE zsql_top.\nPARAMETERS ...\nSTART-OF-SELECTION.\n  SELECT ...');
+$('decl').innerHTML = Object.entries(DECLS).map(([b, d]) => '<tr><td>' + d.row + '</td><td><code class="m">gs_' + b + '</code> <code class="m">gt_' + b + '</code></td><td>' + PROBLEMS.filter(p => p.use && p.use[b] === 0).map(p => p.no).join(', ') + '번</td></tr>').join('');
 drawOn();
 drawGroup();
 drawJoin();
