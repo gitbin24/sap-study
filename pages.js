@@ -19,7 +19,8 @@ const PAGES = [
     group: "실행 순서와 화면",
     items: [
       { path: "event-block/", title: "이벤트 블록 실행 순서", desc: "Executable Program의 INITIALIZATION부터 AT LINE-SELECTION까지 각 블록이 맡는 역할을 보여 준다." },
-      { path: "module-pool/", title: "PBO · PAI 따라가기", desc: "ALV 실습 코드(ZPRG11_113)를 F8로 실행했을 때 선택 화면부터 화면 0100의 PBO와 PAI까지 도는 순서를 코드 줄로 따라간다." }
+      { path: "module-pool/", title: "PBO · PAI 따라가기", desc: "ALV 실습 코드(ZPRG11_113)를 F8로 실행했을 때 선택 화면부터 화면 0100의 PBO와 PAI까지 도는 순서를 코드 줄로 따라간다." },
+      { path: "selection-screen-practice/", title: "Selection Screen 연습문제", desc: "8주차 3A·3C 과제를 바탕으로 한 4문제. 과제를 조금 바꾼 복습 2문제와 시험 대비 응용 2문제로 나뉜다." }
     ]
   },
   {
