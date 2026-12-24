@@ -5,32 +5,159 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAP 공부 자료</title>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2430;--mute:#5b6778;--line:#d6dde9;--blue:#1f5fbf}
-@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#18202b;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2c3849;--blue:#6aa3ff}}
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2430;--mute:#5b6778;--line:#d6dde9;--blue:#1f5fbf;--on:#e6eefb}
+@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#18202b;--ink:#e6ebf2;--mute:#9aa7b8;--line:#2c3849;--blue:#6aa3ff;--on:#22324a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
-main{max-width:720px;margin:0 auto;padding:32px 20px}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);min-width:0}
+header .home{font-weight:700;white-space:nowrap}
+#now{flex:1;min-width:0;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#alone{color:var(--blue);font-size:14px;white-space:nowrap}
+#toggle{border:1px solid var(--line);border-radius:8px;background:none;color:inherit;font:inherit;font-size:14px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+nav{overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:12px 10px 24px}
+nav h2{font-size:13px;color:var(--mute);margin:16px 8px 4px;font-weight:600}
+nav h2:first-child{margin-top:4px}
+nav a{display:block;padding:6px 10px;border-radius:8px}
+nav a:hover{background:var(--bg)}
+nav a[aria-current]{background:var(--on);color:var(--blue);font-weight:600}
+main{position:relative;min-width:0}
+#home{position:absolute;inset:0;overflow-y:auto;padding:28px 24px 40px}
+.in{max-width:920px;margin:0 auto}
 h1{font-size:24px;margin:0 0 4px}
-p.sub{margin:0 0 24px;color:var(--mute)}
-a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;color:inherit;text-decoration:none}
-a.card:hover{border-color:var(--blue)}
-a.card b{display:block;font-size:17px;color:var(--blue)}
-a.card span{color:var(--mute);font-size:14px}
+.sub{margin:0;color:var(--mute)}
+#home h2{font-size:17px;margin:28px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card:hover{border-color:var(--blue)}
+.card b{display:block;font-size:16px;color:var(--blue)}
+.card span{color:var(--mute);font-size:14px}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+[hidden]{display:none!important}
+iframe.off{visibility:hidden}
+body.wide{grid-template-columns:minmax(0,1fr)}
+body.wide nav{display:none}
+@media(max-width:800px){
+  body,body.wide{grid-template-columns:minmax(0,1fr)}
+  nav,body.wide nav{display:none;position:fixed;top:48px;left:0;bottom:0;width:min(290px,85vw);z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  body.open nav{display:block}
+  body.open main::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35)}
+  #home{padding:20px 16px 32px}
+}
 </style>
 </head>
 <body>
+<header>
+  <button id="toggle" type="button" aria-controls="menu">메뉴</button>
+  <a class="home" href="#">SAP 공부 자료</a>
+  <span id="now"></span>
+  <a id="alone" target="_blank" rel="noopener" hidden>새 탭으로 열기</a>
+</header>
+<nav id="menu" aria-label="자료 목록"></nav>
 <main>
-  <h1>SAP 공부 자료</h1>
-  <p class="sub">ABAP 개념을 단계별로 따라가 보는 학습용 페이지 모음</p>
-  <a class="card" href="practice/"><b>ABAP 연습장</b><span>코드를 쓰고 바로 실행해 보는 학습용 해석기. 변수, 조건문, 반복문, SELECT, FORM까지 16개 예제가 있다.</span></a>
-  <a class="card" href="algorithm/"><b>ABAP 알고리즘 연습</b><span>문제를 읽고 직접 짜서 채점해 보는 10문제. 합계, 소수, 정렬, 빈도수 세기 등을 다룬다.</span></a>
-  <a class="card" href="select/"><b>ABAP SELECT 연습</b><span>SELECT SINGLE로 한 줄 읽기부터 INTO TABLE(배열 페치)과 LOOP 출력까지 6문제. SCARR, SFLIGHT 테이블을 쓴다.</span></a>
-  <a class="card" href="sql-join-agg/"><b>SQL JOIN·집계 연습</b><span>INNER JOIN부터 COUNT, SUM, GROUP BY, HAVING까지 13문제. 단계별 힌트를 보며 직접 짜서 채점하고, 절마다 남는 행을 표로 확인한다.</span></a>
-  <a class="card" href="itab-edit/"><b>인터널 테이블 편집</b><span>APPEND, INSERT, MODIFY, DELETE, SORT 대표 문장을 익히고 SFLIGHT 데이터로 6문제를 풀어 채점해 본다.</span></a>
-  <a class="card" href="alv-concepts/"><b>ALV 개념 정리</b><span>Class와 객체, 메서드, Container와 Grid부터 Field Catalog, Layout, Variant, 셀 색, 이벤트까지 9주차 4B 코드로 따라가며 정리한다.</span></a>
-  <a class="card" href="checkpoint/"><b>ABAP 체크포인트 연습</b><span>변수 선언, LIKE, DO/WHILE/CASE, 구조체, SELECT SINGLE, 배열 페치, SELECT-OPTIONS까지 7개 체크포인트를 문제, 실행조건, 구현화면, 힌트로 연습한다.</span></a>
-  <a class="card" href="module-pool/"><b>실행 프로그램: PBO · PAI 따라가기</b><span>ALV 실습 코드(ZPRG11_113)를 F8로 실행했을 때 선택 화면, START-OF-SELECTION, 화면 0100의 PBO와 PAI가 어떤 순서로 도는지 코드 줄을 따라가며 보여 준다.</span></a>
-  <a class="card" href="event-block/"><b>이벤트 블록 실행 순서 따라가기</b><span>Executable Program의 INITIALIZATION부터 AT LINE-SELECTION까지 각 블록이 맡는 역할을 보여 준다.</span></a>
+  <section id="home"><div class="in">
+    <h1>SAP 공부 자료</h1>
+    <p class="sub">ABAP 개념을 단계별로 따라가 보는 학습용 페이지 모음</p>
+  </div></section>
 </main>
+<script src="pages.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const main = document.querySelector("main");
+const narrow = matchMedia("(max-width:800px)");
+const frames = {};
+const links = {};
+const pages = {};
+
+function make(tag, text, parent) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+function makeLink(item, parent) {
+  const a = make("a", "", parent);
+  if (item.download) {
+    a.href = item.path;
+    a.download = "";
+  } else {
+    a.href = "#" + item.path.replace(/\/$/, "");
+  }
+  return a;
+}
+
+for (const { group, items } of PAGES) {
+  make("h2", group, $("menu"));
+  make("h2", group, $("home").firstElementChild);
+  const cards = make("div", "", $("home").firstElementChild);
+  cards.className = "cards";
+  for (const item of items) {
+    const a = makeLink(item, $("menu"));
+    a.textContent = item.title;
+    const card = makeLink(item, cards);
+    card.className = "card";
+    make("b", item.title, card);
+    make("span", item.desc, card);
+    if (!item.download) {
+      const key = item.path.replace(/\/$/, "");
+      pages[key] = item;
+      links[key] = a;
+    }
+  }
+}
+
+function setMenu() {
+  const shown = narrow.matches ? document.body.classList.contains("open") : !document.body.classList.contains("wide");
+  $("toggle").setAttribute("aria-expanded", shown);
+}
+
+function show() {
+  const key = location.hash.slice(1);
+  const page = Object.hasOwn(pages, key) ? pages[key] : null;
+  if (page && !frames[key]) {
+    const frame = document.createElement("iframe");
+    frame.src = page.path;
+    frame.title = page.title;
+    frame.onload = () => {
+      frame.contentDocument.addEventListener("click", e => {
+        const a = e.target.closest("a[href]");
+        if (a && a.origin !== location.origin) a.target = "_blank";
+      }, true);
+    };
+    main.append(frame);
+    frames[key] = frame;
+  }
+  for (const k in frames) frames[k].classList.toggle("off", k !== key);
+  for (const k in links) k === key ? links[k].setAttribute("aria-current", "page") : links[k].removeAttribute("aria-current");
+  $("home").hidden = !!page;
+  $("now").textContent = page ? page.title : "";
+  $("alone").hidden = !page;
+  if (page) $("alone").href = page.path;
+  document.title = page ? page.title + " | SAP 공부 자료" : "SAP 공부 자료";
+  document.body.classList.remove("open");
+  setMenu();
+}
+
+$("toggle").onclick = () => {
+  document.body.classList.toggle(narrow.matches ? "open" : "wide");
+  setMenu();
+};
+main.onclick = () => {
+  document.body.classList.remove("open");
+  setMenu();
+};
+$("menu").onclick = e => {
+  if (e.target.closest("a")) {
+    document.body.classList.remove("open");
+    setMenu();
+  }
+};
+narrow.onchange = setMenu;
+addEventListener("hashchange", show);
+show();
+</script>
 </body>
 </html>
