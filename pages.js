@@ -25,7 +25,8 @@ const PAGES = [
   {
     group: "ALV",
     items: [
-      { path: "alv-concepts/", title: "ALV 개념 정리", desc: "Class와 객체, 메서드, Container와 Grid부터 Field Catalog, Layout, Variant, 셀 색, 이벤트까지 정리한다." }
+      { path: "alv-concepts/", title: "ALV 개념 정리", desc: "Class와 객체, 메서드, Container와 Grid부터 Field Catalog, Layout, Variant, 셀 색, 이벤트까지 정리한다." },
+      { path: "alv-practice/", title: "ALV 연습문제", desc: "9주차 4A·4B 과제를 바탕으로 한 4문제. 과제를 조금 바꾼 복습 2문제와 시험 대비 응용 2문제로 나뉜다." }
     ]
   }
 ];
