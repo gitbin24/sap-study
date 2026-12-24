@@ -27,12 +27,5 @@ const PAGES = [
     items: [
       { path: "alv-concepts/", title: "ALV 개념 정리", desc: "Class와 객체, 메서드, Container와 Grid부터 Field Catalog, Layout, Variant, 셀 색, 이벤트까지 정리한다." }
     ]
-  },
-  {
-    group: "과제 자료 (Word 파일)",
-    items: [
-      { path: "guide/HW-3A_assignment_with_hints.docx", title: "HW-3A 과제 + 힌트", desc: "과제 원문에 힌트 박스를 넣고 뒤쪽에 부록을 붙인 파일.", download: true },
-      { path: "guide/HW-3A_guideline.docx", title: "HW-3A 가이드", desc: "가이드만 따로 모은 파일.", download: true }
-    ]
   }
 ];
