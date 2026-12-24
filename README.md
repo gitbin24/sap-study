@@ -2,6 +2,10 @@
 
 SAP 공부 자료 모음. GitHub Pages로 공개한다.
 
+https://gitbin24.github.io/sap-study/ 한 곳에서 왼쪽 메뉴로 모든 자료를 골라 본다. 폴더별 주소(예: https://gitbin24.github.io/sap-study/select/)도 그대로 열린다.
+
+자료를 추가할 때는 폴더를 만들어 index.html을 넣고, pages.js에 한 줄을 더한다. 메뉴와 첫 화면 카드가 함께 바뀐다. 메뉴 순서와 제목도 pages.js에서 고친다.
+
 - module-pool/: 실행 프로그램(ALV 실습 ZPRG11_113)의 PBO · PAI 실행 흐름 (선택 화면, START-OF-SELECTION, CALL SCREEN 0100)
 - event-block/: Executable Program 이벤트 블록 실행 순서
 - practice/: ABAP 연습장 (코드 실행 해석기)
