@@ -33,7 +33,8 @@ const PAGES = [
   {
     group: "시험 대비",
     items: [
-      { path: "abap2-exam/", title: "ABAP2 시험 대비 문제", desc: "8주차(3A, 3B, 3C)와 9주차(4A, 4B) 과제를 섞은 통합 문제 6개. 프로그램 만들기부터 시작하고 왼쪽 목록에서 문제를 고른다." }
+      { path: "abap2-exam/", title: "ABAP2 시험 대비 문제", desc: "8주차(3A, 3B, 3C)와 9주차(4A, 4B) 과제를 섞은 통합 문제 6개. 프로그램 만들기부터 시작하고 왼쪽 목록에서 문제를 고른다." },
+      { path: "abap2-exam-answer/", title: "ABAP2 시험 대비 해설", desc: "시험 대비 문제 A~F의 Include별 정답 코드와 단계별 해설." }
     ]
   }
 ];
