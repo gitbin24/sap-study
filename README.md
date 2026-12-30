@@ -17,4 +17,4 @@ https://gitbin24.github.io/sap-study/ 한 곳에서 왼쪽 메뉴로 모든 자�
 - alv-concepts/: ALV 개념 정리 (객체, 메서드, Container·Grid, set_table_for_first_display 입력 칸, Field Catalog, Layout, Variant, 셀 색, OK_CODE와 이벤트, 9주차 4B 코드 기준)
 - alv-practice/: ALV 연습문제 4문제 (9주차 4A·4B 과제 복습 2문제 + 시험 대비 응용 2문제)
 - selection-screen-practice/: Selection Screen 연습문제 4문제 (8주차 3A·3C 과제 복습 2문제 + 시험 대비 응용 2문제)
-- abap2-exam/: ABAP2 시험 대비 문제 (8주차 3C + 9주차 4B 통합 문제, 왼쪽 목록에서 문제 선택)
+- abap2-exam/: ABAP2 시험 대비 문제 (8주차 3A~3C와 9주차 4A~4B를 섞은 통합 문제 6개, 왼쪽 목록에서 문제 선택)
