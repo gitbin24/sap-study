@@ -1874,20 +1874,20 @@ body.hide .lay{grid-template-columns:minmax(0,1fr)}body.hide .side{display:none}
   <span class="mn">gs_field_cat</span>-<span class="sap">ref_table</span> = 'SCUSTOM'.
   <span class="mn">gs_field_cat</span>-<span class="sap">ref_field</span> = 'NAME'.
   <span class="mn">gs_field_cat</span>-<span class="sap">coltext</span>   = '고객명'.
-  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 6.
+  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 8.
   <span class="kw">APPEND</span> <span class="mn">gs_field_cat</span> <span class="kw">TO</span> <span class="mn">gt_field_cat</span>.
 
   <span class="kw">CLEAR</span> <span class="mn">gs_field_cat</span>.
   <span class="mn">gs_field_cat</span>-<span class="sap">fieldname</span> = 'STATE_ICON'.
   <span class="mn">gs_field_cat</span>-<span class="sap">coltext</span>   = '상태'.
   <span class="mn">gs_field_cat</span>-<span class="sap">icon</span>      = <span class="sap">abap_on</span>.
-  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 5.
+  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 6.
   <span class="kw">APPEND</span> <span class="mn">gs_field_cat</span> <span class="kw">TO</span> <span class="mn">gt_field_cat</span>.
 
   <span class="kw">CLEAR</span> <span class="mn">gs_field_cat</span>.
   <span class="mn">gs_field_cat</span>-<span class="sap">fieldname</span> = 'CLASS_TEXT'.
   <span class="mn">gs_field_cat</span>-<span class="sap">coltext</span>   = '좌석 등급'.
-  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 13.
+  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 15.
   <span class="kw">APPEND</span> <span class="mn">gs_field_cat</span> <span class="kw">TO</span> <span class="mn">gt_field_cat</span>.
 
   <span class="kw">CLEAR</span> <span class="mn">gs_field_cat</span>.
@@ -2054,7 +2054,7 @@ body.hide .lay{grid-template-columns:minmax(0,1fr)}body.hide .side{display:none}
         <span class="kw">MESSAGE</span> <span class="sap">i001</span> <span class="kw">WITH</span> '여행사 없이 예약했습니다.'.
       <span class="kw">ENDIF</span>.
   <span class="kw">ENDCASE</span>.
-<span class="kw">ENDMETHOD</span>.</pre></div></section><section><h3>막히기 쉬운 곳</h3><div class="scroll"><table class=""><thead><tr><th>단계</th><th>증상</th><th>원인</th></tr></thead><tbody><tr><td>2</td><td>실행이 오래 걸린다</td><td>비행일자를 비웠다. 날짜 하나로 좁힌다.</td></tr><tr><td>4</td><td>고객명이 비어 있다</td><td>SCUSTOM의 고객 번호 필드는 CUSTOMID가 아니라 ID다.</td></tr><tr><td>4</td><td>무게 칸에 색이 없다</td><td>Layout의 CTAB_FNAME이 없거나 MODIFY가 빠졌다.</td></tr><tr><td>4</td><td>다음 줄까지 색이 번진다</td><td>색 Work Area를 비우지 않고 다시 썼다.</td></tr><tr><td>5</td><td>클릭해도 반응이 없다</td><td>Field Catalog의 HOTSPOT이나 <code>SET HANDLER</code>가 빠졌다.</td></tr></tbody></table></div></section><section><h3>마무리 질문 답</h3><ol><li>취소 제외로 조회하면 취소된 줄이 Internal Table에 없다. 필터는 줄이 남아 있고 화면에서만 숨긴다.</li><li>JOIN은 DB에서 두 테이블을 이어 한 번에 읽는다. READ TABLE은 두 테이블을 따로 읽어 온 뒤 줄마다 프로그램에서 찾는다.</li><li>NO_OUT은 처음에만 안 보이고, 사용자가 Change Layout에서 다시 꺼낼 수 있다.</li></ol></section><section><div class="th"><span class="tn">더 나아가기</span><h3>수하물 초과 버튼</h3></div><ul><li>위 정답 코드에 아래 두 부분을 더한다.</li><li>필터의 <code>option</code>에 GT를 쓰면 <code>low</code>보다 큰 줄만 남는다. 값은 20으로 적지 않고 <code class="mine">PA_KG</code>를 넘긴다.</li></ul><div class="snip"><p>_CLS on_toolbar에 추가</p><pre><span class="kw">CLEAR</span> <span class="mn">ls_button</span>.
+<span class="kw">ENDMETHOD</span>.</pre></div></section><section><h3>막히기 쉬운 곳</h3><div class="scroll"><table class=""><thead><tr><th>단계</th><th>증상</th><th>원인</th></tr></thead><tbody><tr><td>2</td><td>실행이 오래 걸린다</td><td>비행일자를 비웠다. 날짜 하나로 좁힌다.</td></tr><tr><td>4</td><td>고객명이 비어 있다</td><td>SCUSTOM의 고객 번호 필드는 CUSTOMID가 아니라 ID다.</td></tr><tr><td>4</td><td>무게 칸에 색이 없다</td><td>Layout의 CTAB_FNAME이 없거나 MODIFY가 빠졌다.</td></tr><tr><td>4</td><td>모든 줄의 무게 칸에 색이 나온다</td><td>색을 넣는 <code>APPEND</code>가 <code>IF</code> 밖에 있다.</td></tr><tr><td>5</td><td>클릭해도 반응이 없다</td><td>Field Catalog의 HOTSPOT이나 <code>SET HANDLER</code>가 빠졌다.</td></tr></tbody></table></div></section><section><h3>마무리 질문 답</h3><ol><li>취소 제외로 조회하면 취소된 줄이 Internal Table에 없다. 필터는 줄이 남아 있고 화면에서만 숨긴다.</li><li>JOIN은 DB에서 두 테이블을 이어 한 번에 읽는다. READ TABLE은 두 테이블을 따로 읽어 온 뒤 줄마다 프로그램에서 찾는다.</li><li>NO_OUT은 처음에만 안 보이고, 사용자가 Change Layout에서 다시 꺼낼 수 있다.</li></ol></section><section><div class="th"><span class="tn">더 나아가기</span><h3>수하물 초과 버튼</h3></div><ul><li>위 정답 코드에 아래 두 부분을 더한다.</li><li>필터의 <code>option</code>에 GT를 쓰면 <code>low</code>보다 큰 줄만 남는다. 값은 20으로 적지 않고 <code class="mine">PA_KG</code>를 넘긴다.</li></ul><div class="snip"><p>_CLS on_toolbar에 추가</p><pre><span class="kw">CLEAR</span> <span class="mn">ls_button</span>.
 <span class="mn">ls_button</span>-<span class="sap">function</span> = 'OVER'.
 <span class="mn">ls_button</span>-<span class="sap">text</span>     = '수하물 초과'.
 <span class="kw">APPEND</span> <span class="mn">ls_button</span> <span class="kw">TO</span> <span class="sap">e_object</span>-&gt;<span class="sap">mt_toolbar</span>.</pre></div><div class="snip"><p>_CLS on_user_command에 추가</p><pre><span class="kw">WHEN</span> 'OVER'.
@@ -2383,7 +2383,7 @@ body.hide .lay{grid-template-columns:minmax(0,1fr)}body.hide .side{display:none}
   <span class="mn">gs_field_cat</span>-<span class="sap">fieldname</span> = 'ARR_ICON'.
   <span class="mn">gs_field_cat</span>-<span class="sap">coltext</span>   = '도착'.
   <span class="mn">gs_field_cat</span>-<span class="sap">icon</span>      = <span class="sap">abap_on</span>.
-  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 13.
+  <span class="mn">gs_field_cat</span>-<span class="sap">col_pos</span>   = 14.
   <span class="kw">APPEND</span> <span class="mn">gs_field_cat</span> <span class="kw">TO</span> <span class="mn">gt_field_cat</span>.
 
   <span class="kw">CLEAR</span> <span class="mn">gs_field_cat</span>.
